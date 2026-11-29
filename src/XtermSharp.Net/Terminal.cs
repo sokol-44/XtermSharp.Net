@@ -482,9 +482,13 @@ namespace XtermSharp {
 
 		public event Action<Terminal, string> DataEmitted;
 
+		// LightSshClient vendor edit: surface BEL to the host application
+		// (upstream swallowed it). Required by ITerminalBridge.BellRang.
+		public event Action<Terminal> BellEvent;
+
 		internal void Bell ()
 		{
-			//Console.WriteLine ("beep");
+			BellEvent?.Invoke (this);
 		}
 
 		public void EmitLineFeed ()
@@ -690,12 +694,21 @@ namespace XtermSharp {
 			DataEmitted?.Invoke (this, txt);
 		}
 
+		// LightSshClient vendor edit: remember the DECSCUSR style and notify the
+		// host application (upstream ignored the style entirely). The renderer
+		// reads CursorStyle and subscribes to CursorStyleChanged.
+		public CursorStyle CursorStyle { get; private set; } = CursorStyle.BlinkBlock;
+
+		public event Action<Terminal, CursorStyle> CursorStyleChanged;
+
 		/// <summary>
 		/// Implement to change the cursor style, call the base implementation.
 		/// </summary>
 		/// <param name="style"></param>
 		public void SetCursorStyle (CursorStyle style)
 		{
+			CursorStyle = style;
+			CursorStyleChanged?.Invoke (this, style);
 		}
 
 		internal void ReverseIndex ()

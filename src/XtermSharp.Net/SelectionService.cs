@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Text;
+using Rune = System.Rune; // LightSshClient vendor edit: net10 ImplicitUsings makes bare Rune ambiguous with System.Text.Rune
 
 namespace XtermSharp {
 	/// <summary>
