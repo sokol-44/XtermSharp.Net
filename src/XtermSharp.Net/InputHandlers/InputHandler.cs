@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Rune = System.Rune; // LightSshClient vendor edit: net10 ImplicitUsings makes bare Rune ambiguous with System.Text.Rune
+using Rune = System.Rune; // CsSshClient vendor edit: net10 ImplicitUsings makes bare Rune ambiguous with System.Text.Rune
 using NStack;
 using XtermSharp.CommandExtensions;
 
@@ -239,7 +239,7 @@ namespace XtermSharp {
 			// 115 - Reset Tektronix foreground color.
 			// 116 - Reset Tektronix background color.
 
-			// LightSshClient vendor edit (0.1.7): color OSCs implemented —
+			// CsSshClient vendor edit (0.1.7): color OSCs implemented —
 			// 4/104 palette, 10/11/12 + 110/111/112 default fg/bg/cursor,
 			// 52 clipboard (security-gated). Supersedes the 0.1.1 silent
 			// no-ops for these ids (deliberate contract change).
@@ -294,7 +294,7 @@ namespace XtermSharp {
 			parser.SetEscHandler ("#4", (c, f) => SetDoubleHeightBottom ());            // dhbot
 			parser.SetEscHandler ("#5", (c, f) => SingleWidthSingleHeight ());          // swsh
 			parser.SetEscHandler ("#6", (c, f) => DoubleWidthSingleHeight ());          // dwsh
-			// LightSshClient vendor edit: DECALN (ESC #8) was unregistered — vttest
+			// CsSshClient vendor edit: DECALN (ESC #8) was unregistered — vttest
 			// cursor-movement tests start with the E-fill alignment pattern.
 			parser.SetEscHandler ("#8", (c, f) => ScreenAlignmentPattern ());           // DECALN
 			foreach (var bflag in CharSets.All.Keys) {
@@ -355,7 +355,7 @@ namespace XtermSharp {
 		{
 			var buffer = terminal.Buffer;
 			var row = buffer.Y + buffer.YBase;
-			// LightSshClient vendor edit (0.1.5 fuzz finding timeout-b67f6ce6):
+			// CsSshClient vendor edit (0.1.5 fuzz finding timeout-b67f6ce6):
 			// clamp to the rows between cursor and scroll bottom — inserting
 			// more blanks every line below the cursor is already blank, so a
 			// hostile count (CSI 333333333 L) was a pure DoS splice loop.
@@ -435,7 +435,7 @@ namespace XtermSharp {
 		}
 
 		//
-		// LightSshClient vendor edit: DECALN (ESC #8) — screen alignment display.
+		// CsSshClient vendor edit: DECALN (ESC #8) — screen alignment display.
 		// Fills the entire viewport with 'E' using the CURRENT SGR attributes
 		// (xterm behavior), resets margins/origin/wrap state per DEC spec, and
 		// homes the cursor. vttest menu 1 opens every pattern with this.
@@ -833,7 +833,7 @@ namespace XtermSharp {
 					bg = CharData.DefaultAttr & 0x1ff;
 				} else if (p == 38) {
 					// fg color 256 / truecolor
-					// LightSshClient vendor edit (0.1.5 fuzz finding crash-a90b27f3):
+					// CsSshClient vendor edit (0.1.5 fuzz finding crash-a90b27f3):
 					// truncated extended-color sequences (e.g. "CSI 38 m",
 					// "CSI 38;2;1;14 m") must not index past pars. xterm consumes
 					// what is present and ignores the incomplete tail.
@@ -1003,14 +1003,14 @@ namespace XtermSharp {
 
 			var buffer = terminal.Buffer;
 			var row = buffer.YBase + buffer.Y;
-			// LightSshClient vendor edit (0.1.27 fuzz crash-ee53a748...): hostile
+			// CsSshClient vendor edit (0.1.27 fuzz crash-ee53a748...): hostile
 			// scroll-region state must not drive the row index out of range; the
 			// repeat no-ops instead of letting the parser index throw.
 			if (row < 0 || row >= buffer.Lines.Length)
 				return;
 			var line = buffer.Lines [row];
 
-			// LightSshClient vendor edit: upstream never advanced the cursor after
+			// CsSshClient vendor edit: upstream never advanced the cursor after
 			// REP, so ncurses cursor-addressed writes (htop bars) landed one cell
 			// left of where the app expected. Repeats must go through the same
 			// wrap logic as Print — htop REPs past the right margin.
@@ -1024,7 +1024,7 @@ namespace XtermSharp {
 			// Cursor sits behind a wide glyph's zero-width spacer: the glyph to
 			// repeat is one cell further left (same lookup as combining chars).
 			var prev = buffer.X - 1;
-			// LightSshClient vendor edit (0.1.27 fuzz crash-ee53a748...): hostile
+			// CsSshClient vendor edit (0.1.27 fuzz crash-ee53a748...): hostile
 			// wrap/margin state can park X past the row end -> line[prev] OOB.
 			// No exception may escape the parser; nothing to repeat is the no-op.
 			if (prev < 0 || prev >= line.Length)
@@ -1036,7 +1036,7 @@ namespace XtermSharp {
 			if (cd.Width > 0) {
 				var width = Math.Max (cd.Width, 1);
 				var right = terminal.MarginMode ? buffer.MarginRight : terminal.Cols - 1;
-				// LightSshClient vendor edit (0.1.5 fuzz finding slow-unit-86493672):
+				// CsSshClient vendor edit (0.1.5 fuzz finding slow-unit-86493672):
 				// clamp to one screenful of cells. With wrap ON a hostile count
 				// (CSI 880260040 b from 8 bytes) wrote ~1e8 cells + per-row
 				// scrolls — amplification DoS. After a full region of repeats
@@ -1047,7 +1047,7 @@ namespace XtermSharp {
 					// autowrap (DECAWM), mirroring Print's overflow handling
 					if (buffer.X + width - 1 > right) {
 						if (!terminal.Wraparound) {
-							// LightSshClient vendor edit (0.1.5 fuzz finding):
+							// CsSshClient vendor edit (0.1.5 fuzz finding):
 							// with wrap off the cursor pins at the margin and
 							// further repeats overwrite the same cell — stop
 							// instead of spinning p (up to 2^31) iterations.
@@ -1060,7 +1060,7 @@ namespace XtermSharp {
 							terminal.Scroll (isWrapped: true);
 						} else {
 							buffer.Y++;
-							// LightSshClient vendor edit (0.1.27 fuzz crash-ee53a748...):
+							// CsSshClient vendor edit (0.1.27 fuzz crash-ee53a748...):
 							// guard the unwrapped-row index; hostile Y must not throw.
 							if (buffer.Y >= 0 && buffer.Y < buffer.Lines.Length)
 								buffer.Lines [buffer.Y].IsWrapped = true;
@@ -1072,7 +1072,7 @@ namespace XtermSharp {
 						line = buffer.Lines [nextRow];
 					}
 
-					// LightSshClient vendor edit (0.1.18 fuzz crash-03e8c9879):
+					// CsSshClient vendor edit (0.1.18 fuzz crash-03e8c9879):
 					// REP wrote line[buffer.X++] without re-checking the cell was
 					// in range; hostile wrap/margin state can park X past the line.
 					// No exception may escape the parser; stop the repeat instead.
@@ -1084,7 +1084,7 @@ namespace XtermSharp {
 					for (var w = width; --w != 0;) {
 						var spacer = cd;
 						spacer.Width = 0;
-						// LightSshClient vendor edit (0.1.27 fuzz crash-ee53a748...): the
+						// CsSshClient vendor edit (0.1.27 fuzz crash-ee53a748...): the
 						// main-cell guard above did not cover the wide-glyph spacer write;
 						// after writing the last cell X sits at line.Length -> OOB. No
 						// exception may escape the parser; stop the repeat instead.
@@ -1148,7 +1148,7 @@ namespace XtermSharp {
 		// 
 		void ScrollDown (int [] pars)
 		{
-			// LightSshClient vendor edit (0.1.5 fuzz finding slow-unit-2dbbd3e9):
+			// CsSshClient vendor edit (0.1.5 fuzz finding slow-unit-2dbbd3e9):
 			// clamp the count to the scroll-region height. Scrolling >= region
 			// height leaves every line blank regardless of count, so the huge
 			// per-line splice loop (10M+ iterations on hostile CSI ?...S) was
@@ -1277,7 +1277,7 @@ namespace XtermSharp {
 				terminal.UpdateRange (j);
 				// Deleted front part of line and everything before. This line will no longer be wrapped.
 				EraseInBufferLine (j, 0, buffer.X + 1, true);
-				// LightSshClient vendor edit (0.1.7 fuzz finding crash-8025eb2c):
+				// CsSshClient vendor edit (0.1.7 fuzz finding crash-8025eb2c):
 				// j+1 is past the grid when the cursor sits on the last row
 				// (CSI 1J at the bottom) — guard before touching the next line.
 				if (buffer.X + 1 >= terminal.Cols && j + 1 < terminal.Rows) {
@@ -1317,7 +1317,7 @@ namespace XtermSharp {
 		void CursorForwardTab (int [] pars)
 		{
 			var buffer = terminal.Buffer;
-			// LightSshClient vendor edit (0.1.5 fuzz finding timeout-fb15e58f):
+			// CsSshClient vendor edit (0.1.5 fuzz finding timeout-fb15e58f):
 			// clamp the tab count to the column count — there are at most Cols
 			// tab stops, after which NextTabStop pins at the margin; a hostile
 			// CSI 9999999999082953610 I spun the loop ~2e9 times (DoS).
@@ -1406,7 +1406,7 @@ namespace XtermSharp {
 			}
 			var bufferRow = buffer.Lines [buffer.Y + buffer.YBase];
 
-			// LightSshClient vendor edit (0.1.18 fuzz crash-a0e136db): hostile
+			// CsSshClient vendor edit (0.1.18 fuzz crash-a0e136db): hostile
 			// state can leave the line slot null (unfilled/trimmed buffer) -> NRE
 			// on the deref below. Substitute a blank line; no exception may escape
 			// the parser.
@@ -1415,7 +1415,7 @@ namespace XtermSharp {
 				buffer.Lines [buffer.Y + buffer.YBase] = bufferRow;
 			}
 
-			// LightSshClient vendor edit (0.1.7 fuzz finding crash-1423cf8f):
+			// CsSshClient vendor edit (0.1.7 fuzz finding crash-1423cf8f):
 			// hostile CSI can park X past the row (DECCOLM shrink) OR negative;
 			// clamp before printing. Also re-clamp per glyph below when the
 			// effective right margin is narrower than the line (stale MarginRight).
@@ -1429,7 +1429,7 @@ namespace XtermSharp {
 
 			terminal.UpdateRange (buffer.Y);
 
-			// LightSshClient vendor edit: bytes pulled from the reading buffer but
+			// CsSshClient vendor edit: bytes pulled from the reading buffer but
 			// not yet consumed as glyph payload (a non-continuation that interrupted
 			// a multi-byte sequence, plus any continuations already read). Drained
 			// before the reading buffer so nothing is dropped or reordered.
@@ -1444,7 +1444,7 @@ namespace XtermSharp {
 				if (n == -1) {
 					// Invalid UTF-8 sequence, client sent us some junk, happens if we run with the wrong locale set
 					// for example if LANG=en
-					// LightSshClient vendor edit: raw 0x80-0x9f bytes are invalid
+					// CsSshClient vendor edit: raw 0x80-0x9f bytes are invalid
 					// UTF-8 (stray continuations / would-be C1). A codepoint
 					// decoder (xterm.js) emits U+FFFD, never a control — upstream
 					// passed the raw value through, and ConsoleWidth(C1)=0 made
@@ -1454,7 +1454,7 @@ namespace XtermSharp {
 				} else if (n == 1) {
 					code = bufferValue;
 				} else {
-					// LightSshClient vendor edit: validate continuations before
+					// CsSshClient vendor edit: validate continuations before
 					// consuming. Upstream blindly grabbed n-1 bytes, so a lead
 					// followed by a control char (e.g. 0xC4 0x0D in random data)
 					// swallowed the CR into a bogus U+FFFD and misaligned
@@ -1498,7 +1498,7 @@ namespace XtermSharp {
 				// calculate print space
 				// expensive call, therefore we save width in line buffer
 
-				// LightSshClient vendor edit: upstream hardcoded width 1 ("until we get
+				// CsSshClient vendor edit: upstream hardcoded width 1 ("until we get
 				// a fixed NStack"); the vendored wcwidth table (RuneHelper.ConsoleWidth)
 				// is correct for CJK/combining marks, so use it. `code` is the fully
 				// decoded codepoint here (the upstream TODO about single bytes is stale).
@@ -1554,7 +1554,7 @@ namespace XtermSharp {
 				//   -->  maybe forbid cols<xy at higher level as it would
 				//        introduce a bad runtime penalty here
 				var right = terminal.MarginMode ? buffer.MarginRight : cols - 1;
-				// LightSshClient vendor edit (0.1.7 fuzz hardening): the effective
+				// CsSshClient vendor edit (0.1.7 fuzz hardening): the effective
 				// right edge can never exceed the actual row length (DECCOLM
 				// shrink leaves stale MarginRight/Cols references).
 				if (right > bufferRow.Length - 1)
@@ -1590,7 +1590,7 @@ namespace XtermSharp {
 					}
 				}
 
-				// LightSshClient vendor edit (0.1.7 fuzz hardening): final write
+				// CsSshClient vendor edit (0.1.7 fuzz hardening): final write
 				// guard — spacer cells (wide glyphs) must also fit the actual row.
 				if (buffer.X + chWidth > bufferRow.Length) {
 					continue;
@@ -1605,7 +1605,7 @@ namespace XtermSharp {
 					// test last cell - since the last cell has only room for
 					// a halfwidth char any fullwidth shifted there is lost
 					// and will be set to eraseChar
-					// LightSshClient vendor edit (0.1.7): use the row's real last
+					// CsSshClient vendor edit (0.1.7): use the row's real last
 					// cell — cols can exceed the row after a DECCOLM shrink.
 					var lastCell = bufferRow [bufferRow.Length - 1];
 					if (lastCell.Width == 2)
@@ -1616,7 +1616,7 @@ namespace XtermSharp {
 				// write current char to buffer and advance cursor
 				var charData = new CharData (curAttr, (uint)code, chWidth, ch);
 				if (buffer.X < 0 || buffer.X >= bufferRow.Length) {
-					// LightSshClient vendor edit (0.1.7 fuzz finding crash-1423cf8f):
+					// CsSshClient vendor edit (0.1.7 fuzz finding crash-1423cf8f):
 					// defensive guard — X must already be clamped above, but a
 					// hostile InsertCells/Resize can still desync mid-loop.
 					continue;
@@ -1628,7 +1628,7 @@ namespace XtermSharp {
 				// we already made sure above, that buffer.x + chWidth will not overflow right
 				if (chWidth > 0) {
 					while (--chWidth != 0) {
-						// LightSshClient vendor edit: spacer cells must be Width=0 (xterm.js
+						// CsSshClient vendor edit: spacer cells must be Width=0 (xterm.js
 						// convention) so renderers can skip them; CharData.Null defaults to 1.
 						var spacer = empty;
 						spacer.Width = 0;

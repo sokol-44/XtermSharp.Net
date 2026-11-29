@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace XtermSharp.CommandExtensions {
@@ -10,7 +10,7 @@ namespace XtermSharp.CommandExtensions {
 		/// <summary>
 		/// DECSCA - Set Character Attribute (protection), CSI Ps " q.
 		/// Ps = 0/2 -> unprotected (default), Ps = 1 -> protected.
-		/// LightSshClient vendor edit (0.1.8).
+		/// CsSshClient vendor edit (0.1.8).
 		/// </summary>
 		public static void csiDECSCA (this Terminal terminal, int [] pars)
 		{
@@ -121,7 +121,7 @@ namespace XtermSharp.CommandExtensions {
 						for (int row = rect.top; row <= rect.bottom; row++) {
 							var line = buffer.Lines [row + buffer.YBase];
 							var lineCopy = new List<CharData> ();
-							// LightSshClient vendor edit (0.1.7 fuzz hardening):
+							// CsSshClient vendor edit (0.1.7 fuzz hardening):
 							// scrollback lines can be shorter than Cols after a
 							// DECCOLM shrink — stop at the real line length.
 							var lastCol = Math.Min (cright, line.Length - 1);
@@ -176,7 +176,7 @@ namespace XtermSharp.CommandExtensions {
 			if (terminal.Delegate.IsProcessTrusted ()) {
 				var rect = GetRectangleFromRequest (buffer, terminal.OriginMode, 2, pars);
 
-				// LightSshClient vendor edit (0.1.7 fuzz finding): honor rect.valid
+				// CsSshClient vendor edit (0.1.7 fuzz finding): honor rect.valid
 				// (upstream ignored it → inverted rectangles walked out of bounds).
 				if (rect.valid) {
 					var top = rect.top;
@@ -236,7 +236,7 @@ namespace XtermSharp.CommandExtensions {
 				left += buffer.MarginLeft;
 				right += buffer.MarginLeft;
 			}
-			// LightSshClient vendor edit (0.1.7 fuzz finding crash-ab3f66a4):
+			// CsSshClient vendor edit (0.1.7 fuzz finding crash-ab3f66a4):
 			// clamp AFTER the origin-mode offset (upstream clamped before it,
 			// so ?6h + margins pushed bottom/right past the grid) and clamp
 			// against the CURRENT grid — a DECCOLM shrink leaves scrollback

@@ -1,11 +1,11 @@
 using System;
 using System.Globalization;
 using System.Text;
-using LightSshClient.Core.Services;
+using CsSshClient.Core.Services;
 
 namespace XtermSharp {
 	/// <summary>
-	/// LightSshClient vendor edit (0.1.7): color &amp; clipboard OSC support.
+	/// CsSshClient vendor edit (0.1.7): color &amp; clipboard OSC support.
 	/// OSC 4/104 (palette), 10/11/12 + 110/111/112 (default fg/bg/cursor),
 	/// 52 (security-gated clipboard). Supersedes the 0.1.1 "silent no-op"
 	/// contract for these ids. All parsing is hostile-input safe: malformed

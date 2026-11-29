@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -117,7 +117,7 @@ namespace XtermSharp {
 
 			int baseLineIndex = 0;
 			int baseCount = 0;
-			// LightSshClient vendor edit (0.1.6): OrdinalIgnoreCase instead of
+			// CsSshClient vendor edit (0.1.6): OrdinalIgnoreCase instead of
 			// CurrentCultureIgnoreCase — terminal search must be culture-invariant
 			// (Turkish-I and similar casing rules would hide/alter matches).
 			var index = Text.IndexOf (txt, 0, StringComparison.OrdinalIgnoreCase);

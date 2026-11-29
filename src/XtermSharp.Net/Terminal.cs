@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -30,7 +30,7 @@ namespace XtermSharp {
 
 		// unsorted
 		bool applicationKeypad, applicationCursor;
-		// LightSshClient vendor edit: removed the private cursorHidden field —
+		// CsSshClient vendor edit: removed the private cursorHidden field —
 		// it desynced from the public CursorHidden property (DECTCEM wrote the
 		// property, Reset/ShowCursor wrote the field), so RIS never un-hid the
 		// cursor. Single source of truth: the property.
@@ -41,7 +41,7 @@ namespace XtermSharp {
 		int refreshEnd = -1;
 		bool userScrolling;
 
-		// LightSshClient vendor edit (0.1.7): per-session color state for the
+		// CsSshClient vendor edit (0.1.7): per-session color state for the
 		// palette OSCs (4/104) and default fg/bg/cursor OSCs (10/11/12/110/111/112).
 		// The renderer reads these under the terminal lock; ColorVersion is its
 		// cache key (bumped on ANY color mutation, palette or override).
@@ -58,7 +58,7 @@ namespace XtermSharp {
 			input = new InputHandler (this);
 
 			Options = options ?? new TerminalOptions ();
-			// LightSshClient vendor edit (0.1.8): answerback string (ENQ).
+			// CsSshClient vendor edit (0.1.8): answerback string (ENQ).
 			Answerback = Options.Answerback ?? string.Empty;
 			Cols = Math.Max (Options.Cols, MINIMUM_COLS);
 			Rows = Math.Max (Options.Rows, MINIMUM_ROWS);
@@ -85,7 +85,7 @@ namespace XtermSharp {
 
 		/// <summary>
 		/// Gets the current title of the terminal.
-		/// LightSshClient vendor edit (0.1.5 fuzz finding crash-2533eefc):
+		/// CsSshClient vendor edit (0.1.5 fuzz finding crash-2533eefc):
 		/// defaults to "" — CSI 21 t (report title) dereferences it before
 		/// any OSC 0/2 has set a title; null threw NullReferenceException.
 		/// </summary>
@@ -154,7 +154,7 @@ namespace XtermSharp {
 
 		public bool SendFocus { get; internal set; }
 
-		// LightSshClient vendor edit (0.1.7): public color surface for the
+		// CsSshClient vendor edit (0.1.7): public color surface for the
 		// renderer + OSC handlers. All access must hold the host's terminal lock.
 
 		/// <summary>Per-session 256-color palette (OSC 4 sets, OSC 104 resets).</summary>
@@ -235,14 +235,14 @@ namespace XtermSharp {
 		public int Rows { get; private set; }
 		public bool InsertMode;
 		public int CurAttr;
-		// LightSshClient vendor edit (0.1.8): DECSCA selective-erase protection
+		// CsSshClient vendor edit (0.1.8): DECSCA selective-erase protection
 		// state applied to subsequently written characters.
 		public bool ProtectMode;
 
-		// LightSshClient vendor edit (0.1.8): VT52 submode (DECANM ?2).
+		// CsSshClient vendor edit (0.1.8): VT52 submode (DECANM ?2).
 		public bool Vt52Mode;
 
-		// LightSshClient vendor edit (0.1.10): OSC 8 current hyperlink URI (null = none).
+		// CsSshClient vendor edit (0.1.10): OSC 8 current hyperlink URI (null = none).
 		public string CurrentHyperlink;
 
 		/// <summary>
@@ -466,7 +466,7 @@ namespace XtermSharp {
 		//
 		// ESC c Full Reset (RIS)
 		//
-		// LightSshClient vendor edit: DECCOLM (?3h/?3l) must CLEAR the screen and
+		// CsSshClient vendor edit: DECCOLM (?3h/?3l) must CLEAR the screen and
 		// home the cursor per DEC spec — not reflow. The generic reflow path
 		// (designed for UI window resizes) mangled vttest's 132→80 transition:
 		// wrapped E-fill rows were re-wrapped into scrollback and the cursor
@@ -477,7 +477,7 @@ namespace XtermSharp {
 			Options.Cols = Cols;
 
 			Setup ();
-			// LightSshClient vendor edit: RIS (ESC c) must restore the INITIAL
+			// CsSshClient vendor edit: RIS (ESC c) must restore the INITIAL
 			// state — cursor visible (VT100 power-on). Upstream preserved the
 			// hidden flag across reset; DECCOLM clears the screen anyway, so
 			// preserving it there had no visible benefit.
@@ -493,7 +493,7 @@ namespace XtermSharp {
 			for (var y = 0; y < Rows; y++) {
 				buffer.Lines.Push (buffer.GetBlankLine (EraseAttr ()));
 			}
-			// LightSshClient vendor edit: RIS/DECCOLM reset the scroll region to
+			// CsSshClient vendor edit: RIS/DECCOLM reset the scroll region to
 			// full screen (Setup() only resets modes, not margins).
 			buffer.ScrollTop = 0;
 			buffer.ScrollBottom = Rows - 1;
@@ -631,7 +631,7 @@ namespace XtermSharp {
 
 		public event Action<Terminal, string> DataEmitted;
 
-		// LightSshClient vendor edit: surface BEL to the host application
+		// CsSshClient vendor edit: surface BEL to the host application
 		// (upstream swallowed it). Required by ITerminalBridge.BellRang.
 		public event Action<Terminal> BellEvent;
 
@@ -833,7 +833,7 @@ namespace XtermSharp {
 
 		}
 
-		// LightSshClient vendor edit (0.1.24 fuzz finding crash-69b76b43): MatchColor was an
+		// CsSshClient vendor edit (0.1.24 fuzz finding crash-69b76b43): MatchColor was an
 		// unimplemented stub (NotImplementedException) reachable via SGR 38/48;2;r;g;b truecolor.
 		// Implement nearest 256-color palette match so truecolor input degrades to the closest
 		// indexed color instead of throwing. Uses the standard xterm 256-color palette.
@@ -878,14 +878,14 @@ namespace XtermSharp {
 			DataEmitted?.Invoke (this, txt);
 		}
 
-		// LightSshClient vendor edit: remember the DECSCUSR style and notify the
+		// CsSshClient vendor edit: remember the DECSCUSR style and notify the
 		// host application (upstream ignored the style entirely). The renderer
 		// reads CursorStyle and subscribes to CursorStyleChanged.
 		public CursorStyle CursorStyle { get; private set; } = CursorStyle.BlinkBlock;
 
 		public event Action<Terminal, CursorStyle> CursorStyleChanged;
 
-		// LightSshClient vendor edit (0.1.7): OSC 52 clipboard seams. The engine
+		// CsSshClient vendor edit (0.1.7): OSC 52 clipboard seams. The engine
 		// runs on the parser thread and must NEVER touch the system clipboard;
 		// the bridge subscribes and routes to the UI thread (threading rule).
 
@@ -925,7 +925,7 @@ namespace XtermSharp {
 				UpdateRange (buffer.ScrollTop);
 				UpdateRange (buffer.ScrollBottom);
 			} else if (buffer.Y > 0) {
-				// LightSshClient vendor edit (0.1.5 fuzz finding crash-240d56b7):
+				// CsSshClient vendor edit (0.1.5 fuzz finding crash-240d56b7):
 				// guard Y > 0 (xterm.js parity). With a non-zero ScrollTop the
 				// cursor can sit ABOVE the region (DECSTBM homes to 0,0 which
 				// may be < top); RI there must not decrement past row 0 —
@@ -949,7 +949,7 @@ namespace XtermSharp {
 
 			if (OriginMode) {
 				buffer.X = col + (IsUsingMargins () ? buffer.MarginLeft : 0);
-				// LightSshClient vendor edit: clamp to the scroll region — an
+				// CsSshClient vendor edit: clamp to the scroll region — an
 				// out-of-region row (vttest menu-2 origin test sends CUP 99)
 				// otherwise indexes past the buffer in Print (xterm clamps to
 				// ScrollBottom).
@@ -1213,7 +1213,7 @@ namespace XtermSharp {
 				if (buffer.X < left && buffer.X > 0) {
 					// This compensates for the scenario where backspace is supposed to move one step
 					// backwards if the "x" position is behind the left margin.
-					// LightSshClient vendor edit (0.1.24 fuzz finding): never decrement below 0
+					// CsSshClient vendor edit (0.1.24 fuzz finding): never decrement below 0
 					// (crash-97a76894: repeated/initial backspace at X=0 with left>0 drove X to -1).
 					// Test BS_MovesLeftWhenLeftOfLeftMargin
 					buffer.X--;
@@ -1231,7 +1231,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void DeleteChars (int charsToDelete)
 		{
-			// LightSshClient vendor edit (0.1.7 fuzz finding): restrict the cursor
+			// CsSshClient vendor edit (0.1.7 fuzz finding): restrict the cursor
 			// first, like ICH does — after a DECCOLM shrink X can exceed the line
 			// length, and DeleteCells then indexes out of bounds (crash artifact
 			// crash-eb196f11...). Also clamps Y after a row shrink.
@@ -1259,7 +1259,7 @@ namespace XtermSharp {
 		public void InsertColumn (int columns)
 		{
 			var buffer = Buffer;
-			// LightSshClient vendor edit (0.1.7 fuzz hardening): clamp X to the
+			// CsSshClient vendor edit (0.1.7 fuzz hardening): clamp X to the
 			// current line width — after a DECCOLM shrink it can exceed the row.
 			var x = Math.Min (buffer.X, buffer.Cols - 1);
 
@@ -1284,7 +1284,7 @@ namespace XtermSharp {
 			if (buffer.Y > buffer.ScrollBottom || buffer.Y < buffer.ScrollTop)
 				return;
 
-			// LightSshClient vendor edit (0.1.7 fuzz hardening): clamp X to the
+			// CsSshClient vendor edit (0.1.7 fuzz hardening): clamp X to the
 			// current line width — after a DECCOLM shrink it can exceed the row.
 			var x = Math.Min (buffer.X, buffer.Cols - 1);
 
@@ -1363,7 +1363,7 @@ namespace XtermSharp {
 			buffer.SetMargins (0, buffer.Cols - 1);
 			//conformance = .vt500
 
-			// LightSshClient vendor edit (0.1.7): DECSTR also restores theme
+			// CsSshClient vendor edit (0.1.7): DECSTR also restores theme
 			// colors per spec §4 (xterm proper keeps them — deliberate deviation).
 			ResetColors ();
 			Refresh (0, Rows - 1);
@@ -1375,7 +1375,7 @@ namespace XtermSharp {
 		/// </summary>
 		void Report (string prefix, string text, object [] args)
 		{
-			// LightSshClient vendor edit: opt-in logging (see TerminalOptions.
+			// CsSshClient vendor edit: opt-in logging (see TerminalOptions.
 			// EnableLogging). Silent by default so hostile-stream fallback floods
 			// cannot stall the parse loop with synchronous console writes.
 			if (!Options.EnableLogging)
@@ -1414,7 +1414,7 @@ namespace XtermSharp {
 			MouseMode = MouseMode.Off;
 			MouseProtocol = MouseProtocolEncoding.X10;
 
-			// LightSshClient vendor edit (0.1.7): RIS restores theme colors
+			// CsSshClient vendor edit (0.1.7): RIS restores theme colors
 			// (palette + fg/bg/cursor overrides) per spec §4.
 			ResetColors ();
 

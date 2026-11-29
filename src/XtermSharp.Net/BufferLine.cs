@@ -1,4 +1,4 @@
-﻿//
+//
 // Note: does not handle combined, as this code uses Runes, rather than Utf16 encoded chars
 //
 using System;
@@ -96,7 +96,7 @@ namespace XtermSharp {
 		{
 			var len = Length;
 
-			// LightSshClient vendor edit: clamp hostile erase indices (fuzz
+			// CsSshClient vendor edit: clamp hostile erase indices (fuzz
 			// crash-fa92132a4: ECH via unclamped cursor state reached ReplaceCells
 			// with a negative start -> IndexOutOfRangeException). No exception may
 			// escape the parser; out-of-range replaces become bounded no-ops.
@@ -156,7 +156,7 @@ namespace XtermSharp {
 				if (data [i].Code != 0) {
 					int width = 0;
 					for (int j = 0; j <= i; j++)
-						// LightSshClient vendor edit: upstream summed data[i].Width
+						// CsSshClient vendor edit: upstream summed data[i].Width
 						// (typo for data[j]) — wrong whenever the last cell is wide
 						// or a zero-width spacer; selection/copy relies on this.
 						width += data [j].Width;
@@ -167,7 +167,7 @@ namespace XtermSharp {
 
 		public void CopyCellsFrom (BufferLine src, int srcCol, int dstCol, int len)
 		{
-			// LightSshClient vendor edit: clamp hostile reflow indices before Array.Copy
+			// CsSshClient vendor edit: clamp hostile reflow indices before Array.Copy
 			// (fuzz crash-a96495fe: resize/reflow drove srcCol+len past the source line ->
 			// ArgumentException 'source array was not long enough'). No exception may
 			// escape the parser; out-of-range copies become bounded no-ops.
@@ -191,7 +191,7 @@ namespace XtermSharp {
 				endCol = Math.Max (Math.Min (endCol, GetTrimmedLength ()), startCol);
 			}
 
-			// LightSshClient vendor edit: skip zero-width spacer cells behind wide
+			// CsSshClient vendor edit: skip zero-width spacer cells behind wide
 			// glyphs (their Null rune U+0200 would render as garbage in copy/paste
 			// and text extraction); the wide glyph itself already counts 2 columns.
 			// Also map null cells (Code 0) to spaces — their U+0200 placeholder

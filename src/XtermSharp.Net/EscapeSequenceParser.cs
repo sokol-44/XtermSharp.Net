@@ -137,7 +137,7 @@ namespace XtermSharp {
 			}
 		}
 		static int [] PRINTABLES = r (0x20, 0x7f);
-		// LightSshClient vendor edit (0.1.5 fuzz finding): EXECUTABLES must
+		// CsSshClient vendor edit (0.1.5 fuzz finding): EXECUTABLES must
 		// EXCLUDE CAN (0x18) and SUB (0x1a) — the "anywhere" rules abort the
 		// active sequence on those bytes. Upstream xterm.js uses 0x00-0x17 +
 		// 0x19 + 0x1c-0x1f; the vendored range 0x00-0x18 wrongly included CAN,
@@ -166,7 +166,7 @@ namespace XtermSharp {
 
 		const int NonAsciiPrintable = 0xa0;
 
-		// LightSshClient vendor edit (UTF-8-mode C1 semantics): raw single bytes
+		// CsSshClient vendor edit (UTF-8-mode C1 semantics): raw single bytes
 		// 0x80-0x9f are NEVER C1 controls in this parser. xterm.js parses decoded
 		// UTF-32 codepoints: a raw 0x80-0x9f byte is either a UTF-8 continuation
 		// (glyph payload, e.g. box drawing U+250C = E2 94 8C) or invalid UTF-8
@@ -230,7 +230,7 @@ namespace XtermSharp {
 			table.Add (EXECUTABLES, ParserState.SosPmApcString, ParserAction.Ignore, ParserState.SosPmApcString);
 			table.Add (0x9c, ParserState.SosPmApcString, ParserAction.Ignore, ParserState.Ground);
 			table.Add (0x7f, ParserState.SosPmApcString, ParserAction.Ignore, ParserState.SosPmApcString);
-			// LightSshClient vendor edit: C1 SOS/PM/APC introducers (0x98/0x9e/0x9f)
+			// CsSshClient vendor edit: C1 SOS/PM/APC introducers (0x98/0x9e/0x9f)
 			// must swallow UTF-8 continuation bytes too (upstream only listed
 			// ASCII printables, so a random high byte hit the default Error rule
 			// → Ground, ending the string early and leaking its payload as text).
@@ -295,7 +295,7 @@ namespace XtermSharp {
 			table.Add (PRINTABLES, ParserState.DcsPassthrough, ParserAction.DcsPut, ParserState.DcsPassthrough);
 			table.Add (0x7f, ParserState.DcsPassthrough, ParserAction.Ignore, ParserState.DcsPassthrough);
 			table.Add (new int [] { 0x1b, 0x9c }, ParserState.DcsPassthrough, ParserAction.DcsUnhook, ParserState.Ground);
-			// LightSshClient vendor edit: same UTF-8 swallow fix as SOS/PM/APC —
+			// CsSshClient vendor edit: same UTF-8 swallow fix as SOS/PM/APC —
 			// DCS passthrough must not exit to Ground on high bytes (random
 			// streams ended the DCS early and printed its payload).
 			table.Add (NonAsciiPrintable, ParserState.DcsPassthrough, ParserAction.DcsPut, ParserState.DcsPassthrough);
@@ -496,7 +496,7 @@ namespace XtermSharp {
 				}
 #else
 				// This version eliminates the check for < 0x80, as we allow any UTF8 sequences.
-				// LightSshClient vendor edit (UTF-8-mode C1 semantics): ALL bytes
+				// CsSshClient vendor edit (UTF-8-mode C1 semantics): ALL bytes
 				// > 0x1f print in Ground, including raw 0x80-0x9f — they are UTF-8
 				// payload or invalid bytes (replacement chars), never C1 controls
 				// (see comment at NonAsciiPrintable). Only C0 controls end the run;
@@ -517,7 +517,7 @@ namespace XtermSharp {
 				}
 
 				// Normal transition and action lookup.
-				// LightSshClient vendor edit (UTF-8-mode C1 semantics): remap the
+				// CsSshClient vendor edit (UTF-8-mode C1 semantics): remap the
 				// WHOLE 0x80+ range to the non-ascii-printable pseudo-character.
 				// Raw 0x80-0x9f bytes are never C1 controls here (xterm.js parses
 				// decoded codepoints); this makes the table's raw-C1 "anywhere"
@@ -535,7 +535,7 @@ namespace XtermSharp {
 						printHandler (data, print, i);
 						print = -1;
 					}
-					// LightSshClient vendor edit (0.1.5 fuzz finding): CAN (0x18)
+					// CsSshClient vendor edit (0.1.5 fuzz finding): CAN (0x18)
 					// and SUB (0x1a) abort the active escape/OSC/DCS sequence
 					// (vt100 parser "anywhere" rules). Without this, a DCS
 					// cancelled mid-passthrough left ActiveDcsHandler set, and
@@ -642,7 +642,7 @@ namespace XtermSharp {
 					pars.Add (0);
 					collect = "";
 					dcs = -1;
-					// LightSshClient vendor edit (0.1.5 fuzz finding): ESC
+					// CsSshClient vendor edit (0.1.5 fuzz finding): ESC
 					// abandons any active DCS — the handler reference MUST die
 					// here too, or it is persisted to ActiveDcsHandler at feed
 					// end and the NEXT DCS unhook replays the stale handler
@@ -654,7 +654,7 @@ namespace XtermSharp {
 					if (DcsHandlers.TryGetValue (collect + (char)code, out dcsHandler))
 						dcsHandler.Hook (collect, pars.ToArray (), code);
 					else {
-						// LightSshClient vendor edit (0.1.5 fuzz finding): the
+						// CsSshClient vendor edit (0.1.5 fuzz finding): the
 						// out-var above NULLS dcsHandler on a lookup miss; the
 						// dummy fallback must be assigned too, or a subsequent
 						// DcsUnhook replays the PREVIOUS persisted handler
@@ -670,7 +670,7 @@ namespace XtermSharp {
 					if (dcsHandler != null) {
 						if (~dcs != 0)
 							dcsHandler.Put (data, dcs, i);
-						// LightSshClient vendor edit (0.1.5 fuzz finding): guard
+						// CsSshClient vendor edit (0.1.5 fuzz finding): guard
 						// against a nested DCS introducer inside passthrough
 						// (Clear resets state but a stale handler reference could
 						// survive); never unhook twice for one request.
@@ -695,7 +695,7 @@ namespace XtermSharp {
 					osc = "";
 					break;
 				case ParserAction.OscPut:
-					// LightSshClient vendor edit (0.1.7): the triggering byte
+					// CsSshClient vendor edit (0.1.7): the triggering byte
 					// data[i] IS payload — include it in the block. Upstream
 					// scanned from i+1 and set i=j-1, which silently DROPPED
 					// the first payload byte of every OSC ("4;1;spec" arrived
@@ -707,7 +707,7 @@ namespace XtermSharp {
 					// Raw 0x80-0x9e are payload in UTF-8 mode (only C0 and
 					// 0x9f-range stop the scan), matching the table rules.
 					for (var j = i + 1; ; j++) {
-						// LightSshClient vendor edit: j >= len (was j > len) — the
+						// CsSshClient vendor edit: j >= len (was j > len) — the
 						// old bound read data[len] one past the buffer; with the
 						// bridge's 512-byte slices that byte belongs to the NEXT
 						// slice, so an OSC ending exactly at a slice boundary
@@ -731,7 +731,7 @@ namespace XtermSharp {
 						// we do basic identifier parsing here to offer a jump table for OSC as well
 						int idx = osc.IndexOf (';');
 						if (idx == -1) {
-							// LightSshClient vendor edit: parameterless OSCs (e.g.
+							// CsSshClient vendor edit: parameterless OSCs (e.g.
 							// ncurses OSC 104 "reset color", no ';') are legal —
 							// parse the whole payload as the identifier instead
 							// of logging "mal-formed" noise. Non-numeric stays -1.

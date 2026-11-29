@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 namespace XtermSharp {
 	public enum CursorStyle {
 		BlinkBlock, SteadyBlock, BlinkUnderline, SteadyUnderline, BlinkingBar, SteadyBar
@@ -10,22 +10,22 @@ namespace XtermSharp {
 		public string TermName;
 		public CursorStyle CursorStyle;
 		public bool ScreenReaderMode;
-		// LightSshClient vendor edit: init setters so hosts can configure
+		// CsSshClient vendor edit: init setters so hosts can configure
 		// scrollback/tab width via object initializers (upstream: ctor-only).
 		public int? Scrollback { get; init; }
 		public int? TabStopWidth { get; init; }
-		// LightSshClient vendor edit: engine diagnostics (unknown CSI/ESC/OSC/
+		// CsSshClient vendor edit: engine diagnostics (unknown CSI/ESC/OSC/
 		// EXECUTE fallbacks) go to Console only when explicitly enabled. Default
 		// off: hostile streams (e.g. /dev/urandom) trigger thousands of fallback
 		// logs; synchronous Console writes under the parser lock stalled the
 		// feed loop past 30 s in rig urandom-fuzz (0.1.1 T17 flake).
 		public bool EnableLogging;
-		// LightSshClient vendor edit (0.1.7): OSC 52 clipboard security gates
+		// CsSshClient vendor edit (0.1.7): OSC 52 clipboard security gates
 		// (PuTTY-style). Write default DENIED (remote can overwrite the user's
 		// clipboard); read default allowed (query responses are opt-out).
 		public bool AllowOsc52Write;
 		public bool AllowOsc52Read = true;
-		// LightSshClient vendor edit (0.1.8): answerback string transmitted on ENQ (0x05).
+		// CsSshClient vendor edit (0.1.8): answerback string transmitted on ENQ (0x05).
 		// Empty (default) => ENQ is ignored, matching xterm default.
 		public string Answerback = string.Empty;
 		// 0.1.10: hyperlink handling (OSC 8 + plain URL detection).

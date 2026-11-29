@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 namespace XtermSharp {
 	public static class RuneHelper {
 		// extracted from https://www.cl.cam.ac.uk/%7Emgk25/ucs/wcwidth.c
@@ -83,13 +83,13 @@ namespace XtermSharp {
 				return 0;
 			if (rune < 127)
 				return 1;
-			// LightSshClient vendor edit: C1 range ends BEFORE 0xA0 (Kuhn's original:
+			// CsSshClient vendor edit: C1 range ends BEFORE 0xA0 (Kuhn's original:
 			// ucs >= 0x7f && ucs < 0xa0). NBSP (0xA0) is a spacing char, width 1 —
 			// upstream <= 0xa0 merged htop's NBSPs into neighbors, shifting columns.
 			if (rune >= 0x7f && rune < 0xa0)
 				return 0;
 			/* binary search in table of non-spacing characters */
-			// LightSshClient vendor edit: bisearch's max is the last valid row INDEX,
+			// CsSshClient vendor edit: bisearch's max is the last valid row INDEX,
 			// not the row count (upstream off-by-one → IndexOutOfRangeException).
 			if (bisearch (rune, combining, combining.GetLength (0) - 1) != 0)
 				return 0;

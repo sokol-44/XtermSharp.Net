@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Diagnostics;
 using NStack;
@@ -393,7 +393,7 @@ namespace XtermSharp {
 		/// <param name="index">The position to move the cursor one tab stop forward.</param>
 		public int NextTabStop (int index = -1)
 		{
-			// LightSshClient vendor edit (0.1.18 fuzz crash-4e2ccd3b): hostile margin
+			// CsSshClient vendor edit (0.1.18 fuzz crash-4e2ccd3b): hostile margin
 			// state can leave limit (MarginRight under margin mode) >= Cols, which drove
 			// the tabStops BitArray index out of range. Clamp to the grid before use.
 			var limit = Terminal.MarginMode ? MarginRight : (Cols - 1);

@@ -1,4 +1,4 @@
-﻿namespace XtermSharp.CommandExtensions {
+namespace XtermSharp.CommandExtensions {
 	internal static class TerminalModeSetExtensions {
 		/// <summary>
 		/// Sets the mode from csi DECSTR
@@ -97,7 +97,7 @@
 					terminal.InsertMode = true;
 					break;
 				case 20:
-					// LightSshClient vendor edit: LNM (automatic newline) was a
+					// CsSshClient vendor edit: LNM (automatic newline) was a
 					// no-op stub — vttest menu-6 items 78/79 require LF to also
 					// return the carriage when set. Wire to ConvertEol.
 					terminal.Options.ConvertEol = true;
@@ -121,7 +121,7 @@
 					if (terminal.Allow80To132) {
 						terminal.Resize (132, terminal.Rows);
 						terminal.Reset ();
-						// LightSshClient vendor edit: Reset() clears Allow80To132 (a
+						// CsSshClient vendor edit: Reset() clears Allow80To132 (a
 						// soft reset must not revoke the ?40h permission), so restore
 						// it — otherwise only the FIRST DECCOLM switch ever works.
 						terminal.Allow80To132 = true;
@@ -134,7 +134,7 @@
 					break;
 				case 6:
 					terminal.OriginMode = true;
-					// LightSshClient vendor edit: DECOM homes the cursor on set
+					// CsSshClient vendor edit: DECOM homes the cursor on set
 					// (xterm behavior; vttest menu-2 origin test relies on it).
 					terminal.SetCursor (0, 0);
 					break;
@@ -318,7 +318,7 @@
 					terminal.InsertMode = false;
 					break;
 				case 20:
-					// LightSshClient vendor edit: LNM reset (see SetMode case 20).
+					// CsSshClient vendor edit: LNM reset (see SetMode case 20).
 					terminal.Options.ConvertEol = false;
 					break;
 				}
@@ -340,7 +340,7 @@
 						terminal.Resize (80, terminal.Rows);
 						terminal.Delegate.SizeChanged (terminal);
 						terminal.Reset ();
-						// LightSshClient vendor edit: same ?40h-preservation as ?3h.
+						// CsSshClient vendor edit: same ?40h-preservation as ?3h.
 						terminal.Allow80To132 = true;
 					}
 					break;
@@ -350,7 +350,7 @@
 					break;
 				case 6:
 					terminal.OriginMode = false;
-					// LightSshClient vendor edit: DECOM homes on reset too (xterm).
+					// CsSshClient vendor edit: DECOM homes on reset too (xterm).
 					terminal.SetCursor (0, 0);
 					break;
 				case 7:
