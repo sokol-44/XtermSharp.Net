@@ -1,0 +1,60 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Versions are produced from Git tags (`v<major>.<minor>.<patch>`) by MinVer; the
+changelog is curated per release.
+
+## [Unreleased]
+
+## [0.1.0] — first public release (in preparation)
+
+The first release of XtermSharp.Net as a standalone, MIT-licensed repository.
+It extracts the terminal engine and the Avalonia control that lived inside
+`CsSshClient.net` into two NuGet packages, while preserving the upstream Git
+lineage described in `NOTICE`.
+
+### Added
+
+- `XtermSharp.Net` — headless, UI-agnostic terminal engine: `Terminal`,
+  `TerminalOptions`, `ITerminalDelegate`/`SimpleTerminalDelegate`, buffer and
+  scrollback model, `SearchService`, `SelectionService`, and text export.
+- `XtermSharp.Net.Avalonia` — Avalonia 12.1.6 control layer: `TerminalControl`,
+  `TerminalBridge`, `KeyMapper`, and the bundled terminal fonts.
+- Multi-targeting for `net8.0` (LTS) and `net10.0`.
+- Public/`internal` API boundary with `PublicAPI.*.txt` and `InternalAPI.*.txt`
+  tracking plus `EnablePackageValidation`.
+- Conformance, robustness and fuzz-regression test suites, including the
+  xterm.js escape-sequence fixtures.
+- Standalone SharpFuzz harness for the terminal parser.
+- GitHub Actions CI and a tag-driven NuGet release workflow.
+- Documentation: architecture, terminal compatibility matrix, vttest record and
+  the upstream import history (`docs/`).
+
+### Changed
+
+- Project files migrated to SDK style with central package management,
+  deterministic builds, nullable annotations for newly authored code and
+  warnings-as-errors.
+- Namespace, assembly and package identity normalized to `XtermSharp.Net` and
+  `XtermSharp.Net.Avalonia`.
+- The Avalonia bridge now depends on library-owned transport contracts instead
+  of `CsSshClient.Core`.
+
+### Fixed
+
+- Terminal engine defects found by fuzzing and rig testing while the code lived
+  in `CsSshClient.net` (parser bounds, repeat-character amplification, oversized
+  parameter counts, colour matching on truecolor SGR, and related hardening).
+  Each fix retains its regression test.
+
+### Attribution
+
+- Engine source derived from `migueldeicaza/XtermSharp` (MIT) at
+  `1bed529cd20748ef9da43753e8dd553f65fc5582`, itself a port of
+  `xtermjs/xterm.js` (MIT). See `NOTICE` and `LICENSE`.
+
+[Unreleased]: https://github.com/sokol-44/XtermSharp.Net/commits/main
+[0.1.0]: https://github.com/sokol-44/XtermSharp.Net/releases/tag/v0.1.0
