@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    XtermSharp.Net — headless, UI-agnostic terminal emulation engine.
+
+    The bodies in this folder are the vendored XtermSharp engine
+    (upstream commit 1bed529cd20748ef9da43753e8dd553f65fc5582, MIT — see
+    LICENSE/NOTICE and docs/history-import.md) plus the local vendor fixes that
+    were carried in CsSshClient.net. Vendored code predates nullable reference
+    types, so the project compiles with Nullable=disable; files we author opt
+    back in with "#nullable enable".
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <RootNamespace>XtermSharp</RootNamespace>
+    <AssemblyName>XtermSharp.Net</AssemblyName>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Vendor bodies are not annotated and carry upstream style noise; keep the
+         tree warning-clean by allowing exactly the upstream-only diagnostics.
+         Every diagnostic listed here is emitted only from untouched vendor code. -->
+    <NoWarn>$(NoWarn);CS0162;CS0168;CS0169;CS0414;CS0649</NoWarn>
+
+    <!-- AOT/trim friendliness is part of the package contract. -->
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+
+    <!-- Package identity -->
+    <PackageId>XtermSharp.Net</PackageId>
+    <Title>XtermSharp.Net</Title>
+    <Description>Headless, UI-agnostic VT100/xterm terminal emulator, ANSI/CSI escape-sequence parser and screen-buffer engine for .NET.</Description>
+    <PackageTags>terminal;xterm;vt100;ansi;console;emulator;parser;pty;cli;shell</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- NStack provides ustring + the System.Rune shim the vendored parser uses.
+         Replacing it with System.Text.Rune is a behavioural rewrite: out of scope (R6). -->
+    <PackageReference Include="NStack.Core" />
+  </ItemGroup>
+
+</Project>

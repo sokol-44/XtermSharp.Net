@@ -1,0 +1,29 @@
+<Project>
+
+  <!-- Central Package Management: every PackageReference is versionless in project files.
+       Versions are pinned here so the whole repo resolves one graph. -->
+  <ItemGroup>
+    <!-- Build tooling -->
+    <PackageVersion Include="MinVer" Version="8.0.0" />
+
+    <!-- Runtime dependencies -->
+    <PackageVersion Include="NStack.Core" Version="0.12.0" />
+
+    <!-- Avalonia control package -->
+    <PackageVersion Include="Avalonia" Version="12.1.6" />
+    <PackageVersion Include="Avalonia.Skia" Version="12.1.6" />
+
+    <!-- Tests (xunit.v3 MUST stay 3.2.2: Avalonia.Headless.XUnit 12.1.6 throws
+         MissingMethodException against xunit 4.x). -->
+    <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.1.6" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="xunit.v3.mtp-off" Version="3.2.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+
+    <!-- Fuzz harness (tools/, never packed) -->
+    <PackageVersion Include="SharpFuzz" Version="2.2.0" />
+  </ItemGroup>
+
+</Project>

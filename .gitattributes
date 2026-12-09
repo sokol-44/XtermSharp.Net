@@ -1,0 +1,13 @@
+# Normalize every text file to LF in the repository; binaries stay binary.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.snk binary
+
+# Fuzz corpora and conformance fixtures are byte-exact: never normalize them.
+tools/**/corpus/** -text
+tests/**/Fixtures/** -text
+
+# Patch files must round-trip byte-exactly.
+*.patch -text

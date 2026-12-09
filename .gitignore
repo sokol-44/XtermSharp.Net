@@ -1,0 +1,27 @@
+## Build output
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+.vs/
+
+## Test / tooling output
+TestResults/
+coverage/
+*.coverage
+*.trx
+BenchmarkDotNet.Artifacts/
+
+## Fuzz campaign artifacts (seeds/crashes are committed deliberately, runs are not)
+tools/.fuzz/
+tools/**/corpus/*/
+!tools/**/corpus/seeds/
+
+## OS noise
+.DS_Store
+Thumbs.db
+
+## IDE
+.idea/
+*.swp

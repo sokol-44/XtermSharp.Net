@@ -1,0 +1,29 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+max_line_length = 160
+
+[*.{json,yml,yaml,xml,props,targets,csproj,slnx,editorconfig}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+# Vendored engine bodies keep upstream formatting (tabs, trailing whitespace untouched).
+[src/XtermSharp.Net/**/*.cs]
+indent_style = tab
+trim_trailing_whitespace = false
+
+[*.cs]
+dotnet_sort_system_directives_first = true
+csharp_style_namespace_declarations = file_scoped:suggestion
+dotnet_diagnostic.CA1707.severity = none
+
+[*.{ps1,psm1}]
+indent_size = 4

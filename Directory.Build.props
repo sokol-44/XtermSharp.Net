@@ -1,0 +1,68 @@
+<Project>
+
+  <!--
+    Repository-wide MSBuild defaults for XtermSharp.Net.
+    Layout: src/ (shipped packages), tests/, samples/, benchmarks/, tools/ (never packed).
+    Packaging metadata lives here; per-package metadata (PackageId, Description, Tags) is
+    declared in each .csproj so both packages stay distinguishable on NuGet.org.
+  -->
+
+  <PropertyGroup>
+    <!-- Language / compilation -->
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+
+    <!-- Central Package Management -->
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+
+    <!-- Versioning: tag-driven SemVer 2.0 (v<version> tags); untagged builds are pre-release. -->
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <MinVerMinimumMajorMinor>0.1</MinVerMinimumMajorMinor>
+    <MinVerDefaultPreReleaseIdentifiers>alpha.0</MinVerDefaultPreReleaseIdentifiers>
+    <MinVerAutoIncrement>minor</MinVerAutoIncrement>
+
+    <!-- Shared package metadata (both packages) -->
+    <Authors>Michał Sokołowski;Miguel de Icaza</Authors>
+    <Company>XtermSharp.Net contributors</Company>
+    <Copyright>Copyright (c) 2026 Michał Sokołowski; portions Copyright (c) 2019-2020 Miguel de Icaza</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/sokol-44/XtermSharp.Net</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/sokol-44/XtermSharp.Net</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!-- Symbols: snupkg only (never legacy .symbols.nupkg) -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+
+    <!-- API compatibility: enabled from the first release; the baseline is set only after
+         v0.1.0 is published on NuGet.org (see docs/history-import.md). -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <!-- Deterministic source paths only inside CI (local builds keep portable PDBs fast). -->
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MinVer" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Every package ships the repo icon and the repo README. -->
+  <ItemGroup Condition="'$(IsPackable)' != 'false'">
+    <None Include="$(MSBuildThisFileDirectory)assets/icon.png" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+</Project>

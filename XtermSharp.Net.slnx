@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/XtermSharp.Net/XtermSharp.Net.csproj" />
+    <Project Path="src/XtermSharp.Net.Avalonia/XtermSharp.Net.Avalonia.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj" />
+    <Project Path="tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj" />
+  </Folder>
+</Solution>

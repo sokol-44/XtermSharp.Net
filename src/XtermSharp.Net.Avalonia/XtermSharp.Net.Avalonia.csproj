@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    XtermSharp.Net.Avalonia — Avalonia control host for the XtermSharp.Net engine.
+    Deliberately depends on Avalonia + Avalonia.Skia only (never Avalonia.Desktop
+    or a theme package): the consuming app owns the windowing platform and theme.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <RootNamespace>XtermSharp.Net.Avalonia</RootNamespace>
+    <AssemblyName>XtermSharp.Net.Avalonia</AssemblyName>
+    <Nullable>enable</Nullable>
+
+    <PackageId>XtermSharp.Net.Avalonia</PackageId>
+    <Title>XtermSharp.Net.Avalonia</Title>
+    <Description>Avalonia terminal emulator control (SkiaSharp renderer, keyboard/pointer input, font catalog) powered by XtermSharp.Net.</Description>
+    <PackageTags>avalonia;avaloniaui;terminal;xterm;vt100;console;control;ui;emulator</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Skia" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\XtermSharp.Net\XtermSharp.Net.csproj" />
+  </ItemGroup>
+
+</Project>
