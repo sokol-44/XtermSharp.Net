@@ -3,11 +3,16 @@
   <!-- Engine test suite: xterm.js conformance fixtures, vttest-style scenarios,
        DoS/bounds regressions and fuzz-corpus replays. No UI dependency. -->
   <PropertyGroup>
+    <!-- Clear the root Directory.Build.props singular <TargetFramework> so the
+         multi-targeted $(TargetFrameworks) is the sole TFM driver for VSTest. -->
+    <TargetFramework />
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
     <OutputType>Exe</OutputType>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <RootNamespace>XtermSharp.Net.Tests</RootNamespace>
+    <!-- Roll net8.0 test hosts onto the installed .NET 10 runtime if 8.0 is absent. -->
+    <RollForward>LatestMajor</RollForward>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,6 +34,16 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\XtermSharp.Net\XtermSharp.Net.csproj" />
+  </ItemGroup>
+
+  <!-- xterm.js escape-sequence conformance fixtures (imported, byte-exact). -->
+  <ItemGroup>
+    <None Include="Fixtures\XtermEscapeSequences\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Minimized fuzz crash seeds replayed by the Fuzz regression tests. -->
+  <ItemGroup>
+    <None Include="Fixtures\FuzzCorpus\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
