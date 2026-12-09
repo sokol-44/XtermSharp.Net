@@ -1,12 +1,24 @@
-﻿using System;
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System;
 using System.Collections.Generic;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 
+	/// <summary>
+	/// One 8-bit-per-channel RGB colour used by the default ANSI palette and by the
+	/// OSC 4/10/11/12 colour overrides.
+	/// </summary>
 	public class Color {
+		/// <summary>Red, green and blue channels (0-255 each).</summary>
 		public byte Red, Green, Blue;
+		/// <summary>
+		/// Gets the xterm-compatible 256-entry palette: the 16 ANSI colours, the
+		/// 6x6x6 colour cube (16-231) and the 24-step grey ramp (232-255).
+		/// </summary>
 		public static List<Color> DefaultAnsiColors;
+		/// <summary>Default foreground colour (<c>#bbbbbb</c>).</summary>
 		public static Color DefaultForeground = new Color (0xbb, 0xbb, 0xbb);
+		/// <summary>Default background colour (<c>#000000</c>).</summary>
 		public static Color DefaultBackground = new Color (0, 0, 0);
 
 		static Color ()
@@ -51,6 +63,12 @@ namespace XtermSharp {
 			}
 		}
 
+		/// <summary>
+		/// Creates a colour from its channel values.
+		/// </summary>
+		/// <param name="red">Red channel (0-255).</param>
+		/// <param name="green">Green channel (0-255).</param>
+		/// <param name="blue">Blue channel (0-255).</param>
 		public Color (byte red, byte green, byte blue)
 		{
 			Red = red;

@@ -1,9 +1,9 @@
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 using System;
 using System.Globalization;
 using System.Text;
-using CsSshClient.Core.Services;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 	/// <summary>
 	/// CsSshClient vendor edit (0.1.7): color &amp; clipboard OSC support.
 	/// OSC 4/104 (palette), 10/11/12 + 110/111/112 (default fg/bg/cursor),
@@ -133,7 +133,7 @@ namespace XtermSharp {
 			if (payload == "?") {
 				// Query: host reads the clipboard and answers asynchronously.
 				if (!terminal.Options.AllowOsc52Read) {
-					DebugLog.Emit (DiagnosticLevel.Basic, "OSC 52 clipboard read denied (AllowOsc52Read=false)");
+					terminal.Log ("OSC 52 clipboard read denied (AllowOsc52Read=false)");
 					// Empty-payload response so waiting apps don't hang.
 					terminal.SendResponse ($"{terminal.ControlCodes.OSC}52;{selection};{terminal.ControlCodes.ST}");
 					return;
@@ -144,19 +144,19 @@ namespace XtermSharp {
 
 			if (!terminal.Options.AllowOsc52Write) {
 				// Security gate (PuTTY-style): never silent — one diagnostic line.
-				DebugLog.Emit (DiagnosticLevel.Basic, "OSC 52 clipboard write denied (AllowOsc52Write=false)");
+				terminal.Log ("OSC 52 clipboard write denied (AllowOsc52Write=false)");
 				return;
 			}
 
 			// Hostile-input caps BEFORE decoding (0.1.5 lesson: bound the work).
 			if (payload.Length > MaxBase64Chars) {
-				DebugLog.Emit (DiagnosticLevel.Basic, $"OSC 52 write ignored: payload {payload.Length} chars exceeds cap");
+				terminal.Log ($"OSC 52 write ignored: payload {payload.Length} chars exceeds cap");
 				return;
 			}
 
 			var decoded = new byte [(payload.Length / 4 + 1) * 3];
 			if (!Convert.TryFromBase64String (payload, decoded, out var written) || written > MaxDecodedBytes) {
-				DebugLog.Emit (DiagnosticLevel.Basic, "OSC 52 write ignored: invalid base64 or decoded size over cap");
+				terminal.Log ("OSC 52 write ignored: invalid base64 or decoded size over cap");
 				return;
 			}
 
@@ -165,7 +165,7 @@ namespace XtermSharp {
 			try {
 				text = new UTF8Encoding (false, true).GetString (decoded, 0, written);
 			} catch (DecoderFallbackException) {
-				DebugLog.Emit (DiagnosticLevel.Basic, "OSC 52 write ignored: payload is not valid UTF-8");
+				terminal.Log ("OSC 52 write ignored: payload is not valid UTF-8");
 				return;
 			}
 

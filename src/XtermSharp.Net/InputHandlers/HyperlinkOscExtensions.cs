@@ -1,6 +1,7 @@
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 using System;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
     internal static class HyperlinkOscExtensions {
         public static void OscHyperlink(this Terminal terminal, string data)
         {

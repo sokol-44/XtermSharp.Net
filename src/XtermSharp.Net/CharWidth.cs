@@ -1,6 +1,7 @@
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 using System;
-namespace XtermSharp {
-	public static class RuneHelper {
+namespace XtermSharp.Net {
+	internal static class RuneHelper {
 		// extracted from https://www.cl.cam.ac.uk/%7Emgk25/ucs/wcwidth.c
 
 		static uint [,] combining = new uint [,] {

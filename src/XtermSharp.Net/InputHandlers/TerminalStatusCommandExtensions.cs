@@ -1,6 +1,7 @@
-﻿using System;
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System;
 
-namespace XtermSharp.CommandExtensions {
+namespace XtermSharp.Net.CommandExtensions {
 	/// <summary>
 	/// Commands that report status back about the terminal
 	/// </summary>
@@ -101,7 +102,7 @@ namespace XtermSharp.CommandExtensions {
 		///     or CSI ? 2 1  n  (locked).
 		///     Ps = 2 6  -> Report Keyboard status as
 		///   CSI ? 2 7  ;  1  ;  0  ;  0  n  (North American).
-		///   The last two parameters apply to VT400 & up, and denote key-
+		///   The last two parameters apply to VT400 &amp; up, and denote key-
 		///   board ready and LK01 respectively.
 		///     Ps = 5 3  -> Report Locator status as
 		///   CSI ? 5 3  n  Locator available, if compiled-in, or
@@ -109,7 +110,7 @@ namespace XtermSharp.CommandExtensions {
 		/// </summary>
 		public static void csiDSR (this Terminal terminal, int [] pars, string collect)
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 
 			if (collect == "") {
 				switch (pars [0]) {

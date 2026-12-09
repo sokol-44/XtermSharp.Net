@@ -1,6 +1,7 @@
-﻿using System;
-namespace XtermSharp {
-	public class RuneExt {
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System;
+namespace XtermSharp.Net {
+	internal class RuneExt {
 		public static int ExpectedSizeFromFirstByte (byte b)
 		{
 			var x = first [b];

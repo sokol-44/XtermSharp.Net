@@ -1,26 +1,28 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    XtermSharp.Net — headless, UI-agnostic terminal emulation engine.
+    XtermSharp.Net - headless, UI-agnostic terminal emulation engine.
 
-    The bodies in this folder are the vendored XtermSharp engine
-    (upstream commit 1bed529cd20748ef9da43753e8dd553f65fc5582, MIT — see
+    The bodies in this folder descend from the vendored XtermSharp engine
+    (upstream commit 1bed529cd20748ef9da43753e8dd553f65fc5582, MIT - see
     LICENSE/NOTICE and docs/history-import.md) plus the local vendor fixes that
-    were carried in CsSshClient.net. Vendored code predates nullable reference
-    types, so the project compiles with Nullable=disable; files we author opt
-    back in with "#nullable enable".
+    were carried in CsSshClient.net.
+
+    Nullable reference types are enabled repository-wide; every vendored body
+    opts out with a file-scope "#nullable disable" because it predates nullable
+    annotations. Newly authored files (contracts, public views) are annotated.
   -->
   <PropertyGroup>
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
-    <RootNamespace>XtermSharp</RootNamespace>
+    <RootNamespace>XtermSharp.Net</RootNamespace>
     <AssemblyName>XtermSharp.Net</AssemblyName>
-    <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
     <!-- Vendor bodies are not annotated and carry upstream style noise; keep the
          tree warning-clean by allowing exactly the upstream-only diagnostics.
          Every diagnostic listed here is emitted only from untouched vendor code. -->
-    <NoWarn>$(NoWarn);CS0162;CS0168;CS0169;CS0414;CS0649</NoWarn>
+    <NoWarn>$(NoWarn);CS0162;CS0168;CS0169;CS0414;CS0649;RS0041</NoWarn>
+    <!-- RS0041 (oblivious reference types in public API) is inherent to the vendor bodies: their file-scope #nullable disable makes references oblivious and annotating them is a body rewrite. Newly authored files are annotated and covered. -->
 
     <!-- AOT/trim friendliness is part of the package contract. -->
     <IsTrimmable>true</IsTrimmable>
@@ -34,10 +36,32 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
+  <!-- The control package and the test projects need the mutable engine surface
+       (buffer internals, parser hooks) without making it public API. No third
+       party gets these grants; internal API changes are tracked by
+       InternalAPI.Unshipped.txt (RS0051-RS0058). -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="XtermSharp.Net.Avalonia" />
+    <InternalsVisibleTo Include="XtermSharp.Net.Tests" />
+    <InternalsVisibleTo Include="XtermSharp.Net.Avalonia.Tests" />
+    <InternalsVisibleTo Include="XtermSharp.Net.Fuzz" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- NStack provides ustring + the System.Rune shim the vendored parser uses.
          Replacing it with System.Text.Rune is a behavioural rewrite: out of scope (R6). -->
     <PackageReference Include="NStack.Core" />
+  </ItemGroup>
+
+  <!-- Public API baseline: every public symbol must be declared in
+       PublicAPI.*.txt (RS0016/RS0017). The shipped file is populated at the
+       first release (see docs/history-import.md). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+    <AdditionalFiles Include="InternalAPI.Shipped.txt" />
+    <AdditionalFiles Include="InternalAPI.Unshipped.txt" />
   </ItemGroup>
 
 </Project>

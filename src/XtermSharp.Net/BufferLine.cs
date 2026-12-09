@@ -1,3 +1,4 @@
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 //
 // Note: does not handle combined, as this code uses Runes, rather than Utf16 encoded chars
 //
@@ -6,9 +7,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using NStack;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 	[DebuggerDisplay ("Line: {DebuggerDisplay}")]
-	public class BufferLine {
+	internal class BufferLine : IBufferLine {
 		CharData [] data = Array.Empty<CharData> ();
 		public int Length => data.Length;
 		public bool IsWrapped;
@@ -205,5 +206,14 @@ namespace XtermSharp {
 
 			return ustring.Make (runes.ToArray ());
 		}
+
+		// ---- IBufferLine: read-only projection for renderers and hosts ----
+
+		bool IBufferLine.IsWrapped => IsWrapped;
+
+		BufferCell IBufferLine.this [int column] => new BufferCell (data [column]);
+
+		string IBufferLine.TranslateToString (bool trimRight, int startColumn, int endColumn) =>
+			TranslateToString (trimRight, startColumn, endColumn).ToString ();
 	}
 }

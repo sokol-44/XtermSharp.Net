@@ -1,6 +1,7 @@
-﻿using System;
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 	/// <summary>
 	/// The mouse coordinates can be encoded in a number of ways, and obey to historical
 	/// upgrades to the protocol, but also attempts at fixing limitations of the different
@@ -21,12 +22,12 @@ namespace XtermSharp {
                 UTF8,
 
                 /// <summary>
-                /// The response uses CSI < ButtonValue ; Px ; Py [Mm]
+                /// The response uses CSI &lt; ButtonValue ; Px ; Py [Mm]
                 /// </summary>
                 SGR,
 
                 /// <summary>
-                // Different response style, with possible ambiguities, not recommended
+                /// Different response style, with possible ambiguities, not recommended
                 /// </summary>
                 URXVT
         }

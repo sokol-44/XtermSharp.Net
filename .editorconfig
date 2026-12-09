@@ -21,6 +21,9 @@ indent_style = tab
 trim_trailing_whitespace = false
 
 [*.cs]
+# PublicApiAnalyzers: track both the public API and the internal surface that
+# InternalsVisibleTo grants (the Avalonia control, tests, fuzz target).
+dotnet_code_quality.api_surface = all
 dotnet_sort_system_directives_first = true
 csharp_style_namespace_declarations = file_scoped:suggestion
 dotnet_diagnostic.CA1707.severity = none

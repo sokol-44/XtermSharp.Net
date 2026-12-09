@@ -1,6 +1,7 @@
-﻿using System;
-namespace XtermSharp {
-	public static class EscapeSequences {
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System;
+namespace XtermSharp.Net {
+	internal static class EscapeSequences {
 		public static byte[] CmdNewline = { 10 };
 		public static byte[] CmdRet = { 13 };
 		public static byte[] CmdEsc = { 0x1b };

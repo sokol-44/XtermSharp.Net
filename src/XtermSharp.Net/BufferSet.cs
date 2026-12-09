@@ -1,14 +1,15 @@
-﻿//
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+//
 // At: 857ae4b702b17381f6b862909a3570a6c3ab30b4
 //
 using System;
-namespace XtermSharp {
+namespace XtermSharp.Net {
 
 	/// <summary>
 	/// The BufferSet represents the set of two buffers used by xterm terminals (normal and alt) and
  	/// provides also utilities for working with them.
 	/// </summary>
-	public class BufferSet {
+	internal class BufferSet {
 		public Buffer Normal { get; private set; }
 		public Buffer Alt { get; private set; }
 		public Buffer Active { get; private set; }

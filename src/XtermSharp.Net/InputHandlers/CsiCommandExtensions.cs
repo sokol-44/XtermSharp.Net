@@ -1,7 +1,8 @@
-﻿using System;
-using XtermSharp.CommandExtensions;
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System;
+using XtermSharp.Net.CommandExtensions;
 
-namespace XtermSharp.CsiCommandExtensions {
+namespace XtermSharp.Net.CsiCommandExtensions {
 	/// <summary>
 	/// Simple extensions to map CSI commands to terminal commands. Useful in porting esc tests
 	/// </summary>

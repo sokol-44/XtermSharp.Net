@@ -1,7 +1,8 @@
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 using System;
 using System.Collections.Generic;
 
-namespace XtermSharp.CommandExtensions {
+namespace XtermSharp.Net.CommandExtensions {
 	/// <summary>
 	/// Commands that query the terminal for information about the current buffer
 	/// </summary>
@@ -24,7 +25,7 @@ namespace XtermSharp.CommandExtensions {
 		/// </summary>
 		public static void csiDECERA (this Terminal terminal, int [] pars)
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var rect = GetRectangleFromRequest (buffer, terminal.OriginMode, 0, pars);
 
 			if (rect.valid) {
@@ -43,7 +44,7 @@ namespace XtermSharp.CommandExtensions {
 		/// </summary>
 		public static void csiDECSERA (this Terminal terminal, params int [] pars)
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var rect = GetRectangleFromRequest (buffer, terminal.OriginMode, 0, pars);
 
 			if (rect.valid) {
@@ -65,7 +66,7 @@ namespace XtermSharp.CommandExtensions {
 		/// </summary>
 		public static void csiDECFRA (this Terminal terminal, params int [] pars)
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var rect = GetRectangleFromRequest (buffer, terminal.OriginMode, 1, pars);
 
 			if (rect.valid) {
@@ -93,7 +94,7 @@ namespace XtermSharp.CommandExtensions {
 		/// </summary>
 		public static void csiDECCRA (this Terminal terminal, int [] pars, string collect)
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			if (collect == "$") {
 				var parArray = new int [8];
 				parArray [0] = (pars.Length > 1 && pars [0] != 0 ? pars [0] : 1); // Pts default 1
@@ -164,7 +165,7 @@ namespace XtermSharp.CommandExtensions {
 		/// </summary>
 		public static void csiDECRQCRA (this Terminal terminal, params int [] pars)
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 
 			int checksum = 0;
 			var rid = pars.Length > 0 ? pars [0] : 1;

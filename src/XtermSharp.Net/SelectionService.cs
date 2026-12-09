@@ -1,10 +1,11 @@
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Text;
 using Rune = System.Rune; // CsSshClient vendor edit: net10 ImplicitUsings makes bare Rune ambiguous with System.Text.Rune
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 	/// <summary>
 	/// Provides a service for working with selections
 	/// </summary>
@@ -15,6 +16,10 @@ namespace XtermSharp {
 		readonly NStack.ustring spaceString;
 		private bool active;
 
+		/// <summary>
+		/// Creates a selection helper bound to a terminal.
+		/// </summary>
+		/// <param name="terminal">Terminal whose buffer is read when text is extracted.</param>
 		public SelectionService (Terminal terminal)
 		{
 			this.terminal = terminal;
@@ -57,7 +62,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void StartSelection (int row, int col)
 		{
-			Start = End = new Point (col, row + terminal.Buffer.YDisp);
+			Start = End = new Point (col, row + terminal.ActiveBuffer.YDisp);
 			// set the field to bypass sending this event twice
 			active = true;
 			SelectionChanged?.Invoke ();
@@ -82,7 +87,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void SetSoftStart(int row, int col)
 		{
-			Start = End = new Point (col, row + terminal.Buffer.YDisp);
+			Start = End = new Point (col, row + terminal.ActiveBuffer.YDisp);
 		}
 
 		/// <summary>
@@ -94,7 +99,7 @@ namespace XtermSharp {
 		public void ShiftExtend (int row, int col)
 		{
 			active = true;
-			var newEnd = new Point (col, row + terminal.Buffer.YDisp);
+			var newEnd = new Point (col, row + terminal.ActiveBuffer.YDisp);
 
 			var shouldSwapStart = false;
 			if (comparer.Compare (Start, End) < 0) {
@@ -123,7 +128,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void DragExtend (int row, int col)
 		{
-			End = new Point (col, row + terminal.Buffer.YDisp);
+			End = new Point (col, row + terminal.ActiveBuffer.YDisp);
 			SelectionChanged?.Invoke ();
 		}
 
@@ -133,7 +138,7 @@ namespace XtermSharp {
 		public void SelectAll()
 		{
 			Start = new Point (0, 0);
-			End = new Point (terminal.Cols - 1, terminal.Buffer.Lines.MaxLength - 1);
+			End = new Point (terminal.Cols - 1, terminal.ActiveBuffer.Lines.MaxLength - 1);
 
 			// set the field to bypass sending this event twice
 			active = true;
@@ -154,8 +159,8 @@ namespace XtermSharp {
 		/// </summary>
 		public void SelectRow (int row)
 		{
-			Start = new Point (0, row + terminal.Buffer.YDisp);
-			End = new Point (terminal.Cols - 1, row + terminal.Buffer.YDisp);
+			Start = new Point (0, row + terminal.ActiveBuffer.YDisp);
+			End = new Point (terminal.Cols - 1, row + terminal.ActiveBuffer.YDisp);
 			// set the field to bypass sending this event twice
 			active = true;
 			SelectionChanged?.Invoke ();
@@ -167,8 +172,8 @@ namespace XtermSharp {
 		/// </summary>
 		public void SelectWordOrExpression(int col, int row)
 		{
-			row += terminal.Buffer.YDisp;
-			var buffer = terminal.Buffer;
+			row += terminal.ActiveBuffer.YDisp;
+			var buffer = terminal.ActiveBuffer;
 
 			Func<CharData, bool> isLetterOrChar = (cd) => {
 				if (cd.IsNullChar ())
@@ -197,7 +202,7 @@ namespace XtermSharp {
 						BalancedSearchBackward (col, row);
 					} else {
 						// For other characters, we just stop there
-						Start = End = new Point (col, row + terminal.Buffer.YDisp);
+						Start = End = new Point (col, row + terminal.ActiveBuffer.YDisp);
 					}
 				}
 			}
@@ -226,7 +231,7 @@ namespace XtermSharp {
 		/// <summary>
 		/// Gets the selected range as an array of Line
 		/// </summary>
-		public Line [] GetSelectedLines()
+		internal Line [] GetSelectedLines()
 		{
 			var start = Start;
 			var end = End;
@@ -240,12 +245,12 @@ namespace XtermSharp {
 				break;
 			}
 
-			if (start.Y < 0 || start.Y > terminal.Buffer.Lines.Length) {
+			if (start.Y < 0 || start.Y > terminal.ActiveBuffer.Lines.Length) {
 				return Array.Empty<Line> ();
 			}
 
-			if (end.Y >= terminal.Buffer.Lines.Length) {
-				end.Y = terminal.Buffer.Lines.Length - 1;
+			if (end.Y >= terminal.ActiveBuffer.Lines.Length) {
+				end.Y = terminal.ActiveBuffer.Lines.Length - 1;
 			}
 
 			return GetSelectedLines (start, end);
@@ -254,7 +259,7 @@ namespace XtermSharp {
 		Line [] GetSelectedLines (Point start, Point end)
 		{
 			var lines = new List<Line> ();
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			string str;
 			Line currentLine = new Line ();
 			lines.Add (currentLine);
@@ -359,7 +364,7 @@ namespace XtermSharp {
 		/// </summary>
 		void SimpleScanSelection (int col, int row, Func<CharData, bool> includeFunc)
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 
 			// Look backward
 			var colScan = col;
@@ -399,7 +404,7 @@ namespace XtermSharp {
 		/// </summary>
 		void BalancedSearchForward (int col, int row)
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var startCol = col;
 			var wait = new List<CharData> ();
 
@@ -440,7 +445,7 @@ namespace XtermSharp {
 		/// </summary>
 		void BalancedSearchBackward (int col, int row)
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var startCol = col;
 			var wait = new List<CharData> ();
 

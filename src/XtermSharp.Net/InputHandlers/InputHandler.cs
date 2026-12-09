@@ -1,9 +1,10 @@
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Rune = System.Rune; // CsSshClient vendor edit: net10 ImplicitUsings makes bare Rune ambiguous with System.Text.Rune
 using NStack;
-using XtermSharp.CommandExtensions;
+using XtermSharp.Net.CommandExtensions;
 
 // 
 // Not implemented (either in xterm.js):
@@ -11,7 +12,7 @@ using XtermSharp.CommandExtensions;
 // DCS + q Pt ST (xterm) * Request Terminfo String
 //  DCS + p Pt ST (xterm) * set terminfo data
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 	// 
 	// The terminal's standard implementation of IInputHandler, this handles all
 	// input from the Parser.
@@ -323,7 +324,7 @@ namespace XtermSharp {
 			if (length == -1)
 				length = data.Length;
 
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var cursorStartX = buffer.X;
 			var cursorStartY = buffer.Y;
 
@@ -333,18 +334,18 @@ namespace XtermSharp {
 				}
 			}
 
-			buffer = terminal.Buffer;
+			buffer = terminal.ActiveBuffer;
 		}
 
 		public void Parse (IntPtr data, int length)
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var cursorStartX = buffer.X;
 			var cursorStartY = buffer.Y;
 
 			unsafe { parser.Parse ((byte*)data, length); }
 
-			buffer = terminal.Buffer;
+			buffer = terminal.ActiveBuffer;
 		}
 
 		// 
@@ -353,7 +354,7 @@ namespace XtermSharp {
 		// 
 		private void InsertLines (int [] pars)
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var row = buffer.Y + buffer.YBase;
 			// CsSshClient vendor edit (0.1.5 fuzz finding timeout-b67f6ce6):
 			// clamp to the rows between cursor and scroll bottom — inserting
@@ -442,7 +443,7 @@ namespace XtermSharp {
 		//
 		void ScreenAlignmentPattern ()
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var cell = new CharData (terminal.CurAttr, (Rune)'E', 1, 'E');
 			for (var y = 0; y < terminal.Rows; y++) {
 				var line = buffer.Lines [y + buffer.YBase];
@@ -549,7 +550,7 @@ namespace XtermSharp {
 		}
 
 		/// <summary>
-		/// OSC 0; <data> ST (set window and icon title)
+		/// OSC 0; &lt;data&gt; ST (set window and icon title)
 		///   Proxy to set window title.
 		/// </summary>
 		/// <param name="data"></param>
@@ -560,7 +561,7 @@ namespace XtermSharp {
 		}
 
 		/// <summary>
-		/// OSC 2; <data> ST (set window title)
+		/// OSC 2; &lt;data&gt; ST (set window title)
 		///   Proxy to set window title.
 		/// </summary>
 		/// <param name="data"></param>
@@ -570,7 +571,7 @@ namespace XtermSharp {
 		}
 
 		/// <summary>
-		/// OSC 1; <data> ST (set window title)
+		/// OSC 1; &lt;data&gt; ST (set window title)
 		///   Proxy to set icon title.
 		/// </summary>
 		void SetIconTitle (string data)
@@ -587,7 +588,7 @@ namespace XtermSharp {
 		// 
 		void TabSet ()
 		{
-			terminal.Buffer.TabSet (terminal.Buffer.X);
+			terminal.ActiveBuffer.TabSet (terminal.ActiveBuffer.X);
 		}
 
 		// SI
@@ -609,10 +610,10 @@ namespace XtermSharp {
 		//
 		void Tab ()
 		{
-			var originalX = terminal.Buffer.X;
-			terminal.Buffer.X = terminal.Buffer.NextTabStop ();
+			var originalX = terminal.ActiveBuffer.X;
+			terminal.ActiveBuffer.X = terminal.ActiveBuffer.NextTabStop ();
 			if (terminal.Options.ScreenReaderMode)
-				terminal.EmitA11yTab (terminal.Buffer.X - originalX);
+				terminal.EmitA11yTab (terminal.ActiveBuffer.X - originalX);
 		}
 
 		// 
@@ -624,7 +625,7 @@ namespace XtermSharp {
 		// 
 		void EraseInBufferLine (int y, int start, int end, bool clearWrap = false)
 		{
-			var line = terminal.Buffer.Lines [terminal.Buffer.YBase + y];
+			var line = terminal.ActiveBuffer.Lines [terminal.ActiveBuffer.YBase + y];
 			var cd = new CharData (terminal.EraseAttr ());
 			line.ReplaceCells (start, end, cd);
 			if (clearWrap)
@@ -926,7 +927,7 @@ namespace XtermSharp {
 		void TabClear (int [] pars)
 		{
 			var p = pars.Length == 0 ? 0 : pars [0];
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			if (p == 0)
 				buffer.ClearStop (buffer.X);
 			else if (p == 3)
@@ -947,7 +948,7 @@ namespace XtermSharp {
 				if (pars.Length > 1)
 					q = Math.Max (pars [1], 1);
 			}
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			buffer.Y = p - 1;
 			if (buffer.Y >= terminal.Rows)
 				buffer.Y = terminal.Rows - 1;
@@ -965,7 +966,7 @@ namespace XtermSharp {
 		void VPositionRelative (int [] pars)
 		{
 			var p = Math.Max (pars.Length == 0 ? 1 : pars [0], 1);
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 
 			var newY = buffer.Y + p;
 
@@ -986,7 +987,7 @@ namespace XtermSharp {
 		void LinePosAbsolute (int [] pars)
 		{
 			var p = Math.Max (pars.Length == 0 ? 1 : pars [0], 1);
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 
 			if (p - 1 >= terminal.Rows)
 				buffer.Y = terminal.Rows - 1;
@@ -1001,7 +1002,7 @@ namespace XtermSharp {
 		{
 			var p = Math.Max (pars.Length == 0 ? 1 : pars [0], 1);
 
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var row = buffer.YBase + buffer.Y;
 			// CsSshClient vendor edit (0.1.27 fuzz crash-ee53a748...): hostile
 			// scroll-region state must not drive the row index out of range; the
@@ -1107,7 +1108,7 @@ namespace XtermSharp {
 		void HPositionRelative (int [] pars)
 		{
 			var p = Math.Max (pars.Length == 0 ? 1 : pars [0], 1);
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 
 			buffer.X += p;
 			if (buffer.X >= terminal.Cols)
@@ -1121,7 +1122,7 @@ namespace XtermSharp {
 		void CharPosAbsolute (int [] pars)
 		{
 			var p = Math.Max (pars.Length == 0 ? 1 : pars [0], 1);
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 
 			buffer.X = p - 1;
 			if (buffer.X >= terminal.Cols)
@@ -1136,7 +1137,7 @@ namespace XtermSharp {
 		{
 			var p = Math.Max (pars.Length == 0 ? 1 : pars [0], 1);
 
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			buffer.Lines [buffer.Y + buffer.YBase].ReplaceCells (
 				  buffer.X,
 				  buffer.X + p,
@@ -1153,7 +1154,7 @@ namespace XtermSharp {
 			// height leaves every line blank regardless of count, so the huge
 			// per-line splice loop (10M+ iterations on hostile CSI ?...S) was
 			// pure waste — a denial-of-service hang, not semantics.
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var region = buffer.ScrollBottom - buffer.ScrollTop + 1;
 			var p = Math.Min (Math.Max (pars.Length == 0 ? 1 : pars [0], 1), Math.Max (region, 1));
 
@@ -1174,7 +1175,7 @@ namespace XtermSharp {
 		{
 			// Same clamp as ScrollDown (0.1.5 fuzz finding): count beyond the
 			// region height is equivalent to a full-region scroll.
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var region = buffer.ScrollBottom - buffer.ScrollTop + 1;
 			var p = Math.Min (Math.Max (pars.Length == 0 ? 1 : pars [0], 1), Math.Max (region, 1));
 
@@ -1193,7 +1194,7 @@ namespace XtermSharp {
 		// 
 		void DeleteLines (int [] pars)
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var row = buffer.Y + buffer.YBase;
 			// Same clamp as InsertLines (0.1.5 fuzz finding): deleting more
 			// than the rows below the cursor just blanks them all.
@@ -1230,7 +1231,7 @@ namespace XtermSharp {
 		void EraseInLine (int [] pars)
 		{
 			var p = pars.Length == 0 ? 0 : pars [0];
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			switch (p) {
 			case 0:
 				EraseInBufferLine (buffer.Y, buffer.X, terminal.Cols);
@@ -1260,7 +1261,7 @@ namespace XtermSharp {
 		void EraseInDisplay (int [] pars)
 		{
 			var p = pars.Length == 0 ? 0 : pars [0];
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			int j;
 			switch (p) {
 			case 0:
@@ -1316,7 +1317,7 @@ namespace XtermSharp {
 		// 
 		void CursorForwardTab (int [] pars)
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			// CsSshClient vendor edit (0.1.5 fuzz finding timeout-fb15e58f):
 			// clamp the tab count to the column count — there are at most Cols
 			// tab stops, after which NextTabStop pins at the margin; a hostile
@@ -1334,7 +1335,7 @@ namespace XtermSharp {
 		void CursorPrecedingLine (int [] pars)
 		{
 			int param = Math.Max (pars.Length > 0 ? pars [0] : 1, 1);
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 
 			buffer.Y -= param;
 			var newY = buffer.Y - param;
@@ -1353,7 +1354,7 @@ namespace XtermSharp {
 		void CursorNextLine (int [] pars)
 		{
 			int param = Math.Max (pars.Length > 0 ? pars [0] : 1, 1);
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 
 			var newY = buffer.Y + param;
 
@@ -1372,7 +1373,7 @@ namespace XtermSharp {
 		void InsertChars (int [] pars)
 		{
 			terminal.RestrictCursor ();
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var cd = new CharData (terminal.EraseAttr ());
 
 			buffer.Lines [buffer.Y + buffer.YBase].InsertCells (
@@ -1393,7 +1394,7 @@ namespace XtermSharp {
 		{
 			readingBuffer.Prepare (data, start, end - start);
 
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var charset = terminal.Charset;
 			var screenReaderMode = terminal.Options.ScreenReaderMode;
 			var cols = terminal.Cols;

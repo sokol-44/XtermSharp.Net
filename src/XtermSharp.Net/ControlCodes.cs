@@ -1,7 +1,8 @@
-﻿using System;
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System;
 
-namespace XtermSharp {
-	public struct ControlCodes {
+namespace XtermSharp.Net {
+	internal struct ControlCodes {
 		public static uint NUL = 0x00;
 		public static uint BEL = 0x07;
 		public static uint BS = 0x08;

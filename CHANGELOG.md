@@ -19,10 +19,13 @@ lineage described in `NOTICE`.
 ### Added
 
 - `XtermSharp.Net` — headless, UI-agnostic terminal engine: `Terminal`,
-  `TerminalOptions`, `ITerminalDelegate`/`SimpleTerminalDelegate`, buffer and
+  `TerminalOptions`, `ITerminalDelegate`/`TerminalDelegate`, the read-only
+  `ITerminalBuffer`/`IBufferLine`/`BufferCell` view over the buffer and
   scrollback model, `SearchService`, `SelectionService`, and text export.
 - `XtermSharp.Net.Avalonia` — Avalonia 12.1.6 control layer: `TerminalControl`,
   `TerminalBridge`, `KeyMapper`, and the bundled terminal fonts.
+- Host contracts `ITerminalTransport` (inbound bytes, send, resize) and `ITerminalOutputSink`
+  (outbound reply bytes), so the UI packages never depend on a concrete SSH/PTY client.
 - Multi-targeting for `net8.0` (LTS) and `net10.0`.
 - Public/`internal` API boundary with `PublicAPI.*.txt` and `InternalAPI.*.txt`
   tracking plus `EnablePackageValidation`.

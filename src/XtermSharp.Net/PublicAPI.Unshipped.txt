@@ -1,0 +1,236 @@
+#nullable enable
+~static XtermSharp.Net.Color.DefaultAnsiColors -> System.Collections.Generic.List<XtermSharp.Net.Color>
+~static XtermSharp.Net.Color.DefaultBackground -> XtermSharp.Net.Color
+~static XtermSharp.Net.Color.DefaultForeground -> XtermSharp.Net.Color
+~static XtermSharp.Net.Terminal.GetEnvironmentVariables(string termName = null) -> string[]
+~virtual XtermSharp.Net.TerminalDelegate.Send(byte[] data) -> void
+~virtual XtermSharp.Net.TerminalDelegate.SetTerminalIconTitle(XtermSharp.Net.Terminal source, string title) -> void
+~virtual XtermSharp.Net.TerminalDelegate.SetTerminalTitle(XtermSharp.Net.Terminal source, string title) -> void
+~virtual XtermSharp.Net.TerminalDelegate.ShowCursor(XtermSharp.Net.Terminal source) -> void
+~virtual XtermSharp.Net.TerminalDelegate.SizeChanged(XtermSharp.Net.Terminal source) -> void
+~virtual XtermSharp.Net.TerminalDelegate.WindowCommand(XtermSharp.Net.Terminal source, XtermSharp.Net.WindowManipulationCommand command, int[] args) -> string
+~XtermSharp.Net.ITerminalDelegate.Send(byte[] data) -> void
+~XtermSharp.Net.ITerminalDelegate.SetTerminalIconTitle(XtermSharp.Net.Terminal source, string title) -> void
+~XtermSharp.Net.ITerminalDelegate.SetTerminalTitle(XtermSharp.Net.Terminal source, string title) -> void
+~XtermSharp.Net.ITerminalDelegate.ShowCursor(XtermSharp.Net.Terminal source) -> void
+~XtermSharp.Net.ITerminalDelegate.SizeChanged(XtermSharp.Net.Terminal source) -> void
+~XtermSharp.Net.ITerminalDelegate.WindowCommand(XtermSharp.Net.Terminal source, XtermSharp.Net.WindowManipulationCommand command, params int[] args) -> string
+~XtermSharp.Net.SearchService.SearchService(XtermSharp.Net.Terminal terminal) -> void
+~XtermSharp.Net.SelectionService.GetSelectedText() -> string
+~XtermSharp.Net.SelectionService.SelectionService(XtermSharp.Net.Terminal terminal) -> void
+~XtermSharp.Net.Terminal.Answerback.get -> string
+~XtermSharp.Net.Terminal.Answerback.set -> void
+~XtermSharp.Net.Terminal.BackgroundOverride.get -> XtermSharp.Net.Color
+~XtermSharp.Net.Terminal.Buffer.get -> XtermSharp.Net.ITerminalBuffer
+~XtermSharp.Net.Terminal.Charset.get -> System.Collections.Generic.Dictionary<byte, string>
+~XtermSharp.Net.Terminal.Charset.set -> void
+~XtermSharp.Net.Terminal.CurrentHyperlink -> string
+~XtermSharp.Net.Terminal.CursorOverride.get -> XtermSharp.Net.Color
+~XtermSharp.Net.Terminal.Delegate.get -> XtermSharp.Net.ITerminalDelegate
+~XtermSharp.Net.Terminal.Error(string txt, params object[] args) -> void
+~XtermSharp.Net.Terminal.ExportText(bool includeScrollback) -> string
+~XtermSharp.Net.Terminal.Feed(byte[] data) -> void
+~XtermSharp.Net.Terminal.Feed(byte[] data, int len) -> void
+~XtermSharp.Net.Terminal.Feed(string text) -> void
+~XtermSharp.Net.Terminal.ForegroundOverride.get -> XtermSharp.Net.Color
+~XtermSharp.Net.Terminal.IconTitle.get -> string
+~XtermSharp.Net.Terminal.Log(string text, params object[] args) -> void
+~XtermSharp.Net.Terminal.Options.get -> XtermSharp.Net.TerminalOptions
+~XtermSharp.Net.Terminal.Palette.get -> XtermSharp.Net.Color[]
+~XtermSharp.Net.Terminal.SendResponse(params object[] args) -> void
+~XtermSharp.Net.Terminal.SendResponse(string txt) -> void
+~XtermSharp.Net.Terminal.Terminal(XtermSharp.Net.ITerminalDelegate terminalDelegate = null, XtermSharp.Net.TerminalOptions options = null) -> void
+~XtermSharp.Net.Terminal.Title.get -> string
+~XtermSharp.Net.TerminalOptions.Answerback -> string
+~XtermSharp.Net.TerminalOptions.TermName -> string
+override XtermSharp.Net.BufferCell.Equals(object? obj) -> bool
+override XtermSharp.Net.BufferCell.GetHashCode() -> int
+override XtermSharp.Net.BufferCell.ToString() -> string!
+static XtermSharp.Net.BufferCell.operator !=(XtermSharp.Net.BufferCell left, XtermSharp.Net.BufferCell right) -> bool
+static XtermSharp.Net.BufferCell.operator ==(XtermSharp.Net.BufferCell left, XtermSharp.Net.BufferCell right) -> bool
+virtual XtermSharp.Net.TerminalDelegate.IsProcessTrusted() -> bool
+XtermSharp.Net.BufferCell
+XtermSharp.Net.BufferCell.Attribute.get -> int
+XtermSharp.Net.BufferCell.BackgroundColorIndex.get -> int
+XtermSharp.Net.BufferCell.BufferCell() -> void
+XtermSharp.Net.BufferCell.Code.get -> int
+XtermSharp.Net.BufferCell.Equals(XtermSharp.Net.BufferCell other) -> bool
+XtermSharp.Net.BufferCell.ForegroundColorIndex.get -> int
+XtermSharp.Net.BufferCell.IsEmpty.get -> bool
+XtermSharp.Net.BufferCell.Text.get -> string!
+XtermSharp.Net.BufferCell.Width.get -> int
+XtermSharp.Net.Color
+XtermSharp.Net.Color.Blue -> byte
+XtermSharp.Net.Color.Color(byte red, byte green, byte blue) -> void
+XtermSharp.Net.Color.Green -> byte
+XtermSharp.Net.Color.Red -> byte
+XtermSharp.Net.CursorStyle
+XtermSharp.Net.CursorStyle.BlinkBlock = 0 -> XtermSharp.Net.CursorStyle
+XtermSharp.Net.CursorStyle.BlinkingBar = 4 -> XtermSharp.Net.CursorStyle
+XtermSharp.Net.CursorStyle.BlinkUnderline = 2 -> XtermSharp.Net.CursorStyle
+XtermSharp.Net.CursorStyle.SteadyBar = 5 -> XtermSharp.Net.CursorStyle
+XtermSharp.Net.CursorStyle.SteadyBlock = 1 -> XtermSharp.Net.CursorStyle
+XtermSharp.Net.CursorStyle.SteadyUnderline = 3 -> XtermSharp.Net.CursorStyle
+XtermSharp.Net.IBufferLine
+XtermSharp.Net.IBufferLine.IsWrapped.get -> bool
+XtermSharp.Net.IBufferLine.Length.get -> int
+XtermSharp.Net.IBufferLine.this[int column].get -> XtermSharp.Net.BufferCell
+XtermSharp.Net.IBufferLine.TranslateToString(bool trimRight = false, int startColumn = 0, int endColumn = -1) -> string!
+XtermSharp.Net.ITerminalBuffer
+XtermSharp.Net.ITerminalBuffer.Cols.get -> int
+XtermSharp.Net.ITerminalBuffer.CursorX.get -> int
+XtermSharp.Net.ITerminalBuffer.CursorY.get -> int
+XtermSharp.Net.ITerminalBuffer.GetCell(int column, int row) -> XtermSharp.Net.BufferCell
+XtermSharp.Net.ITerminalBuffer.GetLine(int lineIndex) -> XtermSharp.Net.IBufferLine!
+XtermSharp.Net.ITerminalBuffer.HasScrollback.get -> bool
+XtermSharp.Net.ITerminalBuffer.IsAlternateBuffer.get -> bool
+XtermSharp.Net.ITerminalBuffer.IsCursorInViewport.get -> bool
+XtermSharp.Net.ITerminalBuffer.Rows.get -> int
+XtermSharp.Net.ITerminalBuffer.ScrollbackCount.get -> int
+XtermSharp.Net.ITerminalBuffer.TranslateLineToString(int lineIndex, bool trimRight = false, int startColumn = 0, int endColumn = -1) -> string!
+XtermSharp.Net.ITerminalBuffer.ViewportY.get -> int
+XtermSharp.Net.ITerminalDelegate
+XtermSharp.Net.ITerminalDelegate.IsProcessTrusted() -> bool
+XtermSharp.Net.ITerminalOutputSink
+XtermSharp.Net.ITerminalOutputSink.Write(System.ReadOnlySpan<byte> data) -> void
+XtermSharp.Net.ITerminalTransport
+XtermSharp.Net.ITerminalTransport.DataReceived -> System.Action<System.ReadOnlyMemory<byte>>?
+XtermSharp.Net.ITerminalTransport.Disconnected -> System.Action?
+XtermSharp.Net.ITerminalTransport.Resize(int columns, int rows, int widthPixels, int heightPixels) -> void
+XtermSharp.Net.ITerminalTransport.Send(System.ReadOnlySpan<byte> userInput) -> void
+XtermSharp.Net.MouseMode
+XtermSharp.Net.MouseMode.AnyEvent = 4 -> XtermSharp.Net.MouseMode
+XtermSharp.Net.MouseMode.ButtonEventTracking = 3 -> XtermSharp.Net.MouseMode
+XtermSharp.Net.MouseMode.Off = 0 -> XtermSharp.Net.MouseMode
+XtermSharp.Net.MouseMode.VT200 = 2 -> XtermSharp.Net.MouseMode
+XtermSharp.Net.MouseMode.X10 = 1 -> XtermSharp.Net.MouseMode
+XtermSharp.Net.MouseProtocolEncoding
+XtermSharp.Net.MouseProtocolEncoding.SGR = 2 -> XtermSharp.Net.MouseProtocolEncoding
+XtermSharp.Net.MouseProtocolEncoding.URXVT = 3 -> XtermSharp.Net.MouseProtocolEncoding
+XtermSharp.Net.MouseProtocolEncoding.UTF8 = 1 -> XtermSharp.Net.MouseProtocolEncoding
+XtermSharp.Net.MouseProtocolEncoding.X10 = 0 -> XtermSharp.Net.MouseProtocolEncoding
+XtermSharp.Net.SearchService
+XtermSharp.Net.SearchService.Invalidate() -> void
+XtermSharp.Net.SearchService.Invalidated -> System.Action<XtermSharp.Net.SearchService, string>
+XtermSharp.Net.SelectionService
+XtermSharp.Net.SelectionService.Active.get -> bool
+XtermSharp.Net.SelectionService.Active.set -> void
+XtermSharp.Net.SelectionService.DragExtend(int row, int col) -> void
+XtermSharp.Net.SelectionService.End.get -> System.Drawing.Point
+XtermSharp.Net.SelectionService.SelectAll() -> void
+XtermSharp.Net.SelectionService.SelectionChanged -> System.Action
+XtermSharp.Net.SelectionService.SelectNone() -> void
+XtermSharp.Net.SelectionService.SelectRow(int row) -> void
+XtermSharp.Net.SelectionService.SelectWordOrExpression(int col, int row) -> void
+XtermSharp.Net.SelectionService.SetSoftStart(int row, int col) -> void
+XtermSharp.Net.SelectionService.ShiftExtend(int row, int col) -> void
+XtermSharp.Net.SelectionService.Start.get -> System.Drawing.Point
+XtermSharp.Net.SelectionService.StartSelection() -> void
+XtermSharp.Net.SelectionService.StartSelection(int row, int col) -> void
+XtermSharp.Net.TerminalDelegate
+XtermSharp.Net.TerminalDelegate.TerminalDelegate() -> void
+XtermSharp.Net.Terminal
+XtermSharp.Net.Terminal.Allow80To132.get -> bool
+XtermSharp.Net.Terminal.ApplicationCursor.get -> bool
+XtermSharp.Net.Terminal.ApplicationKeypad.get -> bool
+XtermSharp.Net.Terminal.Backspace() -> void
+XtermSharp.Net.Terminal.BellEvent -> System.Action<XtermSharp.Net.Terminal>
+XtermSharp.Net.Terminal.BracketedPasteMode.get -> bool
+XtermSharp.Net.Terminal.CarriageReturn() -> void
+XtermSharp.Net.Terminal.ClearUpdateRange() -> void
+XtermSharp.Net.Terminal.ClipboardQuery -> System.Action<XtermSharp.Net.Terminal, string>
+XtermSharp.Net.Terminal.ClipboardWrite -> System.Action<XtermSharp.Net.Terminal, string>
+XtermSharp.Net.Terminal.ColorVersion.get -> int
+XtermSharp.Net.Terminal.Cols.get -> int
+XtermSharp.Net.Terminal.CurAttr -> int
+XtermSharp.Net.Terminal.CursorBackward(int cols) -> void
+XtermSharp.Net.Terminal.CursorBackwardTab(int tabs) -> void
+XtermSharp.Net.Terminal.CursorCharAbsolute(int col) -> void
+XtermSharp.Net.Terminal.CursorDown(int rows) -> void
+XtermSharp.Net.Terminal.CursorForward(int cols) -> void
+XtermSharp.Net.Terminal.CursorHidden.get -> bool
+XtermSharp.Net.Terminal.CursorStyle.get -> XtermSharp.Net.CursorStyle
+XtermSharp.Net.Terminal.CursorStyleChanged -> System.Action<XtermSharp.Net.Terminal, XtermSharp.Net.CursorStyle>
+XtermSharp.Net.Terminal.CursorUp(int rows) -> void
+XtermSharp.Net.Terminal.DataEmitted -> System.Action<XtermSharp.Net.Terminal, string>
+XtermSharp.Net.Terminal.DeleteChars(int charsToDelete) -> void
+XtermSharp.Net.Terminal.DeleteColumn(int columns) -> void
+XtermSharp.Net.Terminal.EmitLineFeed() -> void
+XtermSharp.Net.Terminal.EncodeMouseButton(int button, bool release, bool shift, bool meta, bool control) -> int
+XtermSharp.Net.Terminal.Feed(nint data, int len) -> void
+XtermSharp.Net.Terminal.GetUpdateRange(out int startY, out int endY) -> void
+XtermSharp.Net.Terminal.InsertColumn(int columns) -> void
+XtermSharp.Net.Terminal.InsertMode -> bool
+XtermSharp.Net.Terminal.LineFeed() -> void
+XtermSharp.Net.Terminal.LineFeedBasic() -> void
+XtermSharp.Net.Terminal.LineFeedEvent -> System.Action<XtermSharp.Net.Terminal>
+XtermSharp.Net.Terminal.MarginMode.get -> bool
+XtermSharp.Net.Terminal.MatchColor(int r1, int g1, int b1) -> int
+XtermSharp.Net.Terminal.MouseMode.get -> XtermSharp.Net.MouseMode
+XtermSharp.Net.Terminal.MouseProtocol.get -> XtermSharp.Net.MouseProtocolEncoding
+XtermSharp.Net.Terminal.NextLine() -> void
+XtermSharp.Net.Terminal.OriginMode.get -> bool
+XtermSharp.Net.Terminal.ProtectMode -> bool
+XtermSharp.Net.Terminal.Refresh(int startRow, int endRow) -> void
+XtermSharp.Net.Terminal.Resize(int cols, int rows) -> void
+XtermSharp.Net.Terminal.RestoreCursor() -> void
+XtermSharp.Net.Terminal.RestrictCursor(bool limitCols = true) -> void
+XtermSharp.Net.Terminal.ReverseWraparound.get -> bool
+XtermSharp.Net.Terminal.Rows.get -> int
+XtermSharp.Net.Terminal.SaveCursor() -> void
+XtermSharp.Net.Terminal.SavedCols.get -> int
+XtermSharp.Net.Terminal.Scrolled -> System.Action<XtermSharp.Net.Terminal, int>
+XtermSharp.Net.Terminal.ScrollLines(int disp, bool suppressScrollEvent = false) -> void
+XtermSharp.Net.Terminal.SendEvent(int buttonFlags, int x, int y) -> void
+XtermSharp.Net.Terminal.SendFocus.get -> bool
+XtermSharp.Net.Terminal.SendMouseMotion(int buttonFlags, int x, int y) -> void
+XtermSharp.Net.Terminal.SetCursor(int col, int row) -> void
+XtermSharp.Net.Terminal.SetCursorStyle(XtermSharp.Net.CursorStyle style) -> void
+XtermSharp.Net.Terminal.SetScrollRegion(int top, int bottom) -> void
+XtermSharp.Net.Terminal.ShowCursor() -> void
+XtermSharp.Net.Terminal.SoftReset() -> void
+XtermSharp.Net.Terminal.Vt52Mode -> bool
+XtermSharp.Net.Terminal.Wraparound.get -> bool
+XtermSharp.Net.TerminalOptions
+XtermSharp.Net.TerminalOptions.AllowOsc52Read -> bool
+XtermSharp.Net.TerminalOptions.AllowOsc52Write -> bool
+XtermSharp.Net.TerminalOptions.Cols -> int
+XtermSharp.Net.TerminalOptions.ConvertEol -> bool
+XtermSharp.Net.TerminalOptions.CursorBlink -> bool
+XtermSharp.Net.TerminalOptions.CursorStyle -> XtermSharp.Net.CursorStyle
+XtermSharp.Net.TerminalOptions.EnableLogging -> bool
+XtermSharp.Net.TerminalOptions.LinkHandling -> bool
+XtermSharp.Net.TerminalOptions.Rows -> int
+XtermSharp.Net.TerminalOptions.ScreenReaderMode -> bool
+XtermSharp.Net.TerminalOptions.Scrollback.get -> int?
+XtermSharp.Net.TerminalOptions.Scrollback.init -> void
+XtermSharp.Net.TerminalOptions.TabStopWidth.get -> int?
+XtermSharp.Net.TerminalOptions.TabStopWidth.init -> void
+XtermSharp.Net.TerminalOptions.TerminalOptions() -> void
+XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.BringToFront = 4 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.DeiconifyWindow = 0 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.IconifyWindow = 1 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.MaximizeWindow = 9 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.MaximizeWindowHorizontally = 11 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.MaximizeWindowVertically = 10 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.MoveWindowTo = 2 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.RefreshWindow = 6 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.ReportCellSizeInPixels = 20 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.ReportIconLabel = 23 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.ReportScreenSizeCharacters = 22 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.ReportSizeOfScreenInPixels = 19 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.ReportTerminalPosition = 16 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.ReportTerminalState = 15 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.ReportTextAreaCharacters = 21 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.ReporttextAreaPixelDimension = 18 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.ReportTextAreaPosition = 17 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.ReportWindowTitle = 24 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.ResizeTo = 7 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.ResizeToLines = 25 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.ResizeWindowTo = 3 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.RestoreMaximizedWindow = 8 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.SendToBack = 5 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.SwitchToFullScreen = 13 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.ToggleFullScreen = 14 -> XtermSharp.Net.WindowManipulationCommand
+XtermSharp.Net.WindowManipulationCommand.UndoFullScreen = 12 -> XtermSharp.Net.WindowManipulationCommand

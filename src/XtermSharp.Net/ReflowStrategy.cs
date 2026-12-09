@@ -1,6 +1,7 @@
-﻿using System.Collections.Generic;
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System.Collections.Generic;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 	abstract class ReflowStrategy {
 		protected ReflowStrategy (Buffer buffer)
 		{

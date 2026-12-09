@@ -1,15 +1,16 @@
-﻿using System;
-namespace XtermSharp {
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System;
+namespace XtermSharp.Net {
 	/// <summary>
 	/// Represents a circular list; a list with a maximum size that wraps around when push is called overriding values at the start of the list.
 	/// </summary>
-	public class CircularList<T> {
+	internal class CircularList<T> {
 		int length;
 		T [] array;
 		int startIndex;
 
 		/// <summary>
-		/// Initializes a new instance of the <see cref="T:XtermSharp.CircularList`1"/> class with the specified number of elements.
+		/// Initializes a new instance of the <see cref="T:XtermSharp.Net.CircularList`1"/> class with the specified number of elements.
 		/// </summary>
 		/// <param name="maxLength">Max length.</param>
 		public CircularList (int maxLength)
@@ -77,7 +78,7 @@ namespace XtermSharp {
 		}
 
 		/// <summary>
-		/// Gets or sets the <see cref="T:XtermSharp.CircularList`1"/> at the specified index.
+		/// Gets or sets the <see cref="T:XtermSharp.Net.CircularList`1"/> at the specified index.
 		/// </summary>
 		/// <param name="index">Index.</param>
 		public T this [int index] {

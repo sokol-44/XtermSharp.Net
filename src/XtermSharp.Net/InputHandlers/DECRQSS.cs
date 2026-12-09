@@ -1,4 +1,5 @@
-﻿using System;
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System;
 using System.Collections.Generic;
 
 // 
@@ -7,7 +8,7 @@ using System.Collections.Generic;
 // DCS + q Pt ST (xterm) * Request Terminfo String
 //  DCS + p Pt ST (xterm) * set terminfo data
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 	/// <summary>
 	/// DCS Subparser implementations
 	/// 
@@ -50,14 +51,14 @@ namespace XtermSharp {
 				result = "65;1\"p";
 				break;
 			case "r": // DECSTBM - the top and bottom margins
-				result = $"{terminal.Buffer.ScrollTop + 1};{terminal.Buffer.ScrollBottom + 1}r";
+				result = $"{terminal.ActiveBuffer.ScrollTop + 1};{terminal.ActiveBuffer.ScrollBottom + 1}r";
 				break;
 			case "m": // SGR- the set graphic rendition
 				  // TODO: report real settings instead of 0m
 				result = CharacterAttribute.ToSGR (terminal.CurAttr);
 				break;
 			case "s": // DECSLRM - the current left and right margins
-				result = $"{terminal.Buffer.MarginLeft + 1};{terminal.Buffer.MarginRight + 1}s";
+				result = $"{terminal.ActiveBuffer.MarginLeft + 1};{terminal.ActiveBuffer.MarginRight + 1}s";
 				break;
 			case " q": // DECSCUSR - the set cursor style
 				// TODO this should send a number for the current cursor style 2 for block, 4 for underline and 6 for bar

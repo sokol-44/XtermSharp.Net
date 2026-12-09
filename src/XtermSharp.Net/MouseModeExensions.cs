@@ -1,5 +1,6 @@
-﻿namespace XtermSharp {
-	public static class MouseModeExensions {
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+namespace XtermSharp.Net {
+	internal static class MouseModeExensions {
 		/// <summary>
 		/// Returns true if you should send a button press event (separate from release)
 		/// </summary>

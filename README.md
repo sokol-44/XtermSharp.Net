@@ -132,11 +132,12 @@ using System.Text;
 using XtermSharp.Net;
 
 var terminal = new Terminal(
-    new SimpleTerminalDelegate(),
+    new TerminalDelegate(),
     new TerminalOptions { Cols = 120, Rows = 32, Scrollback = 5000 });
 
-// Responses the terminal owes the remote side (DSR, DA, DECRQSS, ...).
-terminal.DataEmitted += (source, data) => pty.Write(Encoding.UTF8.GetBytes(data));
+// Responses the terminal owes the remote side (DSR, DA, DECRQSS, mouse reports)
+// are delivered to ITerminalDelegate.Send - override it to write to your PTY.
+// DataEmitted additionally carries engine-emitted metadata payloads.
 terminal.BellEvent += source => Console.Beep();
 
 // Remote output, as it arrives. Serialize calls with the rest of your state.
@@ -153,6 +154,10 @@ Provide `ITerminalDelegate` when you need window-size reports, title changes or
 a trust decision for buffer-reading sequences (`DECRQCRA`). `TerminalOptions`
 control scrollback depth, tab width, answerback, OSC 52 clipboard permissions and
 parser logging.
+
+`ITerminalTransport` (inbound bytes, send, resize) and `ITerminalOutputSink`
+(outbound reply bytes) describe the host-side pipe; the Avalonia control package
+implements them so the UI layer never depends on a concrete SSH/PTY client.
 
 ### Avalonia control
 

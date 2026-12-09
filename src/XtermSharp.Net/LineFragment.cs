@@ -1,12 +1,13 @@
-﻿using System.Diagnostics;
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System.Diagnostics;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 	/// <summary>
 	/// Represents a fragment of text from a line. A fragment is wholly enclosed
 	/// in a buffer line.
 	/// </summary>
 	[DebuggerDisplay ("{DebuggerDisplay}")]
-	public class LineFragment {
+	internal class LineFragment {
 		public LineFragment (string text, int line, int location)
 		{
 			Text = text ?? string.Empty;

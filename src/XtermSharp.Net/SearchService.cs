@@ -1,10 +1,11 @@
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Text;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 	/// <summary>
 	/// Handles searching in a terminal
 	/// </summary>
@@ -12,6 +13,11 @@ namespace XtermSharp {
 		readonly SelectionService selection;
 		SearchSnapshot cache;
 
+		/// <summary>
+		/// Creates a search service bound to a terminal; the service takes its own
+		/// selection helper, so the caller does not have to share one.
+		/// </summary>
+		/// <param name="terminal">Terminal whose scrollback and viewport are searched.</param>
 		public SearchService (Terminal terminal)
 		{
 			selection = new SelectionService (terminal);
@@ -25,7 +31,7 @@ namespace XtermSharp {
 		/// <summary>
 		/// Gets a snapshot that can be used to perform searches. A snapshot is only useful if the buffer content or dimensions have not changed.
 		/// </summary>
-		public SearchSnapshot GetSnapshot ()
+		internal SearchSnapshot GetSnapshot ()
 		{
 			if (cache == null) {
 				var result = CalculateSnapshot ();
@@ -64,7 +70,7 @@ namespace XtermSharp {
 		}
 	}
 
-	public class SearchSnapshot {
+	internal class SearchSnapshot {
 		readonly Line [] lines;
 
 		public SearchSnapshot (Line [] lines)

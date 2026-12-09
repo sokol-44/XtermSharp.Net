@@ -1,13 +1,14 @@
-﻿using System;
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System;
 
-namespace XtermSharp.CommandExtensions {
+namespace XtermSharp.Net.CommandExtensions {
 	/// <summary>
 	/// Commands that operate on a terminal from CSI params
 	/// </summary>
 	internal static class TerminalCommandExtensions {
 		/// <summary>
-		// CSI Ps A
-		// Cursor Up Ps Times (default = 1) (CUU).
+		/// CSI Ps A
+		/// Cursor Up Ps Times (default = 1) (CUU).
 		/// </summary>
 		public static void csiCUU (this Terminal terminal, params int [] pars)
 		{
@@ -16,8 +17,8 @@ namespace XtermSharp.CommandExtensions {
 		}
 
 		/// <summary>
-		// CSI Ps B
-		// Cursor Down Ps Times (default = 1) (CUD).
+		/// CSI Ps B
+		/// Cursor Down Ps Times (default = 1) (CUD).
 		/// </summary>
 		public static void csiCUD (this Terminal terminal, params int [] pars)
 		{
@@ -26,8 +27,8 @@ namespace XtermSharp.CommandExtensions {
 		}
 
 		/// <summary>
-		// CSI Ps C
-		// Cursor Forward Ps Times (default = 1) (CUF).
+		/// CSI Ps C
+		/// Cursor Forward Ps Times (default = 1) (CUF).
 		/// </summary>
 		public static void csiCUF (this Terminal terminal, params int [] pars)
 		{
@@ -105,7 +106,7 @@ namespace XtermSharp.CommandExtensions {
 		/// </summary>
 		public static void csiDECSLRM (this Terminal terminal, params int [] pars)
 		{
-			var buffer = terminal.Buffer;
+			var buffer = terminal.ActiveBuffer;
 			var left = Math.Max (0, (pars.Length > 0 ? pars [0] : 1) - 1);
 			var right = Math.Max (0, (pars.Length > 1 ? pars [1] : buffer.Cols) - 1);
 
@@ -116,7 +117,7 @@ namespace XtermSharp.CommandExtensions {
 		/// CSI Ps ; Ps r
 		///   Set Scrolling Region [top;bottom] (default = full size of win-
 		///   dow) (DECSTBM).
-		// CSI ? Pm r
+		/// CSI ? Pm r
 		/// </summary>
 		public static void csiDECSTBM (this Terminal terminal, params int [] pars)
 		{

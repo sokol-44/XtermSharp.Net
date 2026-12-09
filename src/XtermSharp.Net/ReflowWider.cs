@@ -1,7 +1,8 @@
-﻿using System;
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System;
 using System.Collections.Generic;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 	class ReflowWider : ReflowStrategy {
 		public ReflowWider (Buffer buffer) : base (buffer)
 		{

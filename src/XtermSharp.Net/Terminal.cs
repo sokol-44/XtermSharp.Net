@@ -1,9 +1,27 @@
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 
+	/// <summary>
+	/// VT100/xterm-compatible terminal emulator: escape-sequence parser plus the
+	/// screen buffer, scrollback, alternate screen, scroll regions, mouse reporting and
+	/// colour state.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The engine is <b>not thread-safe</b>: the host must serialise <see cref="Feed(byte[], int)"/>
+	/// (typically called from a transport read loop) and every read of <see cref="Buffer"/>
+	/// / <see cref="Cols"/> / <see cref="CursorStyle"/> (UI thread) through its own lock.
+	/// </para>
+	/// <para>
+	/// The terminal never performs I/O. Replies destined for the remote side are routed
+	/// through <see cref="ITerminalDelegate.Send"/> (upstream contract) or an
+	/// <see cref="ITerminalOutputSink"/> assigned by the host.
+	/// </para>
+	/// </remarks>
 	public class Terminal {
 		const int MINIMUM_COLS = 2;
 		const int MINIMUM_ROWS = 1;
@@ -49,9 +67,14 @@ namespace XtermSharp {
 		Color foregroundOverride, backgroundOverride, cursorOverride;
 		int colorVersion;
 
+		/// <summary>
+		/// Creates a terminal from options (both arguments optional).
+		/// </summary>
+		/// <param name="terminalDelegate">Host callbacks; <c>null</c> installs the no-op <see cref="TerminalDelegate"/>.</param>
+		/// <param name="options">Grid size and behaviour switches; <c>null</c> uses <see cref="TerminalOptions"/> defaults (80x25).</param>
 		public Terminal (ITerminalDelegate terminalDelegate = null, TerminalOptions options = null)
 		{
-			this.terminalDelegate = terminalDelegate ?? new SimpleTerminalDelegate ();
+			this.terminalDelegate = terminalDelegate ?? new TerminalDelegate ();
 			controlCodes = new ControlCodes () { Send8bit = false };
 			titleStack = new List<string> ();
 			iconTitleStack = new List<string> ();
@@ -73,9 +96,10 @@ namespace XtermSharp {
 		public ITerminalDelegate Delegate => terminalDelegate;
 
 		/// <summary>
-		/// Gets the control codes for the terminal
+		/// Gets the control codes for the terminal (engine-internal; the byte values
+		/// are an implementation detail of the parser).
 		/// </summary>
-		public ControlCodes ControlCodes => controlCodes;
+		internal ControlCodes ControlCodes => controlCodes;
 
 		/// <summary>
 		/// Gets or sets the answerback string transmitted on ENQ (0x05, 0.1.8).
@@ -97,14 +121,20 @@ namespace XtermSharp {
 		public string IconTitle { get; private set; } = "";
 
 		/// <summary>
-		/// Gets the currently active buffer
+		/// Gets a read-only view of the currently active screen buffer.
 		/// </summary>
-		public Buffer Buffer => buffers.Active;
+		public ITerminalBuffer Buffer => buffers.Active;
 
 		/// <summary>
-		/// Gets the BufferSet for the terminal
+		/// Gets the active buffer in its mutable engine form. Internal on purpose:
+		/// writing through it outside the terminal lock corrupts parser state.
 		/// </summary>
-		public BufferSet Buffers => buffers;
+		internal Buffer ActiveBuffer => buffers.Active;
+
+		/// <summary>
+		/// Gets both screen buffers (engine-internal; use <see cref="Buffer"/> publicly).
+		/// </summary>
+		internal BufferSet Buffers => buffers;
 
 		/// <summary>
 		/// Gets the margin mode of the terminal
@@ -141,6 +171,10 @@ namespace XtermSharp {
 		/// </summary>
 		public bool Allow80To132 { get; internal set; }
 
+		/// <summary>
+		/// Gets or sets the character set currently mapped to the active GL designation
+		/// (the DEC graphics sets selected with ESC ( 0 etc.).
+		/// </summary>
 		public Dictionary<byte, string> Charset {
 			get => charset;
 			set {
@@ -148,10 +182,26 @@ namespace XtermSharp {
 			}
 		}
 
+		/// <summary>
+		/// Gets a value indicating whether cursor keys send application sequences
+		/// (DECCKM, <c>CSI ? 1 h</c>) instead of ANSI ones.
+		/// </summary>
 		public bool ApplicationCursor { get; internal set; }
+
+		/// <summary>
+		/// Gets the column count in effect before a DECCOLM switch to 132 columns, so the
+		/// host can restore the previous width.
+		/// </summary>
 		public int SavedCols { get; internal set; }
+
+		/// <summary>
+		/// Gets a value indicating whether the keypad sends application sequences (DECKPAM).
+		/// </summary>
 		public bool ApplicationKeypad { get; internal set; }
 
+		/// <summary>
+		/// Gets a value indicating whether focus in/out notifications are enabled (mode 1004).
+		/// </summary>
 		public bool SendFocus { get; internal set; }
 
 		// CsSshClient vendor edit (0.1.7): public color surface for the
@@ -227,22 +277,54 @@ namespace XtermSharp {
 			colorVersion++;
 		}
 
+		/// <summary>
+		/// Gets a value indicating whether the text cursor is hidden (DECTCEM, <c>CSI ? 25 l</c>).
+		/// </summary>
 		public bool CursorHidden { get; internal set; }
+
+		/// <summary>
+		/// Gets a value indicating whether the remote program wants pastes wrapped in
+		/// <c>CSI 200 ~</c> / <c>CSI 201 ~</c> (bracketed paste mode, 2004).
+		/// </summary>
 		public bool BracketedPasteMode { get; internal set; }
 
+		/// <summary>Gets the options the terminal was constructed with.</summary>
 		public TerminalOptions Options { get; private set; }
+
+		/// <summary>Gets the current number of columns.</summary>
 		public int Cols { get; private set; }
+
+		/// <summary>Gets the current number of rows.</summary>
 		public int Rows { get; private set; }
+
+		/// <summary>Gets or sets insert mode (IRM): writing shifts the rest of the line right.</summary>
 		public bool InsertMode;
+
+		/// <summary>
+		/// Gets or sets the packed SGR attribute applied to newly written characters
+		/// (<c>(flags &lt;&lt; 18) | (foreground &lt;&lt; 9) | background</c>, see <see cref="BufferCell.Attribute"/>).
+		/// </summary>
 		public int CurAttr;
 		// CsSshClient vendor edit (0.1.8): DECSCA selective-erase protection
 		// state applied to subsequently written characters.
+		/// <summary>
+		/// Gets or sets whether newly written characters are protected from selective
+		/// erase (DECSCA / DECSED / DECSERA).
+		/// </summary>
 		public bool ProtectMode;
 
 		// CsSshClient vendor edit (0.1.8): VT52 submode (DECANM ?2).
+		/// <summary>
+		/// Gets or sets VT52 submode: ESC sequences use the one-letter VT52 addressing
+		/// forms until <c>ESC &lt;</c> returns to ANSI mode.
+		/// </summary>
 		public bool Vt52Mode;
 
 		// CsSshClient vendor edit (0.1.10): OSC 8 current hyperlink URI (null = none).
+		/// <summary>
+		/// Gets or sets the hyperlink URI applied to subsequent output by OSC 8;
+		/// <c>null</c> when no hyperlink is open.
+		/// </summary>
 		public string CurrentHyperlink;
 
 		/// <summary>
@@ -251,7 +333,7 @@ namespace XtermSharp {
 		/// </summary>
 		public string ExportText(bool includeScrollback)
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			var sb = new System.Text.StringBuilder();
 			int start = includeScrollback ? 0 : buffer.YDisp;
 			int end = buffer.YDisp + Rows;
@@ -419,16 +501,39 @@ namespace XtermSharp {
 			Report ("LOG", text, args);
 		}
 
-		public void Feed (byte [] data, int len = -1)
+		/// <summary>
+		/// Feeds a whole buffer of remote output into the parser.
+		/// </summary>
+		/// <param name="data">Buffer containing the bytes; not retained.</param>
+		public void Feed (byte [] data)
+		{
+			Feed (data, -1);
+		}
+
+		/// <summary>
+		/// Feeds <paramref name="len"/> bytes of remote output into the parser.
+		/// </summary>
+		/// <param name="data">Buffer containing the bytes; not retained.</param>
+		/// <param name="len">Number of bytes to consume, or <c>-1</c> for the whole array.</param>
+		public void Feed (byte [] data, int len)
 		{
 			input.Parse (data, len);
 		}
 
-		public void Feed (IntPtr data, int len = -1)
+		/// <summary>
+		/// Feeds remote output from unmanaged memory into the parser.
+		/// </summary>
+		/// <param name="data">Pointer to the first byte; not retained.</param>
+		/// <param name="len">Number of bytes to consume; <c>-1</c> is not supported for pointer input.</param>
+		public void Feed (IntPtr data, int len)
 		{
 			input.Parse (data, len);
 		}
 
+		/// <summary>
+		/// Feeds a string into the parser after UTF-8 encoding it.
+		/// </summary>
+		/// <param name="text">Text to parse as terminal output.</param>
 		public void Feed (string text)
 		{
 			var bytes = Encoding.UTF8.GetBytes (text);
@@ -446,12 +551,18 @@ namespace XtermSharp {
 				refreshEnd = y;
 		}
 
+		/// <summary>
+		/// Gets the rows dirtied since the last <see cref="ClearUpdateRange"/> call.
+		/// </summary>
+		/// <param name="startY">First dirty row (viewport-relative).</param>
+		/// <param name="endY">Last dirty row, or <c>-1</c> when nothing changed.</param>
 		public void GetUpdateRange (out int startY, out int endY)
 		{
 			startY = refreshStart;
 			endY = refreshEnd;
 		}
 
+		/// <summary>Resets the dirty-row range after the host has redrawn.</summary>
 		public void ClearUpdateRange ()
 		{
 			refreshStart = Int32.MaxValue;
@@ -484,7 +595,7 @@ namespace XtermSharp {
 			CursorHidden = false;
 
 			// DECCOLM semantics: erase the viewport, drop scrollback, home cursor.
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			if (buffer.Lines.Length > 0) {
 				buffer.Lines.TrimStart (buffer.Lines.Length);
 			}
@@ -509,7 +620,7 @@ namespace XtermSharp {
 		//
 		internal void Index ()
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			var newY = buffer.Y + 1;
 			if (newY > buffer.ScrollBottom) {
 				Scroll ();
@@ -523,7 +634,7 @@ namespace XtermSharp {
 
 		internal void Scroll (bool isWrapped = false)
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			BufferLine newLine = blankLine;
 			if (newLine == null || newLine.Length != Cols || newLine [0].Attribute != EraseAttr ()) {
 				newLine = buffer.GetBlankLine (EraseAttr (), isWrapped);
@@ -585,12 +696,13 @@ namespace XtermSharp {
 			UpdateRange (buffer.ScrollTop);
 			UpdateRange (buffer.ScrollBottom);
 
-			/**
-			 * This event is emitted whenever the terminal is scrolled.
-			 * The one parameter passed is the new y display position.
-			 *
-			 * @event scroll
-			 */
+			// This event is emitted whenever the terminal is scrolled.
+
+			// The one parameter passed is the new y display position.
+
+			//
+
+			// @event scroll
 			Scrolled?.Invoke (this, buffer.YDisp);
 		}
 
@@ -603,36 +715,42 @@ namespace XtermSharp {
 		public void ScrollLines(int disp, bool suppressScrollEvent = false)
 		{
 			if (disp < 0) {
-				if (Buffer.YDisp == 0) {
+				if (ActiveBuffer.YDisp == 0) {
 					return;
 				}
 
 				this.userScrolling = true;
-			} else if (disp + Buffer.YDisp >= Buffer.YBase) {
+			} else if (disp + ActiveBuffer.YDisp >= ActiveBuffer.YBase) {
 				this.userScrolling = false;
 			}
 
-			int oldYdisp = Buffer.YDisp;
-			Buffer.YDisp = Math.Max (Math.Min (Buffer.YDisp + disp, Buffer.YBase), 0);
+			int oldYdisp = ActiveBuffer.YDisp;
+			ActiveBuffer.YDisp = Math.Max (Math.Min (ActiveBuffer.YDisp + disp, ActiveBuffer.YBase), 0);
 
 			// No change occurred, don't trigger scroll/refresh
-			if (oldYdisp == Buffer.YDisp) {
+			if (oldYdisp == ActiveBuffer.YDisp) {
 				return;
 			}
 
 			if (!suppressScrollEvent) {
-				Scrolled?.Invoke (this, Buffer.YDisp);
+				Scrolled?.Invoke (this, ActiveBuffer.YDisp);
 			}
 
 			Refresh (0, this.Rows - 1);
 		}
 
+		/// <summary>
+		/// Raised after the viewport scrolled, with the new absolute index of the first
+		/// visible line.
+		/// </summary>
 		public event Action<Terminal, int> Scrolled;
 
+		/// <summary>Raised when the engine emits data outside the reply path (OSC title/metadata sinks).</summary>
 		public event Action<Terminal, string> DataEmitted;
 
 		// CsSshClient vendor edit: surface BEL to the host application
 		// (upstream swallowed it). Required by ITerminalBridge.BellRang.
+		/// <summary>Raised on BEL (0x07) so the host can flash the window or play a sound.</summary>
 		public event Action<Terminal> BellEvent;
 
 		internal void Bell ()
@@ -640,12 +758,14 @@ namespace XtermSharp {
 			BellEvent?.Invoke (this);
 		}
 
+		/// <summary>Raises <see cref="LineFeedEvent"/>; called by the parser after a line feed when a host wants per-line hooks.</summary>
 		public void EmitLineFeed ()
 		{
 			if (LineFeedEvent != null)
 				LineFeedEvent (this);
 		}
 
+		/// <summary>Raised for every line feed the engine performs (for example to track output activity).</summary>
 		public event Action<Terminal> LineFeedEvent;
 
 		internal void EmitA11yTab (object p)
@@ -680,6 +800,12 @@ namespace XtermSharp {
 				this.charset = charset;
 		}
 
+		/// <summary>
+		/// Resizes the grid, reflowing scrollback, re-laying tab stops and resizing both
+		/// screen buffers. Values below the engine minimum (2 columns, 1 row) are clamped.
+		/// </summary>
+		/// <param name="cols">New column count.</param>
+		/// <param name="rows">New row count.</param>
 		public void Resize (int cols, int rows)
 		{
 			if (cols < MINIMUM_COLS)
@@ -719,12 +845,15 @@ namespace XtermSharp {
 			UpdateRange (endRow);
 		}
 
+		/// <summary>
+		/// Makes the cursor visible again (DECTCEM show) and notifies the delegate.
+		/// </summary>
 		public void ShowCursor ()
 		{
 			if (CursorHidden == false)
 				return;
 			CursorHidden = false;
-			Refresh (Buffer.Y, Buffer.Y);
+			Refresh (ActiveBuffer.Y, ActiveBuffer.Y);
 			terminalDelegate.ShowCursor (this);
 		}
 
@@ -753,7 +882,6 @@ namespace XtermSharp {
 		/// <returns>The mouse button.</returns>
 		/// <param name="button">Button (0, 1, 2 for left, middle, right) and 4 for wheel up, and 5 for wheel down.</param>
 		/// <param name="release">If set to <c>true</c> release.</param>
-		/// <param name="wheelUp">If set to <c>true</c> wheel up.</param>
 		/// <param name="shift">If set to <c>true</c> shift.</param>
 		/// <param name="meta">If set to <c>true</c> meta.</param>
 		/// <param name="control">If set to <c>true</c> control.</param>
@@ -827,6 +955,13 @@ namespace XtermSharp {
 			}
 		}
 
+		/// <summary>
+		/// Reports pointer motion (or a drag) to the remote program in the active mouse
+		/// protocol, adding the motion bit to <paramref name="buttonFlags"/>.
+		/// </summary>
+		/// <param name="buttonFlags">Encoded button state (see <see cref="MouseProtocolEncoding"/>).</param>
+		/// <param name="x">0-based column.</param>
+		/// <param name="y">0-based row.</param>
 		public void SendMouseMotion (int buttonFlags, int x, int y)
 		{
 			SendEvent (buttonFlags + 32, x, y);
@@ -837,6 +972,14 @@ namespace XtermSharp {
 		// unimplemented stub (NotImplementedException) reachable via SGR 38/48;2;r;g;b truecolor.
 		// Implement nearest 256-color palette match so truecolor input degrades to the closest
 		// indexed color instead of throwing. Uses the standard xterm 256-color palette.
+		/// <summary>
+		/// Maps a 24-bit colour to the closest entry of the standard 256-colour palette,
+		/// so truecolor SGR degrades to an indexed colour instead of failing.
+		/// </summary>
+		/// <param name="r1">Red channel (0-255).</param>
+		/// <param name="g1">Green channel (0-255).</param>
+		/// <param name="b1">Blue channel (0-255).</param>
+		/// <returns>Palette index in <c>0..255</c> with the smallest squared RGB distance.</returns>
 		public int MatchColor (int r1, int g1, int b1)
 		{
 			int best = 0;
@@ -881,8 +1024,10 @@ namespace XtermSharp {
 		// CsSshClient vendor edit: remember the DECSCUSR style and notify the
 		// host application (upstream ignored the style entirely). The renderer
 		// reads CursorStyle and subscribes to CursorStyleChanged.
+		/// <summary>Gets the cursor shape requested by DECSCUSR (CSI Ps SP q).</summary>
 		public CursorStyle CursorStyle { get; private set; } = CursorStyle.BlinkBlock;
 
+		/// <summary>Raised when DECSCUSR changed the cursor shape, so the renderer can redraw it.</summary>
 		public event Action<Terminal, CursorStyle> CursorStyleChanged;
 
 		// CsSshClient vendor edit (0.1.7): OSC 52 clipboard seams. The engine
@@ -913,7 +1058,7 @@ namespace XtermSharp {
 
 		internal void ReverseIndex ()
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 
 			if (buffer.Y == buffer.ScrollTop) {
 				// possibly move the code below to term.reverseScroll();
@@ -941,7 +1086,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void SetCursor (int col, int row)
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 
 			// make sure we stay within the boundaries
 			col = Math.Min (Math.Max (col, 0), buffer.Cols - 1);
@@ -960,11 +1105,11 @@ namespace XtermSharp {
 			}
 		}
 		/// <summary>
-		// Moves the cursor up by rows
+		/// Moves the cursor up by rows
 		/// </summary>
 		public void CursorUp (int rows)
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			var top = buffer.ScrollTop;
 
 			if (buffer.Y < top) {
@@ -978,11 +1123,11 @@ namespace XtermSharp {
 		}
 
 		/// <summary>
-		// Moves the cursor down by rows
+		/// Moves the cursor down by rows
 		/// </summary>
 		public void CursorDown (int rows)
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			var bottom = buffer.ScrollBottom;
 
 			// When the cursor starts below the scroll region, CUD moves it down to the
@@ -1004,11 +1149,11 @@ namespace XtermSharp {
 		}
 
 		/// <summary>
-		// Moves the cursor forward by cols
+		/// Moves the cursor forward by cols
 		/// </summary>
 		public void CursorForward (int cols)
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			var right = MarginMode ? buffer.MarginRight : buffer.Cols - 1;
 
 			if (buffer.X > right) {
@@ -1022,11 +1167,11 @@ namespace XtermSharp {
 		}
 
 		/// <summary>
-		// Moves the cursor forward by cols
+		/// Moves the cursor forward by cols
 		/// </summary>
 		public void CursorBackward (int cols)
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 
 			// What is our left margin - depending on the settings.
 			var left = MarginMode ? buffer.MarginLeft : 0;
@@ -1047,7 +1192,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void CursorBackwardTab (int tabs)
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			// Same clamp as CursorForwardTab (0.1.5 fuzz finding): at most
 			// Cols tab stops exist; beyond that PreviousTabStop pins at 0.
 			tabs = Math.Min (Math.Max (tabs, 1), buffer.Cols);
@@ -1061,7 +1206,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void CursorCharAbsolute (int col)
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			buffer.X = (IsUsingMargins () ? buffer.MarginLeft : 0) + Math.Min (col - 1, buffer.Cols - 1);
 		}
 
@@ -1070,7 +1215,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void LineFeed ()
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			if (Options.ConvertEol) {
 				buffer.X = MarginMode ? buffer.MarginLeft : 0;
 			}
@@ -1083,7 +1228,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void LineFeedBasic ()
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			var by = buffer.Y;
 
 			if (by == buffer.ScrollBottom) {
@@ -1107,7 +1252,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void NextLine ()
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			buffer.X = IsUsingMargins () ? buffer.MarginLeft : 0;
 			Index ();
 		}
@@ -1117,7 +1262,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void SaveCursor ()
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			buffer.SaveCursor (CurAttr);
 		}
 
@@ -1126,7 +1271,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void RestoreCursor ()
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			CurAttr = buffer.RestoreCursor();
 			MarginMode = savedMarginMode;
 			OriginMode = savedOriginMode;
@@ -1140,7 +1285,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void RestrictCursor (bool limitCols = true)
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			buffer.X = Math.Min (buffer.Cols - (limitCols ? 1 : 0), Math.Max (0, buffer.X));
 			buffer.Y = OriginMode
 				? Math.Min (buffer.ScrollBottom, Math.Max (buffer.ScrollTop, buffer.Y))
@@ -1164,7 +1309,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void CarriageReturn ()
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			if (MarginMode) {
 				if (buffer.X < buffer.MarginLeft) {
 					buffer.X = 0;
@@ -1182,7 +1327,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void Backspace ()
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 
 			RestrictCursor (!ReverseWraparound);
 
@@ -1236,7 +1381,7 @@ namespace XtermSharp {
 			// length, and DeleteCells then indexes out of bounds (crash artifact
 			// crash-eb196f11...). Also clamps Y after a row shrink.
 			RestrictCursor ();
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 
 			if (MarginMode) {
 				// Cursor may sit right of the right margin: xterm treats DCH
@@ -1258,7 +1403,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void InsertColumn (int columns)
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 			// CsSshClient vendor edit (0.1.7 fuzz hardening): clamp X to the
 			// current line width — after a DECCOLM shrink it can exceed the row.
 			var x = Math.Min (buffer.X, buffer.Cols - 1);
@@ -1279,7 +1424,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void DeleteColumn (int columns)
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 
 			if (buffer.Y > buffer.ScrollBottom || buffer.Y < buffer.ScrollTop)
 				return;
@@ -1307,7 +1452,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void SetScrollRegion (int top, int bottom)
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 
 			if (bottom == 0)
 				bottom = buffer.Rows;
@@ -1331,7 +1476,7 @@ namespace XtermSharp {
 		/// </summary>
 		public void SoftReset ()
 		{
-			var buffer = Buffer;
+			var buffer = ActiveBuffer;
 
 			CursorHidden = false;
 			InsertMode = false;

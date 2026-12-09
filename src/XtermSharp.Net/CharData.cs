@@ -1,12 +1,13 @@
-﻿using System;
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System;
 using System.Diagnostics;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 	// MIGUEL TODO:
 	// The original code used Rune + Code, but it really makes no sense to keep those separate, excpt for null that has a
 	// zero-width thing for code 0.
 	[DebuggerDisplay("[CharData (Attr={Attribute},Rune={Rune},W={Width},Code={Code})]")]
-	public struct CharData {
+	internal struct CharData {
 		public int Attribute;
 		public Rune Rune;
 		public int Width;

@@ -1,3 +1,4 @@
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 //
 // This could use an audit for the use of Rune when dealing with "code" values,
 // in particular in Execute code paths
@@ -7,9 +8,9 @@ using System.Collections.Generic;
 using System.Linq;
 using NStack;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 
-	public interface IDcsHandler {
+	internal interface IDcsHandler {
 		void Hook (string collect, int [] parameters, int flag);
 		unsafe void Put (byte *data, int start, int end);
 		void Unhook ();
@@ -22,7 +23,7 @@ namespace XtermSharp {
 		public void Unhook () { }
 	}
 
-	public enum ParserState {
+	internal enum ParserState {
 		Invalid = -1,
 		Ground = 0,
 		Escape, 
@@ -40,7 +41,7 @@ namespace XtermSharp {
 		DcsPassthrough
 	}
 
-	public class ParsingState {
+	internal class ParsingState {
 		/// <summary>
 		/// Position in Parse String
 		/// </summary>
@@ -90,7 +91,7 @@ namespace XtermSharp {
 	// NOTE: The parameter element notation is currently not supported.
 	// TODO: implement error recovery hook via error handler return values
 	// 
-	public class EscapeSequenceParser : IDisposable {
+	internal class EscapeSequenceParser : IDisposable {
 
 
 		enum ParserAction {

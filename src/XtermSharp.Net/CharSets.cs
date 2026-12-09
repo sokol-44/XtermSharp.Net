@@ -1,8 +1,9 @@
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 using System;
 using System.Collections.Generic;
 
-namespace XtermSharp {
-	public class CharSets {
+namespace XtermSharp.Net {
+	internal class CharSets {
 		public static Dictionary<byte, Dictionary<byte, string>> All;
 
 		// This is the "B" charset, null	
@@ -63,26 +64,25 @@ namespace XtermSharp {
 			// '2' = alternate ROM special graphics (both map to the DEC line set).
 			All [(byte)'1'] = All [(byte)'0'];
 
-			/**
-			 * British character set
-			 * ESC (A
-			 * Reference: http://vt100.net/docs/vt220-rm/table2-5.html
-			 */
+			// British character set
+
+			// ESC (A
+
+			// Reference: http://vt100.net/docs/vt220-rm/table2-5.html
 			All [(byte)'A'] = new Dictionary<byte, string> {
 				{(byte) '#', "£"}
 			};
 
-			/**
-			 * United States character set
-			 * ESC (B
-			 */
+			// United States character set
+
+			// ESC (B
 			All [(byte)'B'] = null;
 
-			/**
-			 * Dutch character set
-			 * ESC (4
-			 * Reference: http://vt100.net/docs/vt220-rm/table2-6.html
-			 */
+			// Dutch character set
+
+			// ESC (4
+
+			// Reference: http://vt100.net/docs/vt220-rm/table2-6.html
 			All [(byte)'4'] = new Dictionary<byte, string> {
 				{ (byte) '#', "£"},
 				{ (byte) '@', "¾"},
@@ -95,11 +95,11 @@ namespace XtermSharp {
 				{ (byte) '~', "´"}
 			};
 
-			/**
-			 * Finnish character set
-			 * ESC (C or ESC (5
-			 * Reference: http://vt100.net/docs/vt220-rm/table2-7.html
-			 */
+			// Finnish character set
+
+			// ESC (C or ESC (5
+
+			// Reference: http://vt100.net/docs/vt220-rm/table2-7.html
 			All [(byte)'C'] =
 			All [(byte)'5'] = new Dictionary<byte, string> {
 				{ (byte) '[', "Ä"},
@@ -113,11 +113,11 @@ namespace XtermSharp {
 				{ (byte) '~', "ü"}
 			};
 
-			/**
-			 * French character set
-			 * ESC (R
-			 * Reference: http://vt100.net/docs/vt220-rm/table2-8.html
-			 */
+			// French character set
+
+			// ESC (R
+
+			// Reference: http://vt100.net/docs/vt220-rm/table2-8.html
 			All [(byte)'R'] = new Dictionary<byte, string> {
 				{ (byte) '#', "£"},
 				{ (byte) '@', "à"},
@@ -130,11 +130,11 @@ namespace XtermSharp {
 				{ (byte) '~', "¨"}
 			};
 
-			/**
-			 * French Canadian character set
-			 * ESC (Q
-			 * Reference: http://vt100.net/docs/vt220-rm/table2-9.html
-			 */
+			// French Canadian character set
+
+			// ESC (Q
+
+			// Reference: http://vt100.net/docs/vt220-rm/table2-9.html
 			All [(byte)'Q'] = new Dictionary<byte, string> {
 				{ (byte) '@', "à"},
 				{ (byte) '[', "â"},
@@ -148,11 +148,11 @@ namespace XtermSharp {
 				{ (byte) '~', "û"}
 			};
 
-			/**
-			 * German character set
-			 * ESC (K
-			 * Reference: http://vt100.net/docs/vt220-rm/table2-10.html
-			 */
+			// German character set
+
+			// ESC (K
+
+			// Reference: http://vt100.net/docs/vt220-rm/table2-10.html
 			All [(byte)'K'] = new Dictionary<byte, string> {
 				{ (byte) '@', "§"},
 				{ (byte) '[', "Ä"},
@@ -164,11 +164,11 @@ namespace XtermSharp {
 				{ (byte) '~', "ß"}
 			};
 
-			/**
-			 * Italian character set
-			 * ESC (Y
-			 * Reference: http://vt100.net/docs/vt220-rm/table2-11.html
-			 */
+			// Italian character set
+
+			// ESC (Y
+
+			// Reference: http://vt100.net/docs/vt220-rm/table2-11.html
 			All [(byte)'Y'] = new Dictionary<byte, string> {
 				{ (byte) '#', "£"},
 				{ (byte) '@', "§"},
@@ -182,11 +182,11 @@ namespace XtermSharp {
 				{ (byte) '~', "ì"}
 			};
 
-			/**
-			 * Norwegian/Danish character set
-			 * ESC (E or ESC (6
-			 * Reference: http://vt100.net/docs/vt220-rm/table2-12.html
-			 */
+			// Norwegian/Danish character set
+
+			// ESC (E or ESC (6
+
+			// Reference: http://vt100.net/docs/vt220-rm/table2-12.html
 			All [(byte)'E'] =
 			All [(byte)'6'] = new Dictionary<byte, string> {
 				{ (byte) '@', "Ä"},
@@ -201,11 +201,11 @@ namespace XtermSharp {
 				{ (byte) '~', "ü"}
 			};
 
-			/**
-			 * Spanish character set
-			 * ESC (Z
-			 * Reference: http://vt100.net/docs/vt220-rm/table2-13.html
-			 */
+			// Spanish character set
+
+			// ESC (Z
+
+			// Reference: http://vt100.net/docs/vt220-rm/table2-13.html
 
 			All [(byte)'Z'] = new Dictionary<byte, string> {
 				{ (byte) '#', "£"},
@@ -218,11 +218,11 @@ namespace XtermSharp {
 				{ (byte) '}', "ç"}
 			};
 
-			/**
-			 * Swedish character set
-			 * ESC (H or ESC (7
-			 * Reference: http://vt100.net/docs/vt220-rm/table2-14.html
-			 */
+			// Swedish character set
+
+			// ESC (H or ESC (7
+
+			// Reference: http://vt100.net/docs/vt220-rm/table2-14.html
 			All [(byte)'H'] =
 			All [(byte)'7'] = new Dictionary<byte, string> {
 				{ (byte) '@', "É"},
@@ -237,11 +237,11 @@ namespace XtermSharp {
 				{ (byte) '~', "ü"}
 			};
 
-			/**
-			 * Swiss character set
-			 * ESC (=
-			 * Reference: http://vt100.net/docs/vt220-rm/table2-15.html
-			 */
+			// Swiss character set
+
+			// ESC (=
+
+			// Reference: http://vt100.net/docs/vt220-rm/table2-15.html
 			All [(byte)'='] = new Dictionary<byte, string> {
 				{ (byte) '#', "ù"},
 				{ (byte) '@', "à"},
@@ -259,7 +259,7 @@ namespace XtermSharp {
 		}
 	}
 
-	public class CharSet {
+	internal class CharSet {
 
 	}
 }

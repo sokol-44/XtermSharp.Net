@@ -1,20 +1,21 @@
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 using System;
 using System.Collections;
 using System.Diagnostics;
 using NStack;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 	/// <summary>
 	/// This class represents a terminal buffer (an internal state of the terminal), where text contents, cursor and scroll position are stored.
 	/// </summary>
 	[DebuggerDisplay ("({X},{Y}) YD={YDisp}:YB={YBase} Scroll={ScrollBottom,ScrollTop}")]
-	public class Buffer {
+	internal class Buffer : ITerminalBuffer {
 		CircularList<BufferLine> lines;
 		int scrollTop;
 		int scrollBottom;
 
 		/// <summary>
-		/// Initializes a new instance of the <see cref="T:XtermSharp.Buffer"/> class.
+		/// Initializes a new instance of the <see cref="T:XtermSharp.Net.Buffer"/> class.
 		/// </summary>
 		/// <param name="terminal">The terminal the Buffer will belong to.</param>
 		/// <param name="hasScrollback">Whether the buffer should respect the scrollback of the terminal.</param>
@@ -94,7 +95,7 @@ namespace XtermSharp {
 		int cols, rows;
 
 		/// <summary>
-		/// Gets a value indicating whether this <see cref="T:XtermSharp.Buffer"/> has scrollback.
+		/// Gets a value indicating whether this <see cref="T:XtermSharp.Net.Buffer"/> has scrollback.
 		/// </summary>
 		/// <value><c>true</c> if has scrollback; otherwise, <c>false</c>.</value>
 		public bool HasScrollback => hasScrollback && lines.MaxLength > Terminal.Rows;
@@ -433,5 +434,36 @@ namespace XtermSharp {
 
 			strategy.Reflow (newCols, newRows, cols, rows);
 		}
+
+		// ---- ITerminalBuffer: read-only projection for renderers and hosts ----
+		// Explicit implementations keep the mutable members out of the public contract
+		// while the engine itself keeps using the concrete type directly.
+
+		// The alternate buffer is the only buffer created without scrollback
+		// (BufferSet creates it that way on purpose), so the flag identifies it.
+		bool ITerminalBuffer.IsAlternateBuffer => !hasScrollback;
+
+		int ITerminalBuffer.Cols => cols;
+
+		int ITerminalBuffer.Rows => rows;
+
+		int ITerminalBuffer.ScrollbackCount => Math.Max (0, lines.Length - Terminal.Rows);
+
+		int ITerminalBuffer.ViewportY => YDisp;
+
+		int ITerminalBuffer.CursorX => X;
+
+		int ITerminalBuffer.CursorY => Y;
+
+		bool ITerminalBuffer.HasScrollback => HasScrollback;
+
+		bool ITerminalBuffer.IsCursorInViewport => IsCursorInViewport;
+
+		IBufferLine ITerminalBuffer.GetLine (int lineIndex) => lines [lineIndex];
+
+		BufferCell ITerminalBuffer.GetCell (int column, int row) => new BufferCell (lines [YDisp + row] [column]);
+
+		string ITerminalBuffer.TranslateLineToString (int lineIndex, bool trimRight, int startColumn, int endColumn) =>
+			lines [lineIndex].TranslateToString (trimRight, startColumn, endColumn).ToString ();
 	}
 }

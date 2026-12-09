@@ -1,4 +1,5 @@
-namespace XtermSharp.CommandExtensions {
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+namespace XtermSharp.Net.CommandExtensions {
 	internal static class TerminalModeSetExtensions {
 		/// <summary>
 		/// Sets the mode from csi DECSTR

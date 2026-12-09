@@ -70,10 +70,15 @@ The bodies under `src/XtermSharp.Net/` descend from `migueldeicaza/XtermSharp`
 - Prefer additive, documented changes over mechanical rewrites. A behavioural
   change must be justified in the PR description and covered by a test.
 - New or heavily rewritten files may opt into nullable reference types with
-  `#nullable enable`; do not blanket-annotate vendored bodies.
+  `#nullable enable`; do not blanket-annotate vendored bodies. Every vendored
+  file therefore starts with a `#nullable disable` line that points at this
+  section — drop that line only when you annotate the whole file.
 - Public API changes require an entry in `PublicAPI.Unshipped.txt` (the
   `RS0016`/`RS0017` analyzers enforce it) and a note in the PR description, since
-  the packages are SemVer-versioned.
+  the packages are SemVer-versioned. Oblivious (pre-nullable) symbols carry the
+  `~` prefix in that file. `RS0041` is disabled on purpose until the vendored
+  bodies are annotated; `InternalAPI.*.txt` is wired but not yet enforced by
+  `PublicApiAnalyzers` (see `docs/verification/task5-api-surface.md`).
 - Never silently change `TerminalOptions` defaults: they are part of the
   package contract.
 

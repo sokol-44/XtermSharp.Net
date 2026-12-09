@@ -1,4 +1,5 @@
-﻿namespace XtermSharp {
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+namespace XtermSharp.Net {
 	/// <summary>
 	/// Represents the mouse operation mode that the terminal is currently using and higher level
 	/// implementations should use the functions in this enumeration to determine what events to

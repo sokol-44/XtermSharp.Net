@@ -1,13 +1,14 @@
-﻿using System.Collections.Generic;
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 	/// <summary>
 	/// Gets a line of text that consists of one or more fragments
 	/// </summary>
 	[DebuggerDisplay ("{DebuggerDisplay}")]
-	public class Line {
+	internal class Line {
 		readonly List<LineFragment> fragments;
 
 		public Line ()

@@ -1,9 +1,10 @@
-﻿using System;
+#nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
+using System;
 
-namespace XtermSharp {
+namespace XtermSharp.Net {
 	// TODO: rename to CharacterAttributes or similar
 	[Flags]
-	public enum FLAGS {
+	internal enum FLAGS {
 		BOLD = 1,
 		UNDERLINE = 2,
 		BLINK = 4,
@@ -14,7 +15,7 @@ namespace XtermSharp {
 		CrossedOut = 128
 	}
 
-	public static class CharacterAttribute {
+	internal static class CharacterAttribute {
 		// Temporary, longer term in Attribute we will add a proper encoding
 		public static string ToSGR (int attribute)
 		{
