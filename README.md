@@ -250,6 +250,14 @@ dotnet pack XtermSharp.Net.slnx -c Release -o artifacts/packages
 - The engine tree keeps upstream formatting and is fuzzed; see
   [CONTRIBUTING.md](CONTRIBUTING.md) before changing parser or buffer code.
 
+## Documentation
+
+- [docs/architecture.md](docs/architecture.md) — package layout, data flow, threading contract, API boundary.
+- [docs/terminal-compatibility.md](docs/terminal-compatibility.md) — supported sequences, options, security gates, gaps.
+- [docs/history-import.md](docs/history-import.md) — upstream pin, splice recipe, lineage verification.
+- [docs/vttest.md](docs/vttest.md) — vttest procedure and score sheet.
+- DeepWiki (AI-indexed wiki): https://deepwiki.com/sokol-44/XtermSharp.Net — structure is steered by [`.devin/wiki.json`](.devin/wiki.json).
+
 ## History & Attribution
 
 - Derived from [`migueldeicaza/XtermSharp`](https://github.com/migueldeicaza/XtermSharp)
