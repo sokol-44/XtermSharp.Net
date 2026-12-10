@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
 using System.Text;
-using Xunit;
 using XtermSharp.Net;
 using XtermSharp.Net.Avalonia.Bridge;
+using Xunit;
 
 namespace XtermSharp.Net.Avalonia.Tests;
 

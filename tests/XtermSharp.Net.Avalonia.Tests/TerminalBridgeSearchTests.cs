@@ -41,7 +41,11 @@ public sealed class TerminalBridgeSearchTests
     {
         using var bridge = new TerminalBridge(new XtermSharp.Net.TerminalOptions
         {
-            Cols = 20, Rows = 4, Scrollback = 100, ConvertEol = false, TermName = "xterm-256color"
+            Cols = 20,
+            Rows = 4,
+            Scrollback = 100,
+            ConvertEol = false,
+            TermName = "xterm-256color"
         });
         // 10 lines through a 4-row screen: early lines live only in scrollback.
         Feed(bridge, string.Join("\r\n", Enumerable.Range(0, 10).Select(i => $"needle{i}")));
@@ -133,7 +137,11 @@ public sealed class TerminalBridgeSearchTests
     {
         using var bridge = new TerminalBridge(new XtermSharp.Net.TerminalOptions
         {
-            Cols = 20, Rows = 4, Scrollback = 100, ConvertEol = false, TermName = "xterm-256color"
+            Cols = 20,
+            Rows = 4,
+            Scrollback = 100,
+            ConvertEol = false,
+            TermName = "xterm-256color"
         });
         Feed(bridge, string.Join("\r\n", Enumerable.Range(0, 10).Select(i => $"row{i}")));
         Assert.Equal(10, bridge.SearchText("row"));

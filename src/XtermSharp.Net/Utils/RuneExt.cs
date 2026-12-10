@@ -1,10 +1,12 @@
 #nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 using System;
-namespace XtermSharp.Net {
-	internal class RuneExt {
-		public static int ExpectedSizeFromFirstByte (byte b)
+namespace XtermSharp.Net
+{
+	internal class RuneExt
+	{
+		public static int ExpectedSizeFromFirstByte(byte b)
 		{
-			var x = first [b];
+			var x = first[b];
 
 			// Invalid runes, just return 1 for byte, and let higher level pass to print
 			if (x == xx)
@@ -24,7 +26,7 @@ namespace XtermSharp.Net {
 		const byte s6 = 0x04; // accept 0, size 4                                                                                                                                                                       
 		const byte s7 = 0x44; // accept 4, size 4                                                                                                                                                                       
 
-		static byte [] first = new byte [256]{
+		static byte[] first = new byte[256]{
 			//   1   2   3   4   5   6   7   8   9   A   B   C   D   E   F                                                                                                                                          
             a1, a1, a1, a1, a1, a1, a1, a1, a1, a1, a1, a1, a1, a1, a1, a1, // 0x00-0x0F                                                                                                                            
             a1, a1, a1, a1, a1, a1, a1, a1, a1, a1, a1,a1, a1, a1, a1, a1, // 0x10-0x1F                                                                                                                             
@@ -50,16 +52,17 @@ namespace XtermSharp.Net {
 		const byte locb = 0x80; // 1000 0000                                                                                                                                                                            
 		const byte hicb = 0xBF; // 1011 1111                                                                                                                                                                            
 
-		struct AcceptRange {
+		struct AcceptRange
+		{
 			public byte Lo, Hi;
-			public AcceptRange (byte lo, byte hi)
+			public AcceptRange(byte lo, byte hi)
 			{
 				Lo = lo;
 				Hi = hi;
 			}
 		}
 
-		static AcceptRange [] AcceptRanges = new AcceptRange [] {
+		static AcceptRange[] AcceptRanges = new AcceptRange[] {
 			new AcceptRange (locb, hicb),
 			new AcceptRange (0xa0, hicb),
 			new AcceptRange (locb, 0x9f),
@@ -67,25 +70,27 @@ namespace XtermSharp.Net {
 			new AcceptRange (locb, 0x8f),
 		};
 
-		public unsafe static bool FullRune (byte * p, int n)
+		public unsafe static bool FullRune(byte* p, int n)
 		{
 			if (p == null)
-				throw new ArgumentNullException (nameof (p));
+				throw new ArgumentNullException(nameof(p));
 
 			if (n == 0)
 				return false;
-			var x = first [p [0]];
-			if (n >= (x & 7)) {
+			var x = first[p[0]];
+			if (n >= (x & 7))
+			{
 				// ascii, invalid or valid                                                                                                                                                                      
 				return true;
 			}
 			// must be short or invalid                                                                                                                                                                             
-			if (n > 1) {
-				var accept = AcceptRanges [x >> 4];
-				var c = p [1];
+			if (n > 1)
+			{
+				var accept = AcceptRanges[x >> 4];
+				var c = p[1];
 				if (c < accept.Lo || accept.Hi < c)
 					return true;
-				else if (n > 2 && (p [2] < locb || hicb < p [2]))
+				else if (n > 2 && (p[2] < locb || hicb < p[2]))
 					return true;
 			}
 			return false;

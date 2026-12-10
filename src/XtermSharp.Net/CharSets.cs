@@ -2,28 +2,30 @@
 using System;
 using System.Collections.Generic;
 
-namespace XtermSharp.Net {
-	internal class CharSets {
-		public static Dictionary<byte, Dictionary<byte, string>> All;
+namespace XtermSharp.Net
+{
+    internal class CharSets
+    {
+        public static Dictionary<byte, Dictionary<byte, string>> All;
 
-		// This is the "B" charset, null	
-		public static Dictionary<byte, string> Default = null;
+        // This is the "B" charset, null	
+        public static Dictionary<byte, string> Default = null;
 
-		static CharSets ()
-		{
-			All = new Dictionary<byte, Dictionary<byte, string>> ();
-			// 
-			// DEC Special Character and Line Drawing Set.
-			// Reference: http://vt100.net/docs/vt102-ug/table5-13.html
-			// A lot of curses apps use this if they see TERM=xterm.
-			// testing: echo -e '\e(0a\e(B'
-			// The xterm output sometimes seems to conflict with the
-			// reference above. xterm seems in line with the reference
-			// when running vttest however.
-			// The table below now uses xterm's output from vttest.
-			//
-			All [(byte)'0'] = new Dictionary<byte, string> ()  {
-				{ (byte) '`', "\u25c6"}, // '◆'
+        static CharSets()
+        {
+            All = new Dictionary<byte, Dictionary<byte, string>>();
+            // 
+            // DEC Special Character and Line Drawing Set.
+            // Reference: http://vt100.net/docs/vt102-ug/table5-13.html
+            // A lot of curses apps use this if they see TERM=xterm.
+            // testing: echo -e '\e(0a\e(B'
+            // The xterm output sometimes seems to conflict with the
+            // reference above. xterm seems in line with the reference
+            // when running vttest however.
+            // The table below now uses xterm's output from vttest.
+            //
+            All[(byte)'0'] = new Dictionary<byte, string>()  {
+                { (byte) '`', "\u25c6"}, // '◆'
 				{ (byte) 'a', "\u2592"}, // '▒'
 				{ (byte) 'b', "\u2409"}, // [ht]
 				{ (byte) 'c', "\u240c"}, // [ff]
@@ -56,210 +58,211 @@ namespace XtermSharp.Net {
 				{ (byte) '~', "\u00b7"}  // '·'
 			};
 
-			// (DEC Alternate character ROM special graphics)
-			All [(byte)'2'] = All [(byte)'0'];
+            // (DEC Alternate character ROM special graphics)
+            All[(byte)'2'] = All[(byte)'0'];
 
-			// CsSshClient vendor edit: DEC supplemental designators used by
-			// vttest menu 3 — '1' = alternate character ROM (standard graphics),
-			// '2' = alternate ROM special graphics (both map to the DEC line set).
-			All [(byte)'1'] = All [(byte)'0'];
+            // CsSshClient vendor edit: DEC supplemental designators used by
+            // vttest menu 3 — '1' = alternate character ROM (standard graphics),
+            // '2' = alternate ROM special graphics (both map to the DEC line set).
+            All[(byte)'1'] = All[(byte)'0'];
 
-			// British character set
+            // British character set
 
-			// ESC (A
+            // ESC (A
 
-			// Reference: http://vt100.net/docs/vt220-rm/table2-5.html
-			All [(byte)'A'] = new Dictionary<byte, string> {
-				{(byte) '#', "£"}
-			};
+            // Reference: http://vt100.net/docs/vt220-rm/table2-5.html
+            All[(byte)'A'] = new Dictionary<byte, string> {
+                {(byte) '#', "£"}
+            };
 
-			// United States character set
+            // United States character set
 
-			// ESC (B
-			All [(byte)'B'] = null;
+            // ESC (B
+            All[(byte)'B'] = null;
 
-			// Dutch character set
+            // Dutch character set
 
-			// ESC (4
+            // ESC (4
 
-			// Reference: http://vt100.net/docs/vt220-rm/table2-6.html
-			All [(byte)'4'] = new Dictionary<byte, string> {
-				{ (byte) '#', "£"},
-				{ (byte) '@', "¾"},
-				{ (byte) '[', "ij"},
-				{ (byte) '\\', "½"},
-				{ (byte) ']', "|"},
-				{ (byte) '{', "¨"},
-				{ (byte) '|', "f"},
-				{ (byte) '}', "¼"},
-				{ (byte) '~', "´"}
-			};
+            // Reference: http://vt100.net/docs/vt220-rm/table2-6.html
+            All[(byte)'4'] = new Dictionary<byte, string> {
+                { (byte) '#', "£"},
+                { (byte) '@', "¾"},
+                { (byte) '[', "ij"},
+                { (byte) '\\', "½"},
+                { (byte) ']', "|"},
+                { (byte) '{', "¨"},
+                { (byte) '|', "f"},
+                { (byte) '}', "¼"},
+                { (byte) '~', "´"}
+            };
 
-			// Finnish character set
+            // Finnish character set
 
-			// ESC (C or ESC (5
+            // ESC (C or ESC (5
 
-			// Reference: http://vt100.net/docs/vt220-rm/table2-7.html
-			All [(byte)'C'] =
-			All [(byte)'5'] = new Dictionary<byte, string> {
-				{ (byte) '[', "Ä"},
-				{ (byte) '\\', "Ö"},
-				{ (byte) ']', "Å"},
-				{ (byte) '^', "Ü"},
-				{ (byte) '`', "é"},
-				{ (byte) '{', "ä"},
-				{ (byte) '|', "ö"},
-				{ (byte) '}', "å"},
-				{ (byte) '~', "ü"}
-			};
+            // Reference: http://vt100.net/docs/vt220-rm/table2-7.html
+            All[(byte)'C'] =
+            All[(byte)'5'] = new Dictionary<byte, string> {
+                { (byte) '[', "Ä"},
+                { (byte) '\\', "Ö"},
+                { (byte) ']', "Å"},
+                { (byte) '^', "Ü"},
+                { (byte) '`', "é"},
+                { (byte) '{', "ä"},
+                { (byte) '|', "ö"},
+                { (byte) '}', "å"},
+                { (byte) '~', "ü"}
+            };
 
-			// French character set
+            // French character set
 
-			// ESC (R
+            // ESC (R
 
-			// Reference: http://vt100.net/docs/vt220-rm/table2-8.html
-			All [(byte)'R'] = new Dictionary<byte, string> {
-				{ (byte) '#', "£"},
-				{ (byte) '@', "à"},
-				{ (byte) '[', "°"},
-				{ (byte) '\\', "ç"},
-				{ (byte) ']', "§"},
-				{ (byte) '{', "é"},
-				{ (byte) '|', "ù"},
-				{ (byte) '}', "è"},
-				{ (byte) '~', "¨"}
-			};
+            // Reference: http://vt100.net/docs/vt220-rm/table2-8.html
+            All[(byte)'R'] = new Dictionary<byte, string> {
+                { (byte) '#', "£"},
+                { (byte) '@', "à"},
+                { (byte) '[', "°"},
+                { (byte) '\\', "ç"},
+                { (byte) ']', "§"},
+                { (byte) '{', "é"},
+                { (byte) '|', "ù"},
+                { (byte) '}', "è"},
+                { (byte) '~', "¨"}
+            };
 
-			// French Canadian character set
+            // French Canadian character set
 
-			// ESC (Q
+            // ESC (Q
 
-			// Reference: http://vt100.net/docs/vt220-rm/table2-9.html
-			All [(byte)'Q'] = new Dictionary<byte, string> {
-				{ (byte) '@', "à"},
-				{ (byte) '[', "â"},
-				{ (byte) '\\', "ç"},
-				{ (byte) ']', "ê"},
-				{ (byte) '^', "î"},
-				{ (byte) '`', "ô"},
-				{ (byte) '{', "é"},
-				{ (byte) '|', "ù"},
-				{ (byte) '}', "è"},
-				{ (byte) '~', "û"}
-			};
+            // Reference: http://vt100.net/docs/vt220-rm/table2-9.html
+            All[(byte)'Q'] = new Dictionary<byte, string> {
+                { (byte) '@', "à"},
+                { (byte) '[', "â"},
+                { (byte) '\\', "ç"},
+                { (byte) ']', "ê"},
+                { (byte) '^', "î"},
+                { (byte) '`', "ô"},
+                { (byte) '{', "é"},
+                { (byte) '|', "ù"},
+                { (byte) '}', "è"},
+                { (byte) '~', "û"}
+            };
 
-			// German character set
+            // German character set
 
-			// ESC (K
+            // ESC (K
 
-			// Reference: http://vt100.net/docs/vt220-rm/table2-10.html
-			All [(byte)'K'] = new Dictionary<byte, string> {
-				{ (byte) '@', "§"},
-				{ (byte) '[', "Ä"},
-				{ (byte) '\\', "Ö"},
-				{ (byte) ']', "Ü"},
-				{ (byte) '{', "ä"},
-				{ (byte) '|', "ö"},
-				{ (byte) '}', "ü"},
-				{ (byte) '~', "ß"}
-			};
+            // Reference: http://vt100.net/docs/vt220-rm/table2-10.html
+            All[(byte)'K'] = new Dictionary<byte, string> {
+                { (byte) '@', "§"},
+                { (byte) '[', "Ä"},
+                { (byte) '\\', "Ö"},
+                { (byte) ']', "Ü"},
+                { (byte) '{', "ä"},
+                { (byte) '|', "ö"},
+                { (byte) '}', "ü"},
+                { (byte) '~', "ß"}
+            };
 
-			// Italian character set
+            // Italian character set
 
-			// ESC (Y
+            // ESC (Y
 
-			// Reference: http://vt100.net/docs/vt220-rm/table2-11.html
-			All [(byte)'Y'] = new Dictionary<byte, string> {
-				{ (byte) '#', "£"},
-				{ (byte) '@', "§"},
-				{ (byte) '[', "°"},
-				{ (byte) '\\', "ç"},
-				{ (byte) ']', "é"},
-				{ (byte) '`', "ù"},
-				{ (byte) '{', "à"},
-				{ (byte) '|', "ò"},
-				{ (byte) '}', "è"},
-				{ (byte) '~', "ì"}
-			};
+            // Reference: http://vt100.net/docs/vt220-rm/table2-11.html
+            All[(byte)'Y'] = new Dictionary<byte, string> {
+                { (byte) '#', "£"},
+                { (byte) '@', "§"},
+                { (byte) '[', "°"},
+                { (byte) '\\', "ç"},
+                { (byte) ']', "é"},
+                { (byte) '`', "ù"},
+                { (byte) '{', "à"},
+                { (byte) '|', "ò"},
+                { (byte) '}', "è"},
+                { (byte) '~', "ì"}
+            };
 
-			// Norwegian/Danish character set
+            // Norwegian/Danish character set
 
-			// ESC (E or ESC (6
+            // ESC (E or ESC (6
 
-			// Reference: http://vt100.net/docs/vt220-rm/table2-12.html
-			All [(byte)'E'] =
-			All [(byte)'6'] = new Dictionary<byte, string> {
-				{ (byte) '@', "Ä"},
-				{ (byte) '[', "Æ"},
-				{ (byte) '\\', "Ø"},
-				{ (byte) ']', "Å"},
-				{ (byte) '^', "Ü"},
-				{ (byte) '`', "ä"},
-				{ (byte) '{', "æ"},
-				{ (byte) '|', "ø"},
-				{ (byte) '}', "å"},
-				{ (byte) '~', "ü"}
-			};
+            // Reference: http://vt100.net/docs/vt220-rm/table2-12.html
+            All[(byte)'E'] =
+            All[(byte)'6'] = new Dictionary<byte, string> {
+                { (byte) '@', "Ä"},
+                { (byte) '[', "Æ"},
+                { (byte) '\\', "Ø"},
+                { (byte) ']', "Å"},
+                { (byte) '^', "Ü"},
+                { (byte) '`', "ä"},
+                { (byte) '{', "æ"},
+                { (byte) '|', "ø"},
+                { (byte) '}', "å"},
+                { (byte) '~', "ü"}
+            };
 
-			// Spanish character set
+            // Spanish character set
 
-			// ESC (Z
+            // ESC (Z
 
-			// Reference: http://vt100.net/docs/vt220-rm/table2-13.html
+            // Reference: http://vt100.net/docs/vt220-rm/table2-13.html
 
-			All [(byte)'Z'] = new Dictionary<byte, string> {
-				{ (byte) '#', "£"},
-				{ (byte) '@', "§"},
-				{ (byte) '[', "¡"},
-				{ (byte) '\\', "Ñ"},
-				{ (byte) ']', "¿"},
-				{ (byte) '{', "°"},
-				{ (byte) '|', "ñ"},
-				{ (byte) '}', "ç"}
-			};
+            All[(byte)'Z'] = new Dictionary<byte, string> {
+                { (byte) '#', "£"},
+                { (byte) '@', "§"},
+                { (byte) '[', "¡"},
+                { (byte) '\\', "Ñ"},
+                { (byte) ']', "¿"},
+                { (byte) '{', "°"},
+                { (byte) '|', "ñ"},
+                { (byte) '}', "ç"}
+            };
 
-			// Swedish character set
+            // Swedish character set
 
-			// ESC (H or ESC (7
+            // ESC (H or ESC (7
 
-			// Reference: http://vt100.net/docs/vt220-rm/table2-14.html
-			All [(byte)'H'] =
-			All [(byte)'7'] = new Dictionary<byte, string> {
-				{ (byte) '@', "É"},
-				{ (byte) '[', "Ä"},
-				{ (byte) '\\', "Ö"},
-				{ (byte) ']', "Å"},
-				{ (byte) '^', "Ü"},
-				{ (byte) '`', "é"},
-				{ (byte) '{', "ä"},
-				{ (byte) '|', "ö"},
-				{ (byte) '}', "å"},
-				{ (byte) '~', "ü"}
-			};
+            // Reference: http://vt100.net/docs/vt220-rm/table2-14.html
+            All[(byte)'H'] =
+            All[(byte)'7'] = new Dictionary<byte, string> {
+                { (byte) '@', "É"},
+                { (byte) '[', "Ä"},
+                { (byte) '\\', "Ö"},
+                { (byte) ']', "Å"},
+                { (byte) '^', "Ü"},
+                { (byte) '`', "é"},
+                { (byte) '{', "ä"},
+                { (byte) '|', "ö"},
+                { (byte) '}', "å"},
+                { (byte) '~', "ü"}
+            };
 
-			// Swiss character set
+            // Swiss character set
 
-			// ESC (=
+            // ESC (=
 
-			// Reference: http://vt100.net/docs/vt220-rm/table2-15.html
-			All [(byte)'='] = new Dictionary<byte, string> {
-				{ (byte) '#', "ù"},
-				{ (byte) '@', "à"},
-				{ (byte) '[', "é"},
-				{ (byte) '\\', "ç"},
-				{ (byte) ']', "ê"},
-				{ (byte) '^', "î"},
-				{ (byte) '_', "è"},
-				{ (byte) '`', "ô"},
-				{ (byte) '{', "ä"},
-				{ (byte) '|', "ö"},
-				{ (byte) '}', "ü"},
-				{ (byte) '~', "û" }
-			};
-		}
-	}
+            // Reference: http://vt100.net/docs/vt220-rm/table2-15.html
+            All[(byte)'='] = new Dictionary<byte, string> {
+                { (byte) '#', "ù"},
+                { (byte) '@', "à"},
+                { (byte) '[', "é"},
+                { (byte) '\\', "ç"},
+                { (byte) ']', "ê"},
+                { (byte) '^', "î"},
+                { (byte) '_', "è"},
+                { (byte) '`', "ô"},
+                { (byte) '{', "ä"},
+                { (byte) '|', "ö"},
+                { (byte) '}', "ü"},
+                { (byte) '~', "û" }
+            };
+        }
+    }
 
-	internal class CharSet {
+    internal class CharSet
+    {
 
-	}
+    }
 }

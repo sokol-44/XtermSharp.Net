@@ -20,32 +20,32 @@ namespace XtermSharp.Net;
 /// </remarks>
 public interface ITerminalTransport
 {
-	/// <summary>
-	/// Raised for every chunk of remote output, in stream order.
-	/// </summary>
-	/// <remarks>
-	/// The payload is only valid for the duration of the handler call: copy it when it
-	/// has to outlive the callback (for example to queue a redraw).
-	/// </remarks>
-	event Action<ReadOnlyMemory<byte>>? DataReceived;
+    /// <summary>
+    /// Raised for every chunk of remote output, in stream order.
+    /// </summary>
+    /// <remarks>
+    /// The payload is only valid for the duration of the handler call: copy it when it
+    /// has to outlive the callback (for example to queue a redraw).
+    /// </remarks>
+    event Action<ReadOnlyMemory<byte>>? DataReceived;
 
-	/// <summary>
-	/// Raised once when the connection ends, for any reason.
-	/// </summary>
-	event Action? Disconnected;
+    /// <summary>
+    /// Raised once when the connection ends, for any reason.
+    /// </summary>
+    event Action? Disconnected;
 
-	/// <summary>
-	/// Sends user input (typed keys, pasted text, encoded mouse events) to the remote side.
-	/// </summary>
-	/// <param name="userInput">UTF-8/VT bytes; valid only during the call.</param>
-	void Send (ReadOnlySpan<byte> userInput);
+    /// <summary>
+    /// Sends user input (typed keys, pasted text, encoded mouse events) to the remote side.
+    /// </summary>
+    /// <param name="userInput">UTF-8/VT bytes; valid only during the call.</param>
+    void Send(ReadOnlySpan<byte> userInput);
 
-	/// <summary>
-	/// Notifies the remote side that the terminal grid or window size changed.
-	/// </summary>
-	/// <param name="columns">New column count.</param>
-	/// <param name="rows">New row count.</param>
-	/// <param name="widthPixels">Window width in pixels (0 when unknown).</param>
-	/// <param name="heightPixels">Window height in pixels (0 when unknown).</param>
-	void Resize (int columns, int rows, int widthPixels, int heightPixels);
+    /// <summary>
+    /// Notifies the remote side that the terminal grid or window size changed.
+    /// </summary>
+    /// <param name="columns">New column count.</param>
+    /// <param name="rows">New row count.</param>
+    /// <param name="widthPixels">Window width in pixels (0 when unknown).</param>
+    /// <param name="heightPixels">Window height in pixels (0 when unknown).</param>
+    void Resize(int columns, int rows, int widthPixels, int heightPixels);
 }

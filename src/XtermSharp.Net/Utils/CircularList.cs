@@ -1,27 +1,29 @@
 #nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 using System;
-namespace XtermSharp.Net {
+namespace XtermSharp.Net
+{
 	/// <summary>
 	/// Represents a circular list; a list with a maximum size that wraps around when push is called overriding values at the start of the list.
 	/// </summary>
-	internal class CircularList<T> {
+	internal class CircularList<T>
+	{
 		int length;
-		T [] array;
+		T[] array;
 		int startIndex;
 
 		/// <summary>
 		/// Initializes a new instance of the <see cref="T:XtermSharp.Net.CircularList`1"/> class with the specified number of elements.
 		/// </summary>
 		/// <param name="maxLength">Max length.</param>
-		public CircularList (int maxLength)
+		public CircularList(int maxLength)
 		{
-			array = new T [maxLength];
+			array = new T[maxLength];
 			length = 0;
 		}
 
 		// Gets the cyclic index for the specified regular index. The cyclic index can then be used on the
 		// backing array to get the element associated with the regular index.
-		int GetCyclicIndex (int index)
+		int GetCyclicIndex(int index)
 		{
 			return (startIndex + index) % array.Length;
 		}
@@ -30,22 +32,24 @@ namespace XtermSharp.Net {
 		/// Gets or sets the maximum length of the circular list
 		/// </summary>
 		/// <value>The length of the max.</value>
-		public int MaxLength {
+		public int MaxLength
+		{
 			get => array.Length;
 
-			set {
+			set
+			{
 				if (value <= 0)
-					throw new ArgumentException (nameof (value));
+					throw new ArgumentException(nameof(value));
 
 				if (value == array.Length)
 					return;
 
 				// Reconstruct array, starting at index 0. Only transfer values from the
 				// indexes 0 to length.
-				var newArray = new T [value];
-				var top = Math.Min (value, array.Length);
+				var newArray = new T[value];
+				var top = Math.Min(value, array.Length);
 				for (int i = 0; i < top; i++)
-					newArray [i] = array [GetCyclicIndex (i)];
+					newArray[i] = array[GetCyclicIndex(i)];
 				startIndex = 0;
 				array = newArray;
 			}
@@ -55,12 +59,15 @@ namespace XtermSharp.Net {
 		/// The current length of the circular buffer
 		/// </summary>
 		/// <value>The length.</value>
-		public int Length {
+		public int Length
+		{
 			get => length;
-			set {
-				if (value > length) {
+			set
+			{
+				if (value > length)
+				{
 					for (int i = length; i < value; i++)
-						array [i] = default (T);
+						array[i] = default(T);
 				}
 				length = value;
 			}
@@ -70,20 +77,21 @@ namespace XtermSharp.Net {
 		/// Invokes the specificied callback for each items of the circular list, the first parameter is the value, the second is the ith-index.
 		/// </summary>
 		/// <param name="callback">Callback.</param>
-		public void ForEach (Action<T, int> callback)
+		public void ForEach(Action<T, int> callback)
 		{
 			var top = length;
 			for (int i = 0; i < top; i++)
-				callback (this [i], i);
+				callback(this[i], i);
 		}
 
 		/// <summary>
 		/// Gets or sets the <see cref="T:XtermSharp.Net.CircularList`1"/> at the specified index.
 		/// </summary>
 		/// <param name="index">Index.</param>
-		public T this [int index] {
-			get => array [GetCyclicIndex (index)];
-			set => array [GetCyclicIndex (index)] = value;
+		public T this[int index]
+		{
+			get => array[GetCyclicIndex(index)];
+			set => array[GetCyclicIndex(index)] = value;
 		}
 
 		/// <summary>
@@ -96,37 +104,41 @@ namespace XtermSharp.Net {
 		/// </summary>
 		/// <returns>The push.</returns>
 		/// <param name="value">Value to push.</param>
-		public void Push (T value)
+		public void Push(T value)
 		{
-			array [GetCyclicIndex (length)] = value;
-			if (length == array.Length) {
+			array[GetCyclicIndex(length)] = value;
+			if (length == array.Length)
+			{
 				startIndex++;
 				if (startIndex == array.Length)
 					startIndex = 0;
 
-				Trimmed?.Invoke (1);
-			} else {
+				Trimmed?.Invoke(1);
+			}
+			else
+			{
 				length++;
 			}
 		}
 
-		public T Recycle ()
+		public T Recycle()
 		{
-			if (Length != MaxLength) {
-				throw new Exception ("Can only recycle when the buffer is full");
+			if (Length != MaxLength)
+			{
+				throw new Exception("Can only recycle when the buffer is full");
 			}
 			startIndex = ++startIndex % MaxLength;
 
-			return array [GetCyclicIndex (Length - 1)];
+			return array[GetCyclicIndex(Length - 1)];
 		}
 
 		/// <summary>
 		///   Removes and returns the last value on the list. 
 		/// </summary>
 		/// <returns>The popped value.</returns>
-		public T Pop ()
+		public T Pop()
 		{
-			return array [GetCyclicIndex (length-- - 1)];
+			return array[GetCyclicIndex(length-- - 1)];
 		}
 
 		/// <summary>
@@ -136,29 +148,34 @@ namespace XtermSharp.Net {
 		/// <param name="start">The index to delete and/or insert.</param>
 		/// <param name="deleteCount">The number of elements to delete.</param>
 		/// <param name="items">The items to insert.</param>
-		public void Splice (int start, int deleteCount, params T [] items)
+		public void Splice(int start, int deleteCount, params T[] items)
 		{
 			// delete items
-			if (deleteCount > 0) {
+			if (deleteCount > 0)
+			{
 				for (int i = start; i < length - deleteCount; i++)
-					array [GetCyclicIndex (i)] = array [GetCyclicIndex (i + deleteCount)];
+					array[GetCyclicIndex(i)] = array[GetCyclicIndex(i + deleteCount)];
 				length -= deleteCount;
 			}
-			if (items.Length != 0) {
+			if (items.Length != 0)
+			{
 				// add items
 				for (int i = length - 1; i >= start; i--)
-					array [GetCyclicIndex (i + items.Length)] = array [GetCyclicIndex (i)];
+					array[GetCyclicIndex(i + items.Length)] = array[GetCyclicIndex(i)];
 				for (int i = 0; i < items.Length; i++)
-					array [GetCyclicIndex (start + i)] = items [i];
+					array[GetCyclicIndex(start + i)] = items[i];
 			}
 
 			// Adjust length as needed
-			if (length + items.Length > array.Length) {
+			if (length + items.Length > array.Length)
+			{
 				int countToTrim = length + items.Length - array.Length;
 				startIndex += countToTrim;
 				length = array.Length;
-				Trimmed?.Invoke (countToTrim);
-			} else {
+				Trimmed?.Invoke(countToTrim);
+			}
+			else
+			{
 				length += items.Length;
 			}
 		}
@@ -167,7 +184,7 @@ namespace XtermSharp.Net {
 		/// Trims a number of items from the start of the list.
 		/// </summary>
 		/// <param name="count">The number of items to remove..</param>
-		public void TrimStart (int count)
+		public void TrimStart(int count)
 		{
 			if (count > length)
 				count = length;
@@ -175,7 +192,7 @@ namespace XtermSharp.Net {
 			// TODO: perhaps bug in original code, this does not clamp the value of startIndex
 			startIndex += count;
 			length -= count;
-			Trimmed?.Invoke (count);
+			Trimmed?.Invoke(count);
 		}
 
 		/// <summary>
@@ -184,30 +201,37 @@ namespace XtermSharp.Net {
 		/// <param name="start">Start.</param>
 		/// <param name="count">Count.</param>
 		/// <param name="offset">Offset.</param>
-		public void ShiftElements (int start, int count, int offset)
+		public void ShiftElements(int start, int count, int offset)
 		{
 			if (count < 0)
 				return;
 			if (start < 0 || start >= length)
-				throw new ArgumentException ("Start argument is out of range");
+				throw new ArgumentException("Start argument is out of range");
 			if (start + offset < 0)
-				throw new ArgumentException ("Can not shift elements in list beyond index 0");
-			if (offset > 0) {
-				for (var i = count - 1; i >= 0; i--) {
-					this [start + i + offset] = this [start + i];
+				throw new ArgumentException("Can not shift elements in list beyond index 0");
+			if (offset > 0)
+			{
+				for (var i = count - 1; i >= 0; i--)
+				{
+					this[start + i + offset] = this[start + i];
 				}
 				var expandListBy = (start + count + offset) - length;
-				if (expandListBy > 0) {
+				if (expandListBy > 0)
+				{
 					length += expandListBy;
-					while (length > array.Length) {
+					while (length > array.Length)
+					{
 						length--;
 						startIndex++;
-						Trimmed.Invoke (1);
+						Trimmed.Invoke(1);
 					}
 				}
-			} else {
-				for (var i = 0; i < count; i++) {
-					this [start + i + offset] = this [start + i];
+			}
+			else
+			{
+				for (var i = 0; i < count; i++)
+				{
+					this[start + i + offset] = this[start + i];
 				}
 			}
 		}
@@ -216,9 +240,10 @@ namespace XtermSharp.Net {
 
 		public T[] ToArray()
 		{
-			var result = new T [Length];
-			for (int i = 0; i < Length; i++) {
-				result [i] = array [GetCyclicIndex (i)];
+			var result = new T[Length];
+			for (int i = 0; i < Length; i++)
+			{
+				result[i] = array[GetCyclicIndex(i)];
 			}
 
 			return result;

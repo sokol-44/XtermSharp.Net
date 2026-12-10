@@ -1,6 +1,8 @@
 #nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
-namespace XtermSharp.Net.CommandExtensions {
-	internal static class TerminalModeSetExtensions {
+namespace XtermSharp.Net.CommandExtensions
+{
+	internal static class TerminalModeSetExtensions
+	{
 		/// <summary>
 		/// Sets the mode from csi DECSTR
 		/// </summary>
@@ -88,144 +90,151 @@ namespace XtermSharp.Net.CommandExtensions {
 		//     Ps = 2 0 0 4  -> Set bracketed paste mode.
 		// Modes:
 		//   http: *vt100.net/docs/vt220-rm/chapter4.html
-		public static void csiDECSET (this Terminal terminal, int par, string collect)
+		public static void csiDECSET(this Terminal terminal, int par, string collect)
 		{
-			if (collect == "") {
-				switch (par) {
-				case 4:
-					//Console.WriteLine ("This needs to handle the replace mode as well");
-					// https://vt100.net/docs/vt510-rm/IRM.html
-					terminal.InsertMode = true;
-					break;
-				case 20:
-					// CsSshClient vendor edit: LNM (automatic newline) was a
-					// no-op stub — vttest menu-6 items 78/79 require LF to also
-					// return the carriage when set. Wire to ConvertEol.
-					terminal.Options.ConvertEol = true;
-					break;
+			if (collect == "")
+			{
+				switch (par)
+				{
+					case 4:
+						//Console.WriteLine ("This needs to handle the replace mode as well");
+						// https://vt100.net/docs/vt510-rm/IRM.html
+						terminal.InsertMode = true;
+						break;
+					case 20:
+						// CsSshClient vendor edit: LNM (automatic newline) was a
+						// no-op stub — vttest menu-6 items 78/79 require LF to also
+						// return the carriage when set. Wire to ConvertEol.
+						terminal.Options.ConvertEol = true;
+						break;
 				}
-			} else if (collect == "?") {
-				switch (par) {
-				case 1:
-					terminal.ApplicationCursor = true;
-					break;
-				case 2:
-					terminal.SetgCharset (0, CharSets.Default);
-					terminal.SetgCharset (1, CharSets.Default);
-					terminal.SetgCharset (2, CharSets.Default);
-					terminal.SetgCharset (3, CharSets.Default);
-					// 0.1.8: DECANM set -> ANSI mode (exit VT52).
-					terminal.Vt52Mode = false;
-					// set VT100 mode here
-					break;
-				case 3: // 132 col mode
-					if (terminal.Allow80To132) {
-						terminal.Resize (132, terminal.Rows);
-						terminal.Reset ();
-						// CsSshClient vendor edit: Reset() clears Allow80To132 (a
-						// soft reset must not revoke the ?40h permission), so restore
-						// it — otherwise only the FIRST DECCOLM switch ever works.
+			}
+			else if (collect == "?")
+			{
+				switch (par)
+				{
+					case 1:
+						terminal.ApplicationCursor = true;
+						break;
+					case 2:
+						terminal.SetgCharset(0, CharSets.Default);
+						terminal.SetgCharset(1, CharSets.Default);
+						terminal.SetgCharset(2, CharSets.Default);
+						terminal.SetgCharset(3, CharSets.Default);
+						// 0.1.8: DECANM set -> ANSI mode (exit VT52).
+						terminal.Vt52Mode = false;
+						// set VT100 mode here
+						break;
+					case 3: // 132 col mode
+						if (terminal.Allow80To132)
+						{
+							terminal.Resize(132, terminal.Rows);
+							terminal.Reset();
+							// CsSshClient vendor edit: Reset() clears Allow80To132 (a
+							// soft reset must not revoke the ?40h permission), so restore
+							// it — otherwise only the FIRST DECCOLM switch ever works.
+							terminal.Allow80To132 = true;
+							terminal.Delegate.SizeChanged(terminal);
+						}
+						break;
+					case 5:
+						// Inverted colors
+						terminal.CurAttr = CharData.InvertedAttr;
+						break;
+					case 6:
+						terminal.OriginMode = true;
+						// CsSshClient vendor edit: DECOM homes the cursor on set
+						// (xterm behavior; vttest menu-2 origin test relies on it).
+						terminal.SetCursor(0, 0);
+						break;
+					case 7:
+						terminal.Wraparound = true;
+						break;
+					case 9: // X10 Mouse
+							// no release, no motion, no wheel, no modifiers.
+						terminal.MouseMode = MouseMode.X10;
+						break;
+					case 12:
+						// this.cursorBlink = true;
+						break;
+					case 40:
 						terminal.Allow80To132 = true;
-						terminal.Delegate.SizeChanged (terminal);
-					}
-					break;
-				case 5:
-					// Inverted colors
-					terminal.CurAttr = CharData.InvertedAttr;
-					break;
-				case 6:
-					terminal.OriginMode = true;
-					// CsSshClient vendor edit: DECOM homes the cursor on set
-					// (xterm behavior; vttest menu-2 origin test relies on it).
-					terminal.SetCursor (0, 0);
-					break;
-				case 7:
-					terminal.Wraparound = true;
-					break;
-				case 9: // X10 Mouse
-					// no release, no motion, no wheel, no modifiers.
-					terminal.MouseMode = MouseMode.X10;
-					break;
-				case 12:
-					// this.cursorBlink = true;
-					break;
-				case 40:
-					terminal.Allow80To132 = true;
-					break;
-				case 45:
-					// Xterm Reverse Wrap-around
-					// reverse wraparound can only be enabled if Auto-wrap is enabled (DECAWM)
-					if (terminal.Wraparound) {
-						terminal.ReverseWraparound = true;
-					}
-					break;
-				case 66:
-					terminal.Log ("Serial port requested application keypad.");
-					terminal.ApplicationKeypad = true;
-					terminal.SyncScrollArea ();
-					break;
-				case 69:
-					// Enable left and right margin mode (DECLRMM),
-					terminal.MarginMode = true;
-					break;
-				case 1000: // vt200 mouse
-					   // no motion.
-					   // no modifiers, except control on the wheel.
-					terminal.MouseMode = MouseMode.VT200;
-					break;
-				case 1002:
-					// SET_BTN_EVENT_MOUSE
-					terminal.MouseMode = MouseMode.ButtonEventTracking;
-					break;
-				case 1003:
-					// SET_ANY_EVENT_MOUSE 
-					terminal.MouseMode = MouseMode.AnyEvent;
-					break;
-				case 1004: // send focusin/focusout events
-					   // focusin: ^[[I
-					   // focusout: ^[[O
-					terminal.SendFocus = true;
-					break;
-				case 1005: // utf8 ext mode mouse
-					   // for wide terminals
-					   // simply encodes large values as utf8 characters
-					terminal.MouseProtocol = MouseProtocolEncoding.UTF8;
-					break;
-				case 1006: // sgr ext mode mouse
-					terminal.MouseProtocol = MouseProtocolEncoding.SGR;
-					// for wide terminals
-					// does not add 32 to fields
-					// press: ^[[<b;x;yM
-					// release: ^[[<b;x;ym
-					break;
-				case 1015: // urxvt ext mode mouse
-					terminal.MouseProtocol = MouseProtocolEncoding.URXVT;
-					// for wide terminals
-					// numbers for fields
-					// press: ^[[b;x;yM
-					// motion: ^[[b;x;yT
-					break;
-				case 25: // show cursor
-					terminal.CursorHidden = false;
-					break;
-				case 1048: // alt screen cursor
+						break;
+					case 45:
+						// Xterm Reverse Wrap-around
+						// reverse wraparound can only be enabled if Auto-wrap is enabled (DECAWM)
+						if (terminal.Wraparound)
+						{
+							terminal.ReverseWraparound = true;
+						}
+						break;
+					case 66:
+						terminal.Log("Serial port requested application keypad.");
+						terminal.ApplicationKeypad = true;
+						terminal.SyncScrollArea();
+						break;
+					case 69:
+						// Enable left and right margin mode (DECLRMM),
+						terminal.MarginMode = true;
+						break;
+					case 1000: // vt200 mouse
+							   // no motion.
+							   // no modifiers, except control on the wheel.
+						terminal.MouseMode = MouseMode.VT200;
+						break;
+					case 1002:
+						// SET_BTN_EVENT_MOUSE
+						terminal.MouseMode = MouseMode.ButtonEventTracking;
+						break;
+					case 1003:
+						// SET_ANY_EVENT_MOUSE 
+						terminal.MouseMode = MouseMode.AnyEvent;
+						break;
+					case 1004: // send focusin/focusout events
+							   // focusin: ^[[I
+							   // focusout: ^[[O
+						terminal.SendFocus = true;
+						break;
+					case 1005: // utf8 ext mode mouse
+							   // for wide terminals
+							   // simply encodes large values as utf8 characters
+						terminal.MouseProtocol = MouseProtocolEncoding.UTF8;
+						break;
+					case 1006: // sgr ext mode mouse
+						terminal.MouseProtocol = MouseProtocolEncoding.SGR;
+						// for wide terminals
+						// does not add 32 to fields
+						// press: ^[[<b;x;yM
+						// release: ^[[<b;x;ym
+						break;
+					case 1015: // urxvt ext mode mouse
+						terminal.MouseProtocol = MouseProtocolEncoding.URXVT;
+						// for wide terminals
+						// numbers for fields
+						// press: ^[[b;x;yM
+						// motion: ^[[b;x;yT
+						break;
+					case 25: // show cursor
+						terminal.CursorHidden = false;
+						break;
+					case 1048: // alt screen cursor
 
-					terminal.SaveCursor ();
-					break;
-				case 1049: // alt screen buffer cursor
-					terminal.SaveCursor ();
-					// FALL-THROUGH
-					goto case 47;
-				case 47: // alt screen buffer
-				case 1047: // alt screen buffer
-					terminal.Buffers.ActivateAltBuffer (terminal.EraseAttr ());
-					terminal.Refresh (0, terminal.Rows - 1);
-					terminal.SyncScrollArea ();
-					terminal.ShowCursor ();
-					break;
-				case 2004: // bracketed paste mode (https://cirw.in/blog/bracketed-paste)
-					terminal.BracketedPasteMode = true;
-					break;
+						terminal.SaveCursor();
+						break;
+					case 1049: // alt screen buffer cursor
+						terminal.SaveCursor();
+						// FALL-THROUGH
+						goto case 47;
+					case 47: // alt screen buffer
+					case 1047: // alt screen buffer
+						terminal.Buffers.ActivateAltBuffer(terminal.EraseAttr());
+						terminal.Refresh(0, terminal.Rows - 1);
+						terminal.SyncScrollArea();
+						terminal.ShowCursor();
+						break;
+					case 2004: // bracketed paste mode (https://cirw.in/blog/bracketed-paste)
+						terminal.BracketedPasteMode = true;
+						break;
 				}
 			}
 		}
@@ -311,116 +320,125 @@ namespace XtermSharp.Net.CommandExtensions {
 		//    Ps = 1 0 6 1  -> Reset keyboard emulation to Sun/PC style.
 		//    Ps = 2 0 0 4  -> Reset bracketed paste mode.
 		//
-		public static void csiDECRESET (this Terminal terminal, int par, string collect)
+		public static void csiDECRESET(this Terminal terminal, int par, string collect)
 		{
-			if (collect == "") {
-				switch (par) {
-				case 4:
-					terminal.InsertMode = false;
-					break;
-				case 20:
-					// CsSshClient vendor edit: LNM reset (see SetMode case 20).
-					terminal.Options.ConvertEol = false;
-					break;
+			if (collect == "")
+			{
+				switch (par)
+				{
+					case 4:
+						terminal.InsertMode = false;
+						break;
+					case 20:
+						// CsSshClient vendor edit: LNM reset (see SetMode case 20).
+						terminal.Options.ConvertEol = false;
+						break;
 				}
-			} else if (collect == "?") {
-				switch (par) {
-				case 1:
-					terminal.ApplicationCursor = false;
-					break;
-				case 2:
-					// 0.1.8: DECANM reset -> VT52 mode.
-					terminal.SetgCharset (0, CharSets.Default);
-					terminal.SetgCharset (1, CharSets.Default);
-					terminal.SetgCharset (2, CharSets.Default);
-					terminal.SetgCharset (3, CharSets.Default);
-					terminal.Vt52Mode = true;
-					break;
-				case 3:
-					if (terminal.Allow80To132) {
-						terminal.Resize (80, terminal.Rows);
-						terminal.Delegate.SizeChanged (terminal);
-						terminal.Reset ();
-						// CsSshClient vendor edit: same ?40h-preservation as ?3h.
-						terminal.Allow80To132 = true;
-					}
-					break;
-				case 5:
-					// Reset default color
-					terminal.CurAttr = CharData.DefaultAttr;
-					break;
-				case 6:
-					terminal.OriginMode = false;
-					// CsSshClient vendor edit: DECOM homes on reset too (xterm).
-					terminal.SetCursor (0, 0);
-					break;
-				case 7:
-					terminal.Wraparound = false;
-					break;
-				case 12:
-					// this.cursorBlink = false;
-					break;
-				case 40:
-					terminal.Allow80To132 = false;
-					break;
-				case 45:
-					terminal.ReverseWraparound = false;
-					break;
-				case 66:
-					terminal.Log ("Switching back to normal keypad.");
-					terminal.ApplicationKeypad = false;
-					terminal.SyncScrollArea ();
-					break;
-				case 69:
-					// DECSLRM
-					terminal.MarginMode = false;
-					break;
-				case 9: // X10 Mouse
-				case 1000: // vt200 mouse
-				case 1002: // button event mouse
-				case 1003: // any event mouse
-					terminal.MouseMode = MouseMode.Off;
-					break;
-				case 1004: // send focusin/focusout events
-					terminal.SendFocus = false;
-					break;
-				case 1005: // utf8 ext mode mouse
-					if (terminal.MouseProtocol == MouseProtocolEncoding.UTF8) {
-						terminal.MouseProtocol = MouseProtocolEncoding.X10;
-					}
-					break;
-				case 1006: // sgr ext mode mouse
-					if (terminal.MouseProtocol == MouseProtocolEncoding.SGR) {
-						terminal.MouseProtocol = MouseProtocolEncoding.X10;
-					}
-					break;
-				case 1015: // urxvt ext mode mouse
-					if (terminal.MouseProtocol == MouseProtocolEncoding.URXVT) {
-						terminal.MouseProtocol = MouseProtocolEncoding.X10;
-					}
-					break;
-				case 25: // hide cursor
-					terminal.CursorHidden = true;
-					break;
-				case 1048: // alt screen cursor
-					terminal.RestoreCursor ();
-					break;
-				case 1049: // alt screen buffer cursor
-					   // FALL-THROUGH
-					goto case 47;
-				case 47: // normal screen buffer
-				case 1047: // normal screen buffer - clearing it first
-					   // Ensure the selection manager has the correct buffer
-					terminal.Buffers.ActivateNormalBuffer (par == 1047);
-					if (par == 1049)
-						terminal.RestoreCursor ();
-					terminal.Refresh (0, terminal.Rows - 1);
-					terminal.SyncScrollArea ();
-					terminal.ShowCursor ();
-					break;
-				case 2004: // bracketed paste mode (https://cirw.in/blog/bracketed-paste)
-					terminal.BracketedPasteMode = false;
-					break;
+			}
+			else if (collect == "?")
+			{
+				switch (par)
+				{
+					case 1:
+						terminal.ApplicationCursor = false;
+						break;
+					case 2:
+						// 0.1.8: DECANM reset -> VT52 mode.
+						terminal.SetgCharset(0, CharSets.Default);
+						terminal.SetgCharset(1, CharSets.Default);
+						terminal.SetgCharset(2, CharSets.Default);
+						terminal.SetgCharset(3, CharSets.Default);
+						terminal.Vt52Mode = true;
+						break;
+					case 3:
+						if (terminal.Allow80To132)
+						{
+							terminal.Resize(80, terminal.Rows);
+							terminal.Delegate.SizeChanged(terminal);
+							terminal.Reset();
+							// CsSshClient vendor edit: same ?40h-preservation as ?3h.
+							terminal.Allow80To132 = true;
+						}
+						break;
+					case 5:
+						// Reset default color
+						terminal.CurAttr = CharData.DefaultAttr;
+						break;
+					case 6:
+						terminal.OriginMode = false;
+						// CsSshClient vendor edit: DECOM homes on reset too (xterm).
+						terminal.SetCursor(0, 0);
+						break;
+					case 7:
+						terminal.Wraparound = false;
+						break;
+					case 12:
+						// this.cursorBlink = false;
+						break;
+					case 40:
+						terminal.Allow80To132 = false;
+						break;
+					case 45:
+						terminal.ReverseWraparound = false;
+						break;
+					case 66:
+						terminal.Log("Switching back to normal keypad.");
+						terminal.ApplicationKeypad = false;
+						terminal.SyncScrollArea();
+						break;
+					case 69:
+						// DECSLRM
+						terminal.MarginMode = false;
+						break;
+					case 9: // X10 Mouse
+					case 1000: // vt200 mouse
+					case 1002: // button event mouse
+					case 1003: // any event mouse
+						terminal.MouseMode = MouseMode.Off;
+						break;
+					case 1004: // send focusin/focusout events
+						terminal.SendFocus = false;
+						break;
+					case 1005: // utf8 ext mode mouse
+						if (terminal.MouseProtocol == MouseProtocolEncoding.UTF8)
+						{
+							terminal.MouseProtocol = MouseProtocolEncoding.X10;
+						}
+						break;
+					case 1006: // sgr ext mode mouse
+						if (terminal.MouseProtocol == MouseProtocolEncoding.SGR)
+						{
+							terminal.MouseProtocol = MouseProtocolEncoding.X10;
+						}
+						break;
+					case 1015: // urxvt ext mode mouse
+						if (terminal.MouseProtocol == MouseProtocolEncoding.URXVT)
+						{
+							terminal.MouseProtocol = MouseProtocolEncoding.X10;
+						}
+						break;
+					case 25: // hide cursor
+						terminal.CursorHidden = true;
+						break;
+					case 1048: // alt screen cursor
+						terminal.RestoreCursor();
+						break;
+					case 1049: // alt screen buffer cursor
+							   // FALL-THROUGH
+						goto case 47;
+					case 47: // normal screen buffer
+					case 1047: // normal screen buffer - clearing it first
+							   // Ensure the selection manager has the correct buffer
+						terminal.Buffers.ActivateNormalBuffer(par == 1047);
+						if (par == 1049)
+							terminal.RestoreCursor();
+						terminal.Refresh(0, terminal.Rows - 1);
+						terminal.SyncScrollArea();
+						terminal.ShowCursor();
+						break;
+					case 2004: // bracketed paste mode (https://cirw.in/blog/bracketed-paste)
+						terminal.BracketedPasteMode = false;
+						break;
 				}
 			}
 		}

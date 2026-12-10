@@ -9,9 +9,9 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using SkiaSharp;
-using Xunit;
 using XtermSharp.Net.Avalonia.Bridge;
 using XtermSharp.Net.Avalonia.Controls;
+using Xunit;
 
 namespace XtermSharp.Net.Avalonia.Tests;
 

@@ -1,0 +1,37 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      test-and-tooling:
+        patterns:
+          - "xunit*"
+          - "Microsoft.NET.Test.Sdk"
+          - "Avalonia*"
+          - "coverlet*"
+          - "MinVer"
+          - "Microsoft.SourceLink.*"
+          - "Nerdbank.GitVersioning"
+          - "Microsoft.CodeAnalysis.*"
+          - "SharpFuzz"
+    # Keep runtime/library dependency minimums stable for downstream consumers.
+    # Bump NStack.Core manually and intentionally when needed.
+    ignore:
+      - dependency-name: "NStack.Core"

@@ -1,0 +1,141 @@
+name: Release NuGet Packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+# Deny all by default; jobs grant the minimum they need.
+permissions: {}
+
+jobs:
+  pack:
+    name: Build, test and pack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # MinVer reads Git tags/history
+          persist-credentials: false
+
+      - name: Setup .NET 10.0.404 SDK and .NET 8.0 runtime
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            10.0.404
+            8.0.x
+
+      - name: Restore
+        run: dotnet restore XtermSharp.Net.slnx
+
+      - name: Build
+        run: dotnet build XtermSharp.Net.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test XtermSharp.Net.slnx -c Release --no-build --logger "trx;LogFileName=test-results.trx"
+
+      - name: Pack
+        run: dotnet pack XtermSharp.Net.slnx -c Release --no-build -o artifacts/packages
+
+      - name: Verify package contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          pkgs=(artifacts/packages/*.nupkg)
+          if [ ${#pkgs[@]} -ne 2 ]; then
+            echo "Expected exactly 2 .nupkg files, found ${#pkgs[@]}" >&2
+            ls -la artifacts/packages >&2 || true
+            exit 1
+          fi
+          for pkg in "${pkgs[@]}"; do
+            echo "== $pkg =="
+            unzip -l "$pkg" | grep -E 'README\.md|icon\.png|\.xml$|lib/net8\.0/|lib/net10\.0/' 
+          done
+
+      - name: Upload packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-packages
+          path: |
+            artifacts/packages/*.nupkg
+            artifacts/packages/*.snupkg
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-nuget:
+    name: Publish to NuGet.org
+    needs: pack
+    runs-on: ubuntu-latest
+    environment: nuget-release
+    permissions:
+      id-token: write   # OIDC token for NuGet Trusted Publishing
+      contents: read
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-packages
+          path: artifacts/packages
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.404'
+
+      # NuGet/login exchanges the GitHub OIDC token for a short-lived (1h) single-use
+      # NuGet API key. Keep it immediately before push. Requires repo variable
+      # NUGET_USER (NuGet.org profile name, not email) and a NuGet.org Trusted
+      # Publishing policy: owner sokol-44, repo XtermSharp.Net, workflow release.yml,
+      # environment nuget-release, glob XtermSharp.Net*.
+      - name: NuGet login (OIDC)
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push packages to NuGet.org
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Push *.nupkg only: dotnet nuget push auto-discovers the co-located .snupkg.
+          # --skip-duplicate makes retries idempotent (409 treated as non-fatal).
+          dotnet nuget push "artifacts/packages/*.nupkg" \
+            --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+
+  github-release:
+    name: Create GitHub Release
+    needs: publish-nuget
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-packages
+          path: artifacts/packages
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          PRERELEASE_FLAG=""
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          gh release create "${GITHUB_REF_NAME}" \
+            --verify-tag \
+            --generate-notes \
+            --title "${GITHUB_REF_NAME}" \
+            ${PRERELEASE_FLAG} \
+            artifacts/packages/*.nupkg \
+            artifacts/packages/*.snupkg

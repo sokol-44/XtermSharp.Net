@@ -13,9 +13,9 @@ namespace XtermSharp.Net;
 /// </remarks>
 public interface ITerminalOutputSink
 {
-	/// <summary>
-	/// Writes bytes that must be sent back to the remote terminal.
-	/// </summary>
-	/// <param name="data">UTF-8/VT bytes to send; valid only during the call.</param>
-	void Write (ReadOnlySpan<byte> data);
+    /// <summary>
+    /// Writes bytes that must be sent back to the remote terminal.
+    /// </summary>
+    /// <param name="data">UTF-8/VT bytes to send; valid only during the call.</param>
+    void Write(ReadOnlySpan<byte> data);
 }

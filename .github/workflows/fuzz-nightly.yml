@@ -1,0 +1,48 @@
+name: Fuzz (nightly seed replay)
+
+on:
+  schedule:
+    - cron: '17 3 * * *' # daily, off-peak UTC
+  workflow_dispatch:
+
+# Deny all by default; jobs grant the minimum they need.
+permissions: {}
+
+jobs:
+  replay-seeds:
+    name: Replay committed fuzz corpus
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET 10.0.404 SDK and .NET 8.0 runtime
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            10.0.404
+            8.0.x
+
+      - name: Build fuzz harness
+        run: dotnet build tools/XtermSharp.Net.Fuzz/XtermSharp.Net.Fuzz.csproj -c Release
+
+      # Replay committed crash/corpus seeds (no libFuzzer campaign, no heavy run).
+      # SharpFuzz replay reads the input path from args[1].
+      - name: Replay committed fuzz corpus seeds
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          seeds=(tests/XtermSharp.Net.Tests/Fixtures/FuzzCorpus/*)
+          if [ ${#seeds[@]} -eq 0 ]; then
+            echo "No fuzz corpus seeds found" >&2
+            exit 1
+          fi
+          for seed in "${seeds[@]}"; do
+            echo "== replay $(basename "$seed") =="
+            dotnet run --no-build -c Release --project tools/XtermSharp.Net.Fuzz/XtermSharp.Net.Fuzz.csproj -- "$seed"
+          done

@@ -2,9 +2,9 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
-using System.Threading;
 using System.Diagnostics;
 using System.Text;
+using System.Threading;
 
 namespace XtermSharp.Net.Avalonia.Bridge;
 

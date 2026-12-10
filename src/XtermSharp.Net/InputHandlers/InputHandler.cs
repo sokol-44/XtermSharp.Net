@@ -2,9 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Rune = System.Rune; // CsSshClient vendor edit: net10 ImplicitUsings makes bare Rune ambiguous with System.Text.Rune
 using NStack;
 using XtermSharp.Net.CommandExtensions;
+using Rune = System.Rune; // CsSshClient vendor edit: net10 ImplicitUsings makes bare Rune ambiguous with System.Text.Rune
 
 // 
 // Not implemented (either in xterm.js):
@@ -12,7 +12,8 @@ using XtermSharp.Net.CommandExtensions;
 // DCS + q Pt ST (xterm) * Request Terminfo String
 //  DCS + p Pt ST (xterm) * set terminfo data
 
-namespace XtermSharp.Net {
+namespace XtermSharp.Net
+{
 	// 
 	// The terminal's standard implementation of IInputHandler, this handles all
 	// input from the Parser.
@@ -20,196 +21,222 @@ namespace XtermSharp.Net {
 	// Refer to http://invisible-island.net/xterm/ctlseqs/ctlseqs.html to understand
 	// each function's header comment.
 	// 
-	class InputHandler {
+	class InputHandler
+	{
 		readonly ReadingBuffer readingBuffer;
 		readonly Terminal terminal;
 		readonly EscapeSequenceParser parser;
 
-		public InputHandler (Terminal terminal)
+		public InputHandler(Terminal terminal)
 		{
 			this.terminal = terminal;
-			readingBuffer = new ReadingBuffer ();
+			readingBuffer = new ReadingBuffer();
 
-			parser = new EscapeSequenceParser ();
-			parser.SetCsiHandlerFallback ((string collect, int [] pars, int flag) => {
-				terminal.Error ("Unknown CSI code", collect, pars, flag);
+			parser = new EscapeSequenceParser();
+			parser.SetCsiHandlerFallback((string collect, int[] pars, int flag) =>
+			{
+				terminal.Error("Unknown CSI code", collect, pars, flag);
 			});
-			parser.SetEscHandlerFallback ((string collect, int flag) => {
-				terminal.Error ("Unknown ESC code", collect, flag);
+			parser.SetEscHandlerFallback((string collect, int flag) =>
+			{
+				terminal.Error("Unknown ESC code", collect, flag);
 			});
-			parser.SetExecuteHandlerFallback ((code) => {
-				terminal.Error ("Unknown EXECUTE code", code);
+			parser.SetExecuteHandlerFallback((code) =>
+			{
+				terminal.Error("Unknown EXECUTE code", code);
 			});
-			parser.SetOscHandlerFallback ((int identifier, string data) => {
-				terminal.Error ("Unknown OSC code", identifier, data);
+			parser.SetOscHandlerFallback((int identifier, string data) =>
+			{
+				terminal.Error("Unknown OSC code", identifier, data);
 			});
 
 			// Print handler
-			unsafe { parser.SetPrintHandler (Print); }
+			unsafe { parser.SetPrintHandler(Print); }
 			parser.PrintStateReset = PrintStateReset;
 
 			// CSI handler
-			parser.SetCsiHandler ('@', (pars, collect) => InsertChars (pars));
-			parser.SetCsiHandler ('A', (pars, collect) => terminal.csiCUU (pars));
-			parser.SetCsiHandler ('B', (pars, collect) => terminal.csiCUD (pars));
-			parser.SetCsiHandler ('C', (pars, collect) => terminal.csiCUF (pars));
-			parser.SetCsiHandler ('D', (pars, collect) => terminal.csiCUB (pars));
-			parser.SetCsiHandler ('E', (pars, collect) => CursorNextLine (pars));
-			parser.SetCsiHandler ('F', (pars, collect) => CursorPrecedingLine (pars));
-			parser.SetCsiHandler ('G', (pars, collect) => terminal.csiCHA (pars));
-			parser.SetCsiHandler ('H', (pars, collect) => terminal.csiCUP (pars));
-			parser.SetCsiHandler ('I', (pars, collect) => CursorForwardTab (pars));
-			parser.SetCsiHandler ('J', (pars, collect) => EraseInDisplay (pars));
-			parser.SetCsiHandler ('K', (pars, collect) => EraseInLine (pars));
-			parser.SetCsiHandler ('L', (pars, collect) => InsertLines (pars));
-			parser.SetCsiHandler ('M', (pars, collect) => DeleteLines (pars));
-			parser.SetCsiHandler ('P', (pars, collect) => terminal.csiDCH (pars));
-			parser.SetCsiHandler ('S', (pars, collect) => ScrollUp (pars));
-			parser.SetCsiHandler ('T', (pars, collect) => ScrollDown (pars));
-			parser.SetCsiHandler ('X', (pars, collect) => EraseChars (pars));
-			parser.SetCsiHandler ('Z', (pars, collect) => terminal.csiCBT (pars));
-			parser.SetCsiHandler ('`', (pars, collect) => CharPosAbsolute (pars));
-			parser.SetCsiHandler ('a', (pars, collect) => HPositionRelative (pars));
-			parser.SetCsiHandler ('b', (pars, collect) => RepeatPrecedingCharacter (pars));
-			parser.SetCsiHandler ('c', (pars, collect) => terminal.csiDA1 (pars, collect));
-			parser.SetCsiHandler ('d', (pars, collect) => LinePosAbsolute (pars));
-			parser.SetCsiHandler ('e', (pars, collect) => VPositionRelative (pars));
-			parser.SetCsiHandler ('f', (pars, collect) => HVPosition (pars));
-			parser.SetCsiHandler ('g', (pars, collect) => TabClear (pars));
-			parser.SetCsiHandler ('h', (pars, collect) => SetMode (pars, collect));
-			parser.SetCsiHandler ('l', (pars, collect) => ResetMode (pars, collect));
-			parser.SetCsiHandler ('m', (pars, collect) => CharAttributes (pars));
-			parser.SetCsiHandler ('n', (pars, collect) => terminal.csiDSR (pars, collect));
-			parser.SetCsiHandler ('p', (pars, collect) => {
-				switch (collect) {
-				case "!":
-					terminal.SoftReset ();
-					break;
-				case "\"":
-					//TODO: SetConformanceLevel (pars, collect);
-					break;
-				default:
-					terminal.Error ("Unknown CSI code", collect, pars, "p");
-					break;
+			parser.SetCsiHandler('@', (pars, collect) => InsertChars(pars));
+			parser.SetCsiHandler('A', (pars, collect) => terminal.csiCUU(pars));
+			parser.SetCsiHandler('B', (pars, collect) => terminal.csiCUD(pars));
+			parser.SetCsiHandler('C', (pars, collect) => terminal.csiCUF(pars));
+			parser.SetCsiHandler('D', (pars, collect) => terminal.csiCUB(pars));
+			parser.SetCsiHandler('E', (pars, collect) => CursorNextLine(pars));
+			parser.SetCsiHandler('F', (pars, collect) => CursorPrecedingLine(pars));
+			parser.SetCsiHandler('G', (pars, collect) => terminal.csiCHA(pars));
+			parser.SetCsiHandler('H', (pars, collect) => terminal.csiCUP(pars));
+			parser.SetCsiHandler('I', (pars, collect) => CursorForwardTab(pars));
+			parser.SetCsiHandler('J', (pars, collect) => EraseInDisplay(pars));
+			parser.SetCsiHandler('K', (pars, collect) => EraseInLine(pars));
+			parser.SetCsiHandler('L', (pars, collect) => InsertLines(pars));
+			parser.SetCsiHandler('M', (pars, collect) => DeleteLines(pars));
+			parser.SetCsiHandler('P', (pars, collect) => terminal.csiDCH(pars));
+			parser.SetCsiHandler('S', (pars, collect) => ScrollUp(pars));
+			parser.SetCsiHandler('T', (pars, collect) => ScrollDown(pars));
+			parser.SetCsiHandler('X', (pars, collect) => EraseChars(pars));
+			parser.SetCsiHandler('Z', (pars, collect) => terminal.csiCBT(pars));
+			parser.SetCsiHandler('`', (pars, collect) => CharPosAbsolute(pars));
+			parser.SetCsiHandler('a', (pars, collect) => HPositionRelative(pars));
+			parser.SetCsiHandler('b', (pars, collect) => RepeatPrecedingCharacter(pars));
+			parser.SetCsiHandler('c', (pars, collect) => terminal.csiDA1(pars, collect));
+			parser.SetCsiHandler('d', (pars, collect) => LinePosAbsolute(pars));
+			parser.SetCsiHandler('e', (pars, collect) => VPositionRelative(pars));
+			parser.SetCsiHandler('f', (pars, collect) => HVPosition(pars));
+			parser.SetCsiHandler('g', (pars, collect) => TabClear(pars));
+			parser.SetCsiHandler('h', (pars, collect) => SetMode(pars, collect));
+			parser.SetCsiHandler('l', (pars, collect) => ResetMode(pars, collect));
+			parser.SetCsiHandler('m', (pars, collect) => CharAttributes(pars));
+			parser.SetCsiHandler('n', (pars, collect) => terminal.csiDSR(pars, collect));
+			parser.SetCsiHandler('p', (pars, collect) =>
+			{
+				switch (collect)
+				{
+					case "!":
+						terminal.SoftReset();
+						break;
+					case "\"":
+						//TODO: SetConformanceLevel (pars, collect);
+						break;
+					default:
+						terminal.Error("Unknown CSI code", collect, pars, "p");
+						break;
 				}
 			});
-			parser.SetCsiHandler ('q', (pars, collect) => {
-				if (collect == "\"") {
-					terminal.csiDECSCA (pars);
-				} else {
-					SetCursorStyle (pars, collect);
+			parser.SetCsiHandler('q', (pars, collect) =>
+			{
+				if (collect == "\"")
+				{
+					terminal.csiDECSCA(pars);
+				}
+				else
+				{
+					SetCursorStyle(pars, collect);
 				}
 			});
-			parser.SetCsiHandler ('r', (pars, collect) => {
-				if (collect == "") {
-					terminal.csiDECSTBM (pars);
+			parser.SetCsiHandler('r', (pars, collect) =>
+			{
+				if (collect == "")
+				{
+					terminal.csiDECSTBM(pars);
 				}
 			});
-			parser.SetCsiHandler ('s', (pars, collect) => {
+			parser.SetCsiHandler('s', (pars, collect) =>
+			{
 				// "CSI s" is overloaded, can mean save cursor, but also set the margins with DECSLRM
-				if (terminal.MarginMode) {
-					this.terminal.csiDECSLRM (pars);
-				} else {
-					terminal.SaveCursor ();
+				if (terminal.MarginMode)
+				{
+					this.terminal.csiDECSLRM(pars);
+				}
+				else
+				{
+					terminal.SaveCursor();
 				}
 			});
-			parser.SetCsiHandler ('t', (pars, collect) => terminal.csiDISPATCH (pars));
-			parser.SetCsiHandler ('u', (pars, collect) => terminal.RestoreCursor ());
-			parser.SetCsiHandler ('v', (pars, collect) => terminal.csiDECCRA (pars, collect));
-			parser.SetCsiHandler ('y', (pars, collect) => terminal.csiDECRQCRA (pars));
-			parser.SetCsiHandler ('x', (pars, collect) => {
-				switch (collect) {
-				case "$":
-					terminal.csiDECFRA (pars);
-					break;
-				default:
-					terminal.Error ("Unknown CSI code", collect, pars, "x");
-					break;
+			parser.SetCsiHandler('t', (pars, collect) => terminal.csiDISPATCH(pars));
+			parser.SetCsiHandler('u', (pars, collect) => terminal.RestoreCursor());
+			parser.SetCsiHandler('v', (pars, collect) => terminal.csiDECCRA(pars, collect));
+			parser.SetCsiHandler('y', (pars, collect) => terminal.csiDECRQCRA(pars));
+			parser.SetCsiHandler('x', (pars, collect) =>
+			{
+				switch (collect)
+				{
+					case "$":
+						terminal.csiDECFRA(pars);
+						break;
+					default:
+						terminal.Error("Unknown CSI code", collect, pars, "x");
+						break;
 				}
 			});
-			parser.SetCsiHandler ('z', (pars, collect) => {
-				switch (collect) {
-				case "$":
-					terminal.csiDECERA (pars);
-					break;
-				case "'":
-					// TODO: Enable Locator Reporting (DECELR)
-					// Enable Locator Reporting (DECELR).
-					// Valid values for the first parameter:
-					//   Ps = 0  ⇒  Locator disabled (default).
-					//   Ps = 1  ⇒  Locator enabled.
-					//   Ps = 2  ⇒  Locator enabled for one report, then disabled.
-					// The second parameter specifies the coordinate unit for locator
-					// reports.
-					// Valid values for the second parameter:
-					//   Pu = 0  or omitted ⇒  default to character cells.
-					//   Pu = 1  ⇐  device physical pixels.
-					//   Pu = 2  ⇐  character cells.
-					break;
-				default:
-					terminal.Error ("Unknown CSI code", collect, pars, "z");
-					break;
+			parser.SetCsiHandler('z', (pars, collect) =>
+			{
+				switch (collect)
+				{
+					case "$":
+						terminal.csiDECERA(pars);
+						break;
+					case "'":
+						// TODO: Enable Locator Reporting (DECELR)
+						// Enable Locator Reporting (DECELR).
+						// Valid values for the first parameter:
+						//   Ps = 0  ⇒  Locator disabled (default).
+						//   Ps = 1  ⇒  Locator enabled.
+						//   Ps = 2  ⇒  Locator enabled for one report, then disabled.
+						// The second parameter specifies the coordinate unit for locator
+						// reports.
+						// Valid values for the second parameter:
+						//   Pu = 0  or omitted ⇒  default to character cells.
+						//   Pu = 1  ⇐  device physical pixels.
+						//   Pu = 2  ⇐  character cells.
+						break;
+					default:
+						terminal.Error("Unknown CSI code", collect, pars, "z");
+						break;
 				}
 			});
-			parser.SetCsiHandler ('{', (pars, collect) => {
-				switch (collect) {
-				case "$":
-					terminal.csiDECSERA (pars);
-					break;
-				default:
-					terminal.Error ("Unknown CSI code", collect, pars, "{");
-					break;
+			parser.SetCsiHandler('{', (pars, collect) =>
+			{
+				switch (collect)
+				{
+					case "$":
+						terminal.csiDECSERA(pars);
+						break;
+					default:
+						terminal.Error("Unknown CSI code", collect, pars, "{");
+						break;
 				}
 			});
-			parser.SetCsiHandler ('}', (pars, collect) => {
-				switch (collect) {
-				case "'":
-					terminal.csiDECIC (pars);
-					break;
-				default:
-					terminal.Error ("Unknown CSI code", collect, pars, "}");
-					break;
+			parser.SetCsiHandler('}', (pars, collect) =>
+			{
+				switch (collect)
+				{
+					case "'":
+						terminal.csiDECIC(pars);
+						break;
+					default:
+						terminal.Error("Unknown CSI code", collect, pars, "}");
+						break;
 				}
 			});
-			parser.SetCsiHandler ('~', (pars, collect) => terminal.csiDECDC (pars));
+			parser.SetCsiHandler('~', (pars, collect) => terminal.csiDECDC(pars));
 
 
 
 
 			// Execute Handler
-			parser.SetExecuteHandler (7, terminal.Bell);
+			parser.SetExecuteHandler(7, terminal.Bell);
 			// 0.1.8: ENQ (0x05) transmits the answerback string (if configured).
 			// Never blocks the parser; SendResponse is fire-and-forget.
-			parser.SetExecuteHandler (5, () =>
+			parser.SetExecuteHandler(5, () =>
 			{
-				if (!string.IsNullOrEmpty (terminal.Answerback)) {
-					terminal.SendResponse (terminal.Answerback);
+				if (!string.IsNullOrEmpty(terminal.Answerback))
+				{
+					terminal.SendResponse(terminal.Answerback);
 				}
 			});
-			parser.SetExecuteHandler (10, terminal.LineFeed);
-			parser.SetExecuteHandler (11, terminal.LineFeedBasic);   // VT Vertical Tab - ignores auto-new-line behavior in ConvertEOL
-			parser.SetExecuteHandler (12, terminal.LineFeedBasic);
-			parser.SetExecuteHandler (13, terminal.CarriageReturn);
-			parser.SetExecuteHandler (8, terminal.Backspace);
-			parser.SetExecuteHandler (9, Tab);
-			parser.SetExecuteHandler (14, ShiftOut);
-			parser.SetExecuteHandler (15, ShiftIn);
+			parser.SetExecuteHandler(10, terminal.LineFeed);
+			parser.SetExecuteHandler(11, terminal.LineFeedBasic);   // VT Vertical Tab - ignores auto-new-line behavior in ConvertEOL
+			parser.SetExecuteHandler(12, terminal.LineFeedBasic);
+			parser.SetExecuteHandler(13, terminal.CarriageReturn);
+			parser.SetExecuteHandler(8, terminal.Backspace);
+			parser.SetExecuteHandler(9, Tab);
+			parser.SetExecuteHandler(14, ShiftOut);
+			parser.SetExecuteHandler(15, ShiftIn);
 			// Comment in original FIXME:   What do to with missing? Old code just added those to print.
 
 			// some C1 control codes - FIXME: should those be enabled by default?
-			parser.SetExecuteHandler (0x84 /* Index */, () => terminal.Index ());
-			parser.SetExecuteHandler (0x85 /* Next Line */, terminal.NextLine);
-			parser.SetExecuteHandler (0x88 /* Horizontal Tabulation Set */, TabSet);
+			parser.SetExecuteHandler(0x84 /* Index */, () => terminal.Index());
+			parser.SetExecuteHandler(0x85 /* Next Line */, terminal.NextLine);
+			parser.SetExecuteHandler(0x88 /* Horizontal Tabulation Set */, TabSet);
 
 			// 
 			// OSC handler
 			// 
 			//   0 - icon name + title
-			parser.SetOscHandler (0, SetTitleAndIcon);
+			parser.SetOscHandler(0, SetTitleAndIcon);
 			//   1 - icon name
-			parser.SetOscHandler (1, SetIconTitle);
+			parser.SetOscHandler(1, SetIconTitle);
 			//   2 - title
-			parser.SetOscHandler (2, SetTitle);
+			parser.SetOscHandler(2, SetTitle);
 			//   3 - set property X in the form "prop=value"
 			//   4 - Change Color Number()
 			//   5 - Change Special Color Number
@@ -244,82 +271,85 @@ namespace XtermSharp.Net {
 			// 4/104 palette, 10/11/12 + 110/111/112 default fg/bg/cursor,
 			// 52 clipboard (security-gated). Supersedes the 0.1.1 silent
 			// no-ops for these ids (deliberate contract change).
-			parser.SetOscHandler (4, data => terminal.OscSetPalette (data));
-			parser.SetOscHandler (104, data => terminal.OscResetPalette (data));
-			parser.SetOscHandler (10, data => terminal.OscSetSpecialColor (10, data));
-			parser.SetOscHandler (11, data => terminal.OscSetSpecialColor (11, data));
-			parser.SetOscHandler (12, data => terminal.OscSetSpecialColor (12, data));
-			parser.SetOscHandler (110, data => terminal.OscResetSpecialColor (110, data));
-			parser.SetOscHandler (111, data => terminal.OscResetSpecialColor (111, data));
-			parser.SetOscHandler (112, data => terminal.OscResetSpecialColor (112, data));
-			parser.SetOscHandler (52, data => terminal.OscClipboard (data));
-			parser.SetOscHandler (8, data => terminal.OscHyperlink (data));
+			parser.SetOscHandler(4, data => terminal.OscSetPalette(data));
+			parser.SetOscHandler(104, data => terminal.OscResetPalette(data));
+			parser.SetOscHandler(10, data => terminal.OscSetSpecialColor(10, data));
+			parser.SetOscHandler(11, data => terminal.OscSetSpecialColor(11, data));
+			parser.SetOscHandler(12, data => terminal.OscSetSpecialColor(12, data));
+			parser.SetOscHandler(110, data => terminal.OscResetSpecialColor(110, data));
+			parser.SetOscHandler(111, data => terminal.OscResetSpecialColor(111, data));
+			parser.SetOscHandler(112, data => terminal.OscResetSpecialColor(112, data));
+			parser.SetOscHandler(52, data => terminal.OscClipboard(data));
+			parser.SetOscHandler(8, data => terminal.OscHyperlink(data));
 
 			// Remaining color-manipulation OSCs (5/6 special-color enable,
 			// 13–19 mouse/Tektronix/highlight, 105/106/113–116 their resets)
 			// stay no-ops: not rendered by this client. ncurses sends some on
 			// every exit, so swallow silently instead of flooding the log.
-			foreach (var oscId in new [] { 5, 6, 13, 14, 15, 16, 17, 18, 19, 105, 106, 113, 114, 115, 116 }) {
-				parser.SetOscHandler (oscId, _ => { /* no-op: unsupported color target, see comment above */ });
+			foreach (var oscId in new[] { 5, 6, 13, 14, 15, 16, 17, 18, 19, 105, 106, 113, 114, 115, 116 })
+			{
+				parser.SetOscHandler(oscId, _ => { /* no-op: unsupported color target, see comment above */ });
 			}
 
 			// 
 			// ESC handlers
 			// 
-			parser.SetEscHandler ("7", (c, f) => terminal.SaveCursor());
-			parser.SetEscHandler ("8", (c, f) => terminal.RestoreCursor());
-			parser.SetEscHandler ("D", (c, f) => { if (terminal.Vt52Mode) terminal.csiCUB (new int[] { 1 }); else terminal.Index (); });
-			parser.SetEscHandler ("E", (c, b) => terminal.NextLine ());
-			parser.SetEscHandler ("H", (c, f) => { if (terminal.Vt52Mode) terminal.SetCursor (0, 0); else TabSet (); });
-			parser.SetEscHandler ("M", (c, f) => ReverseIndex ());
-			parser.SetEscHandler ("=", (c, f) => KeypadApplicationMode ());
-			parser.SetEscHandler (">", (c, f) => KeypadNumericMode ());
+			parser.SetEscHandler("7", (c, f) => terminal.SaveCursor());
+			parser.SetEscHandler("8", (c, f) => terminal.RestoreCursor());
+			parser.SetEscHandler("D", (c, f) => { if (terminal.Vt52Mode) terminal.csiCUB(new int[] { 1 }); else terminal.Index(); });
+			parser.SetEscHandler("E", (c, b) => terminal.NextLine());
+			parser.SetEscHandler("H", (c, f) => { if (terminal.Vt52Mode) terminal.SetCursor(0, 0); else TabSet(); });
+			parser.SetEscHandler("M", (c, f) => ReverseIndex());
+			parser.SetEscHandler("=", (c, f) => KeypadApplicationMode());
+			parser.SetEscHandler(">", (c, f) => KeypadNumericMode());
 			// 0.1.8: VT52 submode escape sequences (only active when Vt52Mode).
-			parser.SetEscHandler ("A", (c, f) => { if (terminal.Vt52Mode) terminal.csiCUU (new int[] { 1 }); });
-			parser.SetEscHandler ("B", (c, f) => { if (terminal.Vt52Mode) terminal.csiCUD (new int[] { 1 }); });
-			parser.SetEscHandler ("C", (c, f) => { if (terminal.Vt52Mode) terminal.csiCUF (new int[] { 1 }); });
-			parser.SetEscHandler ("I", (c, f) => { if (terminal.Vt52Mode) terminal.ReverseIndex (); });
-			parser.SetEscHandler ("J", (c, f) => { if (terminal.Vt52Mode) EraseInDisplay (new int[] { 0 }); });
-			parser.SetEscHandler ("K", (c, f) => { if (terminal.Vt52Mode) EraseInLine (new int[] { 0 }); });
-			parser.SetEscHandler ("Z", (c, f) => { if (terminal.Vt52Mode) terminal.SendResponse ("\x1b/Z"); });
-			parser.SetEscHandler ("<", (c, f) => { if (terminal.Vt52Mode) { terminal.Vt52Mode = false; terminal.SetgCharset (0, CharSets.Default); } });
-			parser.SetEscHandler ("c", (c, f) => Reset ());
-			parser.SetEscHandler ("n", (c, f) => SetgLevel (2));
-			parser.SetEscHandler ("o", (c, f) => SetgLevel (3));
-			parser.SetEscHandler ("|", (c, f) => SetgLevel (3));
-			parser.SetEscHandler ("}", (c, f) => SetgLevel (2));
-			parser.SetEscHandler ("~", (c, f) => SetgLevel (1));
-			parser.SetEscHandler ("%@", (c, f) => SelectDefaultCharset ());
-			parser.SetEscHandler ("%G", (c, f) => SelectDefaultCharset ());
-			parser.SetEscHandler ("#3", (c, f) => SetDoubleHeightTop ());		    // dhtop
-			parser.SetEscHandler ("#4", (c, f) => SetDoubleHeightBottom ());            // dhbot
-			parser.SetEscHandler ("#5", (c, f) => SingleWidthSingleHeight ());          // swsh
-			parser.SetEscHandler ("#6", (c, f) => DoubleWidthSingleHeight ());          // dwsh
-			// CsSshClient vendor edit: DECALN (ESC #8) was unregistered — vttest
-			// cursor-movement tests start with the E-fill alignment pattern.
-			parser.SetEscHandler ("#8", (c, f) => ScreenAlignmentPattern ());           // DECALN
-			foreach (var bflag in CharSets.All.Keys) {
+			parser.SetEscHandler("A", (c, f) => { if (terminal.Vt52Mode) terminal.csiCUU(new int[] { 1 }); });
+			parser.SetEscHandler("B", (c, f) => { if (terminal.Vt52Mode) terminal.csiCUD(new int[] { 1 }); });
+			parser.SetEscHandler("C", (c, f) => { if (terminal.Vt52Mode) terminal.csiCUF(new int[] { 1 }); });
+			parser.SetEscHandler("I", (c, f) => { if (terminal.Vt52Mode) terminal.ReverseIndex(); });
+			parser.SetEscHandler("J", (c, f) => { if (terminal.Vt52Mode) EraseInDisplay(new int[] { 0 }); });
+			parser.SetEscHandler("K", (c, f) => { if (terminal.Vt52Mode) EraseInLine(new int[] { 0 }); });
+			parser.SetEscHandler("Z", (c, f) => { if (terminal.Vt52Mode) terminal.SendResponse("\x1b/Z"); });
+			parser.SetEscHandler("<", (c, f) => { if (terminal.Vt52Mode) { terminal.Vt52Mode = false; terminal.SetgCharset(0, CharSets.Default); } });
+			parser.SetEscHandler("c", (c, f) => Reset());
+			parser.SetEscHandler("n", (c, f) => SetgLevel(2));
+			parser.SetEscHandler("o", (c, f) => SetgLevel(3));
+			parser.SetEscHandler("|", (c, f) => SetgLevel(3));
+			parser.SetEscHandler("}", (c, f) => SetgLevel(2));
+			parser.SetEscHandler("~", (c, f) => SetgLevel(1));
+			parser.SetEscHandler("%@", (c, f) => SelectDefaultCharset());
+			parser.SetEscHandler("%G", (c, f) => SelectDefaultCharset());
+			parser.SetEscHandler("#3", (c, f) => SetDoubleHeightTop());         // dhtop
+			parser.SetEscHandler("#4", (c, f) => SetDoubleHeightBottom());            // dhbot
+			parser.SetEscHandler("#5", (c, f) => SingleWidthSingleHeight());          // swsh
+			parser.SetEscHandler("#6", (c, f) => DoubleWidthSingleHeight());          // dwsh
+																					  // CsSshClient vendor edit: DECALN (ESC #8) was unregistered — vttest
+																					  // cursor-movement tests start with the E-fill alignment pattern.
+			parser.SetEscHandler("#8", (c, f) => ScreenAlignmentPattern());           // DECALN
+			foreach (var bflag in CharSets.All.Keys)
+			{
 				char flag = (char)bflag;
-				parser.SetEscHandler ("(" + flag, (code, f) => SelectCharset ("(" + flag));
-				parser.SetEscHandler (")" + flag, (code, f) => SelectCharset (")" + flag));
-				parser.SetEscHandler ("*" + flag, (code, f) => SelectCharset ("*" + flag));
-				parser.SetEscHandler ("+" + flag, (code, f) => SelectCharset ("+" + flag));
-				parser.SetEscHandler ("-" + flag, (code, f) => SelectCharset ("-" + flag));
-				parser.SetEscHandler ("." + flag, (code, f) => SelectCharset ("." + flag));
-				parser.SetEscHandler ("/" + flag, (code, f) => SelectCharset ("/" + flag)); // TODO: supported?
+				parser.SetEscHandler("(" + flag, (code, f) => SelectCharset("(" + flag));
+				parser.SetEscHandler(")" + flag, (code, f) => SelectCharset(")" + flag));
+				parser.SetEscHandler("*" + flag, (code, f) => SelectCharset("*" + flag));
+				parser.SetEscHandler("+" + flag, (code, f) => SelectCharset("+" + flag));
+				parser.SetEscHandler("-" + flag, (code, f) => SelectCharset("-" + flag));
+				parser.SetEscHandler("." + flag, (code, f) => SelectCharset("." + flag));
+				parser.SetEscHandler("/" + flag, (code, f) => SelectCharset("/" + flag)); // TODO: supported?
 			}
 
 			// Error handler
-			parser.SetErrorHandler ((state) => {
-				terminal.Error ("Parsing error, state: ", state);
+			parser.SetErrorHandler((state) =>
+			{
+				terminal.Error("Parsing error, state: ", state);
 				return state;
 			});
 
 			// DCS Handler
-			parser.SetDcsHandler ("$q", new DECRQSS (terminal));
+			parser.SetDcsHandler("$q", new DECRQSS(terminal));
 		}
 
-		public void Parse (byte [] data, int length = -1)
+		public void Parse(byte[] data, int length = -1)
 		{
 			if (length == -1)
 				length = data.Length;
@@ -328,22 +358,24 @@ namespace XtermSharp.Net {
 			var cursorStartX = buffer.X;
 			var cursorStartY = buffer.Y;
 
-			unsafe {
-				fixed (byte* p = &data [0]) {
-					parser.Parse (p, length);
+			unsafe
+			{
+				fixed (byte* p = &data[0])
+				{
+					parser.Parse(p, length);
 				}
 			}
 
 			buffer = terminal.ActiveBuffer;
 		}
 
-		public void Parse (IntPtr data, int length)
+		public void Parse(IntPtr data, int length)
 		{
 			var buffer = terminal.ActiveBuffer;
 			var cursorStartX = buffer.X;
 			var cursorStartY = buffer.Y;
 
-			unsafe { parser.Parse ((byte*)data, length); }
+			unsafe { parser.Parse((byte*)data, length); }
 
 			buffer = terminal.ActiveBuffer;
 		}
@@ -352,7 +384,7 @@ namespace XtermSharp.Net {
 		// CSI Ps L
 		// Insert Ps Line(s) (default = 1) (IL).
 		// 
-		private void InsertLines (int [] pars)
+		private void InsertLines(int[] pars)
 		{
 			var buffer = terminal.ActiveBuffer;
 			var row = buffer.Y + buffer.YBase;
@@ -360,24 +392,25 @@ namespace XtermSharp.Net {
 			// clamp to the rows between cursor and scroll bottom — inserting
 			// more blanks every line below the cursor is already blank, so a
 			// hostile count (CSI 333333333 L) was a pure DoS splice loop.
-			var p = Math.Min (Math.Max (pars.Length == 0 ? 1 : pars [0], 1),
-				Math.Max (buffer.ScrollBottom - buffer.Y + 1, 1));
+			var p = Math.Min(Math.Max(pars.Length == 0 ? 1 : pars[0], 1),
+				Math.Max(buffer.ScrollBottom - buffer.Y + 1, 1));
 
 			var scrollBottomRowsOffset = terminal.Rows - 1 - buffer.ScrollBottom;
 			var scrollBottomAbsolute = terminal.Rows - 1 + buffer.YBase - scrollBottomRowsOffset + 1;
 
-			var eraseAttr = terminal.EraseAttr ();
-			while (p-- != 0) {
+			var eraseAttr = terminal.EraseAttr();
+			while (p-- != 0)
+			{
 				// test: echo -e '\e[44m\e[1L\e[0m'
 				// blankLine(true) - xterm/linux behavior
-				buffer.Lines.Splice (scrollBottomAbsolute - 1, 1);
-				var newLine = buffer.GetBlankLine (eraseAttr);
-				buffer.Lines.Splice (row, 0, newLine);
+				buffer.Lines.Splice(scrollBottomAbsolute - 1, 1);
+				var newLine = buffer.GetBlankLine(eraseAttr);
+				buffer.Lines.Splice(row, 0, newLine);
 			}
 
 			// this.maxRange();
-			terminal.UpdateRange (buffer.Y);
-			terminal.UpdateRange (buffer.ScrollBottom);
+			terminal.UpdateRange(buffer.Y);
+			terminal.UpdateRange(buffer.ScrollBottom);
 		}
 
 		// 
@@ -396,42 +429,43 @@ namespace XtermSharp.Net {
 		// ESC / C
 		//   Designate G3 Character Set (VT300). C = A  -> ISO Latin-1 Supplemental. - Supported?
 		// 
-		void SelectCharset (string p)
+		void SelectCharset(string p)
 		{
 			if (p.Length != 2)
-				SelectDefaultCharset ();
+				SelectDefaultCharset();
 			byte ch;
 
 			Dictionary<byte, string> charset;
-			if (!CharSets.All.TryGetValue ((byte)p [1], out charset))
+			if (!CharSets.All.TryGetValue((byte)p[1], out charset))
 				charset = null;
 
-			switch (p [0]) {
-			case '(':
-				ch = 0;
-				break;
-			case ')':
-			case '-':
-				ch = 1;
-				break;
-			case '*':
-			case '.':
-				ch = 2;
-				break;
-			case '+':
-				ch = 3;
-				break;
-			default:
-				// includes '/' -> unsupported? (MIGUEL TODO)
-				return;
+			switch (p[0])
+			{
+				case '(':
+					ch = 0;
+					break;
+				case ')':
+				case '-':
+					ch = 1;
+					break;
+				case '*':
+				case '.':
+					ch = 2;
+					break;
+				case '+':
+					ch = 3;
+					break;
+				default:
+					// includes '/' -> unsupported? (MIGUEL TODO)
+					return;
 			}
-			terminal.SetgCharset (ch, charset);
+			terminal.SetgCharset(ch, charset);
 		}
 
 		//
 		// ESC # NUMBER
 		//
-		void DoubleWidthSingleHeight ()
+		void DoubleWidthSingleHeight()
 		{
 		}
 
@@ -441,14 +475,16 @@ namespace XtermSharp.Net {
 		// (xterm behavior), resets margins/origin/wrap state per DEC spec, and
 		// homes the cursor. vttest menu 1 opens every pattern with this.
 		//
-		void ScreenAlignmentPattern ()
+		void ScreenAlignmentPattern()
 		{
 			var buffer = terminal.ActiveBuffer;
-			var cell = new CharData (terminal.CurAttr, (Rune)'E', 1, 'E');
-			for (var y = 0; y < terminal.Rows; y++) {
-				var line = buffer.Lines [y + buffer.YBase];
-				for (var x = 0; x < terminal.Cols; x++) {
-					line [x] = cell;
+			var cell = new CharData(terminal.CurAttr, (Rune)'E', 1, 'E');
+			for (var y = 0; y < terminal.Rows; y++)
+			{
+				var line = buffer.Lines[y + buffer.YBase];
+				for (var x = 0; x < terminal.Cols; x++)
+				{
+					line[x] = cell;
 				}
 				line.IsWrapped = false;
 			}
@@ -460,22 +496,22 @@ namespace XtermSharp.Net {
 			terminal.MarginMode = false;
 			buffer.X = 0;
 			buffer.Y = 0;
-			terminal.UpdateRange (0);
-			terminal.UpdateRange (terminal.Rows - 1);
+			terminal.UpdateRange(0);
+			terminal.UpdateRange(terminal.Rows - 1);
 		}
 
 		//
 		// dhtop
 		//
-		void SetDoubleHeightTop () {}
+		void SetDoubleHeightTop() { }
 
 		// dhbot
-		void SetDoubleHeightBottom () { }          // dhbot
+		void SetDoubleHeightBottom() { }          // dhbot
 
 		//
 		// swsh
 		//
-		void SingleWidthSingleHeight () { }
+		void SingleWidthSingleHeight() { }
 
 		// 
 		// ESC % @
@@ -483,10 +519,10 @@ namespace XtermSharp.Net {
 		//   Select default character set. UTF-8 is not supported (string are unicode anyways)
 		//   therefore ESC % G does the same.
 		// 
-		void SelectDefaultCharset ()
+		void SelectDefaultCharset()
 		{
-			terminal.SetgLevel (0);
-			terminal.SetgCharset (0, CharSets.Default);
+			terminal.SetgLevel(0);
+			terminal.SetgCharset(0, CharSets.Default);
 		}
 
 		// 
@@ -499,9 +535,9 @@ namespace XtermSharp.Net {
 		//   When you use a locking shift, the character set remains in GL or GR until
 		//   you use another locking shift. (partly supported)
 		// 
-		void SetgLevel (int n)
+		void SetgLevel(int n)
 		{
-			terminal.SetgLevel (n);
+			terminal.SetgLevel(n);
 		}
 
 		// 
@@ -509,10 +545,10 @@ namespace XtermSharp.Net {
 		//   DEC mnemonic: RIS (https://vt100.net/docs/vt510-rm/RIS.html)
 		//   Reset to initial state.
 		// 
-		void Reset ()
+		void Reset()
 		{
-			parser.Reset ();
-			terminal.Reset ();
+			parser.Reset();
+			terminal.Reset();
 		}
 
 		// 
@@ -520,10 +556,10 @@ namespace XtermSharp.Net {
 		//   DEC mnemonic: DECKPNM (https://vt100.net/docs/vt510-rm/DECKPNM.html)
 		//   Enables the keypad to send numeric characters to the host.
 		// 
-		void KeypadNumericMode ()
+		void KeypadNumericMode()
 		{
 			terminal.ApplicationKeypad = false;
-			terminal.SyncScrollArea ();
+			terminal.SyncScrollArea();
 		}
 
 		// 
@@ -531,10 +567,10 @@ namespace XtermSharp.Net {
 		//   DEC mnemonic: DECKPAM (https://vt100.net/docs/vt510-rm/DECKPAM.html)
 		//   Enables the numeric keypad to send application sequences to the host.
 		// 
-		void KeypadApplicationMode ()
+		void KeypadApplicationMode()
 		{
 			terminal.ApplicationKeypad = true;
-			terminal.SyncScrollArea ();
+			terminal.SyncScrollArea();
 		}
 
 		// 
@@ -544,9 +580,9 @@ namespace XtermSharp.Net {
 		//   Moves the cursor up one line in the same column. If the cursor is at the top margin,
 		//   the page scrolls down.
 		// 
-		void ReverseIndex ()
+		void ReverseIndex()
 		{
-			terminal.ReverseIndex ();
+			terminal.ReverseIndex();
 		}
 
 		/// <summary>
@@ -554,10 +590,10 @@ namespace XtermSharp.Net {
 		///   Proxy to set window title.
 		/// </summary>
 		/// <param name="data"></param>
-		void SetTitleAndIcon (string data)
+		void SetTitleAndIcon(string data)
 		{
-			terminal.SetTitle (data ?? string.Empty);
-			terminal.SetIconTitle (data ?? string.Empty);
+			terminal.SetTitle(data ?? string.Empty);
+			terminal.SetIconTitle(data ?? string.Empty);
 		}
 
 		/// <summary>
@@ -565,18 +601,18 @@ namespace XtermSharp.Net {
 		///   Proxy to set window title.
 		/// </summary>
 		/// <param name="data"></param>
-		void SetTitle (string data)
+		void SetTitle(string data)
 		{
-			terminal.SetTitle (data ?? string.Empty);
+			terminal.SetTitle(data ?? string.Empty);
 		}
 
 		/// <summary>
 		/// OSC 1; &lt;data&gt; ST (set window title)
 		///   Proxy to set icon title.
 		/// </summary>
-		void SetIconTitle (string data)
+		void SetIconTitle(string data)
 		{
-			terminal.SetIconTitle (data ?? string.Empty);
+			terminal.SetIconTitle(data ?? string.Empty);
 		}
 
 		// 
@@ -586,34 +622,34 @@ namespace XtermSharp.Net {
 		//   Sets a horizontal tab stop at the column position indicated by
 		//   the value of the active column when the terminal receives an HTS.
 		// 
-		void TabSet ()
+		void TabSet()
 		{
-			terminal.ActiveBuffer.TabSet (terminal.ActiveBuffer.X);
+			terminal.ActiveBuffer.TabSet(terminal.ActiveBuffer.X);
 		}
 
 		// SI
 		// ShiftIn (Control-O) Switch to standard character set.  This invokes the G0 character set
-		void ShiftIn ()
+		void ShiftIn()
 		{
-			terminal.SetgLevel (0);
+			terminal.SetgLevel(0);
 		}
 
 		// SO
 		// ShiftOut (Control-N) Switch to alternate character set.  This invokes the G1 character set
-		void ShiftOut ()
+		void ShiftOut()
 		{
-			terminal.SetgLevel (1);
+			terminal.SetgLevel(1);
 		}
 
 		//
 		// Horizontal tab (Control-I)
 		//
-		void Tab ()
+		void Tab()
 		{
 			var originalX = terminal.ActiveBuffer.X;
-			terminal.ActiveBuffer.X = terminal.ActiveBuffer.NextTabStop ();
+			terminal.ActiveBuffer.X = terminal.ActiveBuffer.NextTabStop();
 			if (terminal.Options.ScreenReaderMode)
-				terminal.EmitA11yTab (terminal.ActiveBuffer.X - originalX);
+				terminal.EmitA11yTab(terminal.ActiveBuffer.X - originalX);
 		}
 
 		// 
@@ -623,11 +659,11 @@ namespace XtermSharp.Net {
 		// @param start first cell index to be erased
 		// @param end   end - 1 is last erased cell
 		// 
-		void EraseInBufferLine (int y, int start, int end, bool clearWrap = false)
+		void EraseInBufferLine(int y, int start, int end, bool clearWrap = false)
 		{
-			var line = terminal.ActiveBuffer.Lines [terminal.ActiveBuffer.YBase + y];
-			var cd = new CharData (terminal.EraseAttr ());
-			line.ReplaceCells (start, end, cd);
+			var line = terminal.ActiveBuffer.Lines[terminal.ActiveBuffer.YBase + y];
+			var cd = new CharData(terminal.EraseAttr());
+			line.ReplaceCells(start, end, cd);
 			if (clearWrap)
 				line.IsWrapped = false;
 		}
@@ -637,9 +673,9 @@ namespace XtermSharp.Net {
 		// The cell gets replaced with the eraseChar of the terminal and the isWrapped property is set to false.
 		// @param y row index
 		// 
-		void ResetBufferLine (int y)
+		void ResetBufferLine(int y)
 		{
-			EraseInBufferLine (y, 0, terminal.Cols, true);
+			EraseInBufferLine(y, 0, terminal.Cols, true);
 		}
 
 		// 
@@ -652,31 +688,32 @@ namespace XtermSharp.Net {
 		//   Ps = 5  -> blinking bar (xterm).
 		//   Ps = 6  -> steady bar (xterm).
 		// 
-		void SetCursorStyle (int [] pars, string collect)
+		void SetCursorStyle(int[] pars, string collect)
 		{
 			if (collect != " ")
 				return;
 
-			var p = Math.Max (pars.Length == 0 ? 1 : pars [0], 1);
-			switch (p) {
-			case 1:
-				terminal.SetCursorStyle (CursorStyle.BlinkBlock);
-				break;
-			case 2:
-				terminal.SetCursorStyle (CursorStyle.SteadyBlock);
-				break;
-			case 3:
-				terminal.SetCursorStyle (CursorStyle.BlinkUnderline);
-				break;
-			case 4:
-				terminal.SetCursorStyle (CursorStyle.SteadyUnderline);
-				break;
-			case 5:
-				terminal.SetCursorStyle (CursorStyle.BlinkingBar);
-				break;
-			case 6:
-				terminal.SetCursorStyle (CursorStyle.SteadyBar);
-				break;
+			var p = Math.Max(pars.Length == 0 ? 1 : pars[0], 1);
+			switch (p)
+			{
+				case 1:
+					terminal.SetCursorStyle(CursorStyle.BlinkBlock);
+					break;
+				case 2:
+					terminal.SetCursorStyle(CursorStyle.SteadyBlock);
+					break;
+				case 3:
+					terminal.SetCursorStyle(CursorStyle.BlinkUnderline);
+					break;
+				case 4:
+					terminal.SetCursorStyle(CursorStyle.SteadyUnderline);
+					break;
+				case 5:
+					terminal.SetCursorStyle(CursorStyle.BlinkingBar);
+					break;
+				case 6:
+					terminal.SetCursorStyle(CursorStyle.SteadyBar);
+					break;
 			}
 		}
 
@@ -746,10 +783,11 @@ namespace XtermSharp.Net {
 		//     Ps = 4 8  ; 5  ; Ps -> Set background color to the second
 		//     Ps.
 		// 
-		void CharAttributes (int [] pars)
+		void CharAttributes(int[] pars)
 		{
 			// Optimize a single SGR0.
-			if (pars.Length == 1 && pars [0] == 0) {
+			if (pars.Length == 1 && pars[0] == 0)
+			{
 				terminal.CurAttr = CharData.DefaultAttr;
 				return;
 			}
@@ -760,23 +798,33 @@ namespace XtermSharp.Net {
 			var bg = terminal.CurAttr & 0x1ff;
 			var def = CharData.DefaultAttr;
 
-			for (var i = 0; i < l; i++) {
-				int p = pars [i];
-				if (p >= 30 && p <= 37) {
+			for (var i = 0; i < l; i++)
+			{
+				int p = pars[i];
+				if (p >= 30 && p <= 37)
+				{
 					// fg color 8
 					fg = p - 30;
-				} else if (p >= 40 && p <= 47) {
+				}
+				else if (p >= 40 && p <= 47)
+				{
 					// bg color 8
 					bg = p - 40;
-				} else if (p >= 90 && p <= 97) {
+				}
+				else if (p >= 90 && p <= 97)
+				{
 					// fg color 16
 					p += 8;
 					fg = p - 90;
-				} else if (p >= 100 && p <= 107) {
+				}
+				else if (p >= 100 && p <= 107)
+				{
 					// bg color 16
 					p += 8;
 					bg = p - 100;
-				} else if (p == 0) {
+				}
+				else if (p == 0)
+				{
 					// default
 
 					flags = (FLAGS)(def >> 18);
@@ -785,134 +833,184 @@ namespace XtermSharp.Net {
 					// flags = 0;
 					// fg = 0x1ff;
 					// bg = 0x1ff;
-				} else if (p == 1) {
+				}
+				else if (p == 1)
+				{
 					// bold text
 					flags |= FLAGS.BOLD;
-				} else if (p == 3) {
+				}
+				else if (p == 3)
+				{
 					// italic text
 					flags |= FLAGS.ITALIC;
-				} else if (p == 4) {
+				}
+				else if (p == 4)
+				{
 					// underlined text
 					flags |= FLAGS.UNDERLINE;
-				} else if (p == 5) {
+				}
+				else if (p == 5)
+				{
 					// blink
 					flags |= FLAGS.BLINK;
-				} else if (p == 7) {
+				}
+				else if (p == 7)
+				{
 					// inverse and positive
 					// test with: echo -e '\e[31m\e[42mhello\e[7mworld\e[27mhi\e[m'
 					flags |= FLAGS.INVERSE;
-				} else if (p == 8) {
+				}
+				else if (p == 8)
+				{
 					// invisible
 					flags |= FLAGS.INVISIBLE;
-				} else if (p == 2) {
+				}
+				else if (p == 2)
+				{
 					// dimmed text
 					flags |= FLAGS.DIM;
-				} else if (p == 22) {
+				}
+				else if (p == 22)
+				{
 					// not bold nor faint
 					flags &= ~FLAGS.BOLD;
 					flags &= ~FLAGS.DIM;
-				} else if (p == 23) {
+				}
+				else if (p == 23)
+				{
 					// not italic
 					flags &= ~FLAGS.ITALIC;
-				} else if (p == 24) {
+				}
+				else if (p == 24)
+				{
 					// not underlined
 					flags &= ~FLAGS.UNDERLINE;
-				} else if (p == 25) {
+				}
+				else if (p == 25)
+				{
 					// not blink
 					flags &= ~FLAGS.BLINK;
-				} else if (p == 27) {
+				}
+				else if (p == 27)
+				{
 					// not inverse
 					flags &= ~FLAGS.INVERSE;
-				} else if (p == 28) {
+				}
+				else if (p == 28)
+				{
 					// not invisible
 					flags &= ~FLAGS.INVISIBLE;
-				} else if (p == 39) {
+				}
+				else if (p == 39)
+				{
 					// reset fg
 					fg = (CharData.DefaultAttr >> 9) & 0x1ff;
-				} else if (p == 49) {
+				}
+				else if (p == 49)
+				{
 					// reset bg
 					bg = CharData.DefaultAttr & 0x1ff;
-				} else if (p == 38) {
+				}
+				else if (p == 38)
+				{
 					// fg color 256 / truecolor
 					// CsSshClient vendor edit (0.1.5 fuzz finding crash-a90b27f3):
 					// truncated extended-color sequences (e.g. "CSI 38 m",
 					// "CSI 38;2;1;14 m") must not index past pars. xterm consumes
 					// what is present and ignores the incomplete tail.
-					if (i + 1 < l && pars [i + 1] == 2 && i + 4 < l) {
+					if (i + 1 < l && pars[i + 1] == 2 && i + 4 < l)
+					{
 						i += 2;
-						fg = terminal.MatchColor (
-							pars [i] & 0xff,
-							pars [i + 1] & 0xff,
-							pars [i + 2] & 0xff);
+						fg = terminal.MatchColor(
+							pars[i] & 0xff,
+							pars[i + 1] & 0xff,
+							pars[i + 2] & 0xff);
 						if (fg == -1)
 							fg = 0x1ff;
 						i += 2;
-					} else if (i + 1 < l && pars [i + 1] == 5 && i + 2 < l) {
+					}
+					else if (i + 1 < l && pars[i + 1] == 5 && i + 2 < l)
+					{
 						i += 2;
-						p = pars [i] & 0xff;
+						p = pars[i] & 0xff;
 						fg = p;
-					} else {
+					}
+					else
+					{
 						// Truncated: stop parsing — remaining params belong to
 						// the incomplete color spec, not to new attributes.
 						break;
 					}
-				} else if (p == 48) {
+				}
+				else if (p == 48)
+				{
 					// bg color 256 / truecolor — same truncation guard as 38.
-					if (i + 1 < l && pars [i + 1] == 2 && i + 4 < l) {
+					if (i + 1 < l && pars[i + 1] == 2 && i + 4 < l)
+					{
 						i += 2;
-						bg = terminal.MatchColor (
-							pars [i] & 0xff,
-							pars [i + 1] & 0xff,
-							pars [i + 2] & 0xff);
+						bg = terminal.MatchColor(
+							pars[i] & 0xff,
+							pars[i + 1] & 0xff,
+							pars[i + 2] & 0xff);
 						if (bg == -1)
 							bg = 0x1ff;
 						i += 2;
-					} else if (i + 1 < l && pars [i + 1] == 5 && i + 2 < l) {
+					}
+					else if (i + 1 < l && pars[i + 1] == 5 && i + 2 < l)
+					{
 						i += 2;
-						p = pars [i] & 0xff;
+						p = pars[i] & 0xff;
 						bg = p;
-					} else {
+					}
+					else
+					{
 						break;
 					}
-				} else if (p == 100) {
+				}
+				else if (p == 100)
+				{
 					// reset fg/bg
 					fg = (def >> 9) & 0x1ff;
 					bg = def & 0x1ff;
-				} else {
-					terminal.Error ("Unknown SGR attribute: %d.", p);
+				}
+				else
+				{
+					terminal.Error("Unknown SGR attribute: %d.", p);
 				}
 			}
 			terminal.CurAttr = ((int)flags << 18) | (fg << 9) | bg;
 		}
 
-		void ResetMode (int [] pars, string collect)
+		void ResetMode(int[] pars, string collect)
 		{
 			if (pars.Length == 0)
 				return;
 
-			if (pars.Length > 1) {
+			if (pars.Length > 1)
+			{
 				for (var i = 0; i < pars.Length; i++)
-					terminal.csiDECRESET (pars [i], "");
+					terminal.csiDECRESET(pars[i], "");
 
 
 				return;
 			}
-			terminal.csiDECRESET (pars [0], collect);
+			terminal.csiDECRESET(pars[0], collect);
 		}
 
-		void SetMode (int [] pars, string collect)
+		void SetMode(int[] pars, string collect)
 		{
 			if (pars.Length == 0)
 				return;
 
-			if (pars.Length > 1) {
+			if (pars.Length > 1)
+			{
 				for (var i = 0; i < pars.Length; i++)
-					terminal.csiDECSET (pars [i], "");
+					terminal.csiDECSET(pars[i], "");
 
 
 				return;
 			}
-			terminal.csiDECSET (pars [0], collect);
+			terminal.csiDECSET(pars[0], collect);
 		}
 
 
@@ -924,14 +1022,14 @@ namespace XtermSharp.Net {
 		//   Ps = 2  -> Clear Stops on Line.
 		//   http://vt100.net/annarbor/aaa-ug/section6.html
 		// 
-		void TabClear (int [] pars)
+		void TabClear(int[] pars)
 		{
-			var p = pars.Length == 0 ? 0 : pars [0];
+			var p = pars.Length == 0 ? 0 : pars[0];
 			var buffer = terminal.ActiveBuffer;
 			if (p == 0)
-				buffer.ClearStop (buffer.X);
+				buffer.ClearStop(buffer.X);
 			else if (p == 3)
-				buffer.ClearTabStops ();
+				buffer.ClearTabStops();
 		}
 
 		//
@@ -939,14 +1037,15 @@ namespace XtermSharp.Net {
 		//   Horizontal and Vertical Position [row;column] (default =
 		//   [1,1]) (HVP).
 		//
-		void HVPosition (int [] pars)
+		void HVPosition(int[] pars)
 		{
 			int p = 1;
 			int q = 1;
-			if (pars.Length > 0) {
-				p = Math.Max (pars [0], 1);
+			if (pars.Length > 0)
+			{
+				p = Math.Max(pars[0], 1);
 				if (pars.Length > 1)
-					q = Math.Max (pars [1], 1);
+					q = Math.Max(pars[1], 1);
 			}
 			var buffer = terminal.ActiveBuffer;
 			buffer.Y = p - 1;
@@ -963,16 +1062,18 @@ namespace XtermSharp.Net {
 		//   [rows] (default = [row+1,column])
 		// reuse CSI Ps B ?
 		// 
-		void VPositionRelative (int [] pars)
+		void VPositionRelative(int[] pars)
 		{
-			var p = Math.Max (pars.Length == 0 ? 1 : pars [0], 1);
+			var p = Math.Max(pars.Length == 0 ? 1 : pars[0], 1);
 			var buffer = terminal.ActiveBuffer;
 
 			var newY = buffer.Y + p;
 
-			if (newY >= terminal.Rows) {
+			if (newY >= terminal.Rows)
+			{
 				buffer.Y = terminal.Rows - 1;
-			} else
+			}
+			else
 				buffer.Y = newY;
 
 			// If the end of the line is hit, prevent this action from wrapping around to the next line.
@@ -984,9 +1085,9 @@ namespace XtermSharp.Net {
 		// CSI Pm d  Vertical Position Absolute (VPA)
 		//   [row] (default = [1,column])
 		// 
-		void LinePosAbsolute (int [] pars)
+		void LinePosAbsolute(int[] pars)
 		{
-			var p = Math.Max (pars.Length == 0 ? 1 : pars [0], 1);
+			var p = Math.Max(pars.Length == 0 ? 1 : pars[0], 1);
 			var buffer = terminal.ActiveBuffer;
 
 			if (p - 1 >= terminal.Rows)
@@ -998,9 +1099,9 @@ namespace XtermSharp.Net {
 		// 
 		// CSI Ps b  Repeat the preceding graphic character Ps times (REP).
 		//
-		void RepeatPrecedingCharacter (int [] pars)
+		void RepeatPrecedingCharacter(int[] pars)
 		{
-			var p = Math.Max (pars.Length == 0 ? 1 : pars [0], 1);
+			var p = Math.Max(pars.Length == 0 ? 1 : pars[0], 1);
 
 			var buffer = terminal.ActiveBuffer;
 			var row = buffer.YBase + buffer.Y;
@@ -1009,7 +1110,7 @@ namespace XtermSharp.Net {
 			// repeat no-ops instead of letting the parser index throw.
 			if (row < 0 || row >= buffer.Lines.Length)
 				return;
-			var line = buffer.Lines [row];
+			var line = buffer.Lines[row];
 
 			// CsSshClient vendor edit: upstream never advanced the cursor after
 			// REP, so ncurses cursor-addressed writes (htop bars) landed one cell
@@ -1030,12 +1131,13 @@ namespace XtermSharp.Net {
 			// No exception may escape the parser; nothing to repeat is the no-op.
 			if (prev < 0 || prev >= line.Length)
 				return;
-			if (line [prev].Width == 0 && prev > 0)
+			if (line[prev].Width == 0 && prev > 0)
 				prev--;
-			var cd = line [prev];
+			var cd = line[prev];
 
-			if (cd.Width > 0) {
-				var width = Math.Max (cd.Width, 1);
+			if (cd.Width > 0)
+			{
+				var width = Math.Max(cd.Width, 1);
 				var right = terminal.MarginMode ? buffer.MarginRight : terminal.Cols - 1;
 				// CsSshClient vendor edit (0.1.5 fuzz finding slow-unit-86493672):
 				// clamp to one screenful of cells. With wrap ON a hostile count
@@ -1043,11 +1145,14 @@ namespace XtermSharp.Net {
 				// scrolls — amplification DoS. After a full region of repeats
 				// every visible row holds the same glyph, so extra iterations
 				// only churn scrollback; legit senders (htop bars) stay ≤ one row.
-				p = Math.Min (p, Math.Max (terminal.Rows * terminal.Cols, 1));
-				while (p-- != 0) {
+				p = Math.Min(p, Math.Max(terminal.Rows * terminal.Cols, 1));
+				while (p-- != 0)
+				{
 					// autowrap (DECAWM), mirroring Print's overflow handling
-					if (buffer.X + width - 1 > right) {
-						if (!terminal.Wraparound) {
+					if (buffer.X + width - 1 > right)
+					{
+						if (!terminal.Wraparound)
+						{
 							// CsSshClient vendor edit (0.1.5 fuzz finding):
 							// with wrap off the cursor pins at the margin and
 							// further repeats overwrite the same cell — stop
@@ -1057,20 +1162,23 @@ namespace XtermSharp.Net {
 						}
 
 						buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
-						if (buffer.Y >= buffer.ScrollBottom) {
-							terminal.Scroll (isWrapped: true);
-						} else {
+						if (buffer.Y >= buffer.ScrollBottom)
+						{
+							terminal.Scroll(isWrapped: true);
+						}
+						else
+						{
 							buffer.Y++;
 							// CsSshClient vendor edit (0.1.27 fuzz crash-ee53a748...):
 							// guard the unwrapped-row index; hostile Y must not throw.
 							if (buffer.Y >= 0 && buffer.Y < buffer.Lines.Length)
-								buffer.Lines [buffer.Y].IsWrapped = true;
+								buffer.Lines[buffer.Y].IsWrapped = true;
 						}
 
 						var nextRow = buffer.YBase + buffer.Y;
 						if (nextRow < 0 || nextRow >= buffer.Lines.Length)
 							break;
-						line = buffer.Lines [nextRow];
+						line = buffer.Lines[nextRow];
 					}
 
 					// CsSshClient vendor edit (0.1.18 fuzz crash-03e8c9879):
@@ -1080,9 +1188,10 @@ namespace XtermSharp.Net {
 					if (buffer.X < 0 || buffer.X >= line.Length)
 						break;
 
-					line [buffer.X++] = cd;
+					line[buffer.X++] = cd;
 					// wide glyph: zero-width spacer, same convention as Print
-					for (var w = width; --w != 0;) {
+					for (var w = width; --w != 0;)
+					{
 						var spacer = cd;
 						spacer.Width = 0;
 						// CsSshClient vendor edit (0.1.27 fuzz crash-ee53a748...): the
@@ -1091,13 +1200,13 @@ namespace XtermSharp.Net {
 						// exception may escape the parser; stop the repeat instead.
 						if (buffer.X < 0 || buffer.X >= line.Length)
 							break;
-						line [buffer.X++] = spacer;
+						line[buffer.X++] = spacer;
 					}
 				}
 			}
 
 			// REP dirties the row exactly like a normal print (upstream FIXME).
-			terminal.UpdateRange (buffer.Y);
+			terminal.UpdateRange(buffer.Y);
 		}
 
 		//
@@ -1105,9 +1214,9 @@ namespace XtermSharp.Net {
 		//  [columns] (default = [row,col+1]) (HPR)
 		//reuse CSI Ps C ?
 		//
-		void HPositionRelative (int [] pars)
+		void HPositionRelative(int[] pars)
 		{
-			var p = Math.Max (pars.Length == 0 ? 1 : pars [0], 1);
+			var p = Math.Max(pars.Length == 0 ? 1 : pars[0], 1);
 			var buffer = terminal.ActiveBuffer;
 
 			buffer.X += p;
@@ -1119,9 +1228,9 @@ namespace XtermSharp.Net {
 		// CSI Pm `  Character Position Absolute
 		//   [column] (default = [row,1]) (HPA).
 		// 
-		void CharPosAbsolute (int [] pars)
+		void CharPosAbsolute(int[] pars)
 		{
-			var p = Math.Max (pars.Length == 0 ? 1 : pars [0], 1);
+			var p = Math.Max(pars.Length == 0 ? 1 : pars[0], 1);
 			var buffer = terminal.ActiveBuffer;
 
 			buffer.X = p - 1;
@@ -1133,21 +1242,21 @@ namespace XtermSharp.Net {
 		// CSI Ps X
 		// Erase Ps Character(s) (default = 1) (ECH).
 		// 
-		void EraseChars (int [] pars)
+		void EraseChars(int[] pars)
 		{
-			var p = Math.Max (pars.Length == 0 ? 1 : pars [0], 1);
+			var p = Math.Max(pars.Length == 0 ? 1 : pars[0], 1);
 
 			var buffer = terminal.ActiveBuffer;
-			buffer.Lines [buffer.Y + buffer.YBase].ReplaceCells (
+			buffer.Lines[buffer.Y + buffer.YBase].ReplaceCells(
 				  buffer.X,
 				  buffer.X + p,
-				new CharData (terminal.EraseAttr ()));
+				new CharData(terminal.EraseAttr()));
 		}
 
 		// 
 		// CSI Ps T  Scroll down Ps lines (default = 1) (SD).
 		// 
-		void ScrollDown (int [] pars)
+		void ScrollDown(int[] pars)
 		{
 			// CsSshClient vendor edit (0.1.5 fuzz finding slow-unit-2dbbd3e9):
 			// clamp the count to the scroll-region height. Scrolling >= region
@@ -1156,64 +1265,67 @@ namespace XtermSharp.Net {
 			// pure waste — a denial-of-service hang, not semantics.
 			var buffer = terminal.ActiveBuffer;
 			var region = buffer.ScrollBottom - buffer.ScrollTop + 1;
-			var p = Math.Min (Math.Max (pars.Length == 0 ? 1 : pars [0], 1), Math.Max (region, 1));
+			var p = Math.Min(Math.Max(pars.Length == 0 ? 1 : pars[0], 1), Math.Max(region, 1));
 
-			while (p-- != 0) {
-				buffer.Lines.Splice (buffer.YBase + buffer.ScrollBottom, 1);
-				buffer.Lines.Splice (buffer.YBase + buffer.ScrollBottom, 0, buffer.GetBlankLine (CharData.DefaultAttr));
+			while (p-- != 0)
+			{
+				buffer.Lines.Splice(buffer.YBase + buffer.ScrollBottom, 1);
+				buffer.Lines.Splice(buffer.YBase + buffer.ScrollBottom, 0, buffer.GetBlankLine(CharData.DefaultAttr));
 			}
 			// this.maxRange();
-			terminal.UpdateRange (buffer.ScrollTop);
-			terminal.UpdateRange (buffer.ScrollBottom);
+			terminal.UpdateRange(buffer.ScrollTop);
+			terminal.UpdateRange(buffer.ScrollBottom);
 
 		}
 
 		// 
 		// CSI Ps S  Scroll up Ps lines (default = 1) (SU).
 		// 
-		void ScrollUp (int [] pars)
+		void ScrollUp(int[] pars)
 		{
 			// Same clamp as ScrollDown (0.1.5 fuzz finding): count beyond the
 			// region height is equivalent to a full-region scroll.
 			var buffer = terminal.ActiveBuffer;
 			var region = buffer.ScrollBottom - buffer.ScrollTop + 1;
-			var p = Math.Min (Math.Max (pars.Length == 0 ? 1 : pars [0], 1), Math.Max (region, 1));
+			var p = Math.Min(Math.Max(pars.Length == 0 ? 1 : pars[0], 1), Math.Max(region, 1));
 
-			while (p-- != 0) {
-				buffer.Lines.Splice (buffer.YBase + buffer.ScrollTop, 1);
-				buffer.Lines.Splice (buffer.YBase + buffer.ScrollBottom, 0, buffer.GetBlankLine (CharData.DefaultAttr));
+			while (p-- != 0)
+			{
+				buffer.Lines.Splice(buffer.YBase + buffer.ScrollTop, 1);
+				buffer.Lines.Splice(buffer.YBase + buffer.ScrollBottom, 0, buffer.GetBlankLine(CharData.DefaultAttr));
 			}
 			// this.maxRange();
-			terminal.UpdateRange (buffer.ScrollTop);
-			terminal.UpdateRange (buffer.ScrollBottom);
+			terminal.UpdateRange(buffer.ScrollTop);
+			terminal.UpdateRange(buffer.ScrollBottom);
 		}
 
 		// 
 		// CSI Ps M
 		// Delete Ps Line(s) (default = 1) (DL).
 		// 
-		void DeleteLines (int [] pars)
+		void DeleteLines(int[] pars)
 		{
 			var buffer = terminal.ActiveBuffer;
 			var row = buffer.Y + buffer.YBase;
 			// Same clamp as InsertLines (0.1.5 fuzz finding): deleting more
 			// than the rows below the cursor just blanks them all.
-			var p = Math.Min (Math.Max (pars.Length == 0 ? 1 : pars [0], 1),
-				Math.Max (buffer.ScrollBottom - buffer.Y + 1, 1));
+			var p = Math.Min(Math.Max(pars.Length == 0 ? 1 : pars[0], 1),
+				Math.Max(buffer.ScrollBottom - buffer.Y + 1, 1));
 			int j;
 			j = terminal.Rows - 1 - buffer.ScrollBottom;
 			j = terminal.Rows - 1 + buffer.YBase - j;
-			var eraseAttr = terminal.EraseAttr ();
-			while (p-- != 0) {
+			var eraseAttr = terminal.EraseAttr();
+			while (p-- != 0)
+			{
 				// test: echo -e '\e[44m\e[1M\e[0m'
 				// blankLine(true) - xterm/linux behavior
-				buffer.Lines.Splice (row, 1);
-				buffer.Lines.Splice (j, 0, buffer.GetBlankLine (eraseAttr));
+				buffer.Lines.Splice(row, 1);
+				buffer.Lines.Splice(j, 0, buffer.GetBlankLine(eraseAttr));
 			}
 
 			// this.maxRange();
-			terminal.UpdateRange (buffer.Y);
-			terminal.UpdateRange (buffer.ScrollBottom);
+			terminal.UpdateRange(buffer.Y);
+			terminal.UpdateRange(buffer.ScrollBottom);
 
 		}
 
@@ -1228,22 +1340,23 @@ namespace XtermSharp.Net {
 		//     Ps = 1  -> Selective Erase to Left.
 		//     Ps = 2  -> Selective Erase All.
 		// 
-		void EraseInLine (int [] pars)
+		void EraseInLine(int[] pars)
 		{
-			var p = pars.Length == 0 ? 0 : pars [0];
+			var p = pars.Length == 0 ? 0 : pars[0];
 			var buffer = terminal.ActiveBuffer;
-			switch (p) {
-			case 0:
-				EraseInBufferLine (buffer.Y, buffer.X, terminal.Cols);
-				break;
-			case 1:
-				EraseInBufferLine (buffer.Y, 0, buffer.X + 1);
-				break;
-			case 2:
-				EraseInBufferLine (buffer.Y, 0, terminal.Cols);
-				break;
+			switch (p)
+			{
+				case 0:
+					EraseInBufferLine(buffer.Y, buffer.X, terminal.Cols);
+					break;
+				case 1:
+					EraseInBufferLine(buffer.Y, 0, buffer.X + 1);
+					break;
+				case 2:
+					EraseInBufferLine(buffer.Y, 0, terminal.Cols);
+					break;
 			}
-			terminal.UpdateRange (buffer.Y);
+			terminal.UpdateRange(buffer.Y);
 		}
 
 		// 
@@ -1258,55 +1371,61 @@ namespace XtermSharp.Net {
 		//     Ps = 1  -> Selective Erase Above.
 		//     Ps = 2  -> Selective Erase All.
 		// 
-		void EraseInDisplay (int [] pars)
+		void EraseInDisplay(int[] pars)
 		{
-			var p = pars.Length == 0 ? 0 : pars [0];
+			var p = pars.Length == 0 ? 0 : pars[0];
 			var buffer = terminal.ActiveBuffer;
 			int j;
-			switch (p) {
-			case 0:
-				j = buffer.Y;
-				terminal.UpdateRange (j);
-				EraseInBufferLine (j++, buffer.X, terminal.Cols, buffer.X == 0);
-				for (; j < terminal.Rows; j++) {
-					ResetBufferLine (j);
-				}
-				terminal.UpdateRange (j - 1);
-				break;
-			case 1:
-				j = buffer.Y;
-				terminal.UpdateRange (j);
-				// Deleted front part of line and everything before. This line will no longer be wrapped.
-				EraseInBufferLine (j, 0, buffer.X + 1, true);
-				// CsSshClient vendor edit (0.1.7 fuzz finding crash-8025eb2c):
-				// j+1 is past the grid when the cursor sits on the last row
-				// (CSI 1J at the bottom) — guard before touching the next line.
-				if (buffer.X + 1 >= terminal.Cols && j + 1 < terminal.Rows) {
-					// Deleted entire previous line. This next line can no longer be wrapped.
-					buffer.Lines [j + 1].IsWrapped = false;
-				}
-				while (j-- != 0) {
-					ResetBufferLine (j);
-				}
-				terminal.UpdateRange (0);
-				break;
-			case 2:
-				j = terminal.Rows;
-				terminal.UpdateRange (j - 1);
-				while (j-- != 0) {
-					ResetBufferLine (j);
-				}
-				terminal.UpdateRange (0);
-				break;
-			case 3:
-				// Clear scrollback (everything not in viewport)
-				var scrollBackSize = buffer.Lines.Length - terminal.Rows;
-				if (scrollBackSize > 0) {
-					buffer.Lines.TrimStart (scrollBackSize);
-					buffer.YBase = Math.Max (buffer.YBase - scrollBackSize, 0);
-					buffer.YDisp = Math.Max (buffer.YDisp - scrollBackSize, 0);
-				}
-				break;
+			switch (p)
+			{
+				case 0:
+					j = buffer.Y;
+					terminal.UpdateRange(j);
+					EraseInBufferLine(j++, buffer.X, terminal.Cols, buffer.X == 0);
+					for (; j < terminal.Rows; j++)
+					{
+						ResetBufferLine(j);
+					}
+					terminal.UpdateRange(j - 1);
+					break;
+				case 1:
+					j = buffer.Y;
+					terminal.UpdateRange(j);
+					// Deleted front part of line and everything before. This line will no longer be wrapped.
+					EraseInBufferLine(j, 0, buffer.X + 1, true);
+					// CsSshClient vendor edit (0.1.7 fuzz finding crash-8025eb2c):
+					// j+1 is past the grid when the cursor sits on the last row
+					// (CSI 1J at the bottom) — guard before touching the next line.
+					if (buffer.X + 1 >= terminal.Cols && j + 1 < terminal.Rows)
+					{
+						// Deleted entire previous line. This next line can no longer be wrapped.
+						buffer.Lines[j + 1].IsWrapped = false;
+					}
+					while (j-- != 0)
+					{
+						ResetBufferLine(j);
+					}
+					terminal.UpdateRange(0);
+					break;
+				case 2:
+					j = terminal.Rows;
+					terminal.UpdateRange(j - 1);
+					while (j-- != 0)
+					{
+						ResetBufferLine(j);
+					}
+					terminal.UpdateRange(0);
+					break;
+				case 3:
+					// Clear scrollback (everything not in viewport)
+					var scrollBackSize = buffer.Lines.Length - terminal.Rows;
+					if (scrollBackSize > 0)
+					{
+						buffer.Lines.TrimStart(scrollBackSize);
+						buffer.YBase = Math.Max(buffer.YBase - scrollBackSize, 0);
+						buffer.YDisp = Math.Max(buffer.YDisp - scrollBackSize, 0);
+					}
+					break;
 
 			}
 		}
@@ -1315,16 +1434,16 @@ namespace XtermSharp.Net {
 		// CSI Ps I
 		//   Cursor Forward Tabulation Ps tab stops (default = 1) (CHT).
 		// 
-		void CursorForwardTab (int [] pars)
+		void CursorForwardTab(int[] pars)
 		{
 			var buffer = terminal.ActiveBuffer;
 			// CsSshClient vendor edit (0.1.5 fuzz finding timeout-fb15e58f):
 			// clamp the tab count to the column count — there are at most Cols
 			// tab stops, after which NextTabStop pins at the margin; a hostile
 			// CSI 9999999999082953610 I spun the loop ~2e9 times (DoS).
-			int param = Math.Min (Math.Max (pars.Length > 0 ? pars [0] : 1, 1), buffer.Cols);
+			int param = Math.Min(Math.Max(pars.Length > 0 ? pars[0] : 1, 1), buffer.Cols);
 			while (param-- != 0)
-				buffer.X = buffer.NextTabStop ();
+				buffer.X = buffer.NextTabStop();
 		}
 
 		// 
@@ -1332,9 +1451,9 @@ namespace XtermSharp.Net {
 		// Cursor Preceding Line Ps Times (default = 1) (CNL).
 		// reuse CSI Ps A ?
 		// 
-		void CursorPrecedingLine (int [] pars)
+		void CursorPrecedingLine(int[] pars)
 		{
-			int param = Math.Max (pars.Length > 0 ? pars [0] : 1, 1);
+			int param = Math.Max(pars.Length > 0 ? pars[0] : 1, 1);
 			var buffer = terminal.ActiveBuffer;
 
 			buffer.Y -= param;
@@ -1351,9 +1470,9 @@ namespace XtermSharp.Net {
 		// Cursor Next Line Ps Times (default = 1) (CNL).
 		// same as CSI Ps B?
 		// 
-		void CursorNextLine (int [] pars)
+		void CursorNextLine(int[] pars)
 		{
-			int param = Math.Max (pars.Length > 0 ? pars [0] : 1, 1);
+			int param = Math.Max(pars.Length > 0 ? pars[0] : 1, 1);
 			var buffer = terminal.ActiveBuffer;
 
 			var newY = buffer.Y + param;
@@ -1370,29 +1489,29 @@ namespace XtermSharp.Net {
 		// CSI Ps @
 		// Insert Ps (Blank) Character(s) (default = 1) (ICH).
 		//
-		void InsertChars (int [] pars)
+		void InsertChars(int[] pars)
 		{
-			terminal.RestrictCursor ();
+			terminal.RestrictCursor();
 			var buffer = terminal.ActiveBuffer;
-			var cd = new CharData (terminal.EraseAttr ());
+			var cd = new CharData(terminal.EraseAttr());
 
-			buffer.Lines [buffer.Y + buffer.YBase].InsertCells (
+			buffer.Lines[buffer.Y + buffer.YBase].InsertCells(
 				buffer.X,
-				pars.Length > 0 ? Math.Max(pars [0], 1) : 1,
+				pars.Length > 0 ? Math.Max(pars[0], 1) : 1,
 				rightMargin: terminal.MarginMode ? buffer.MarginRight : buffer.Cols - 1,
 				cd);
 
-			terminal.UpdateRange (buffer.Y);
+			terminal.UpdateRange(buffer.Y);
 		}
 
 		void PrintStateReset()
 		{
-			readingBuffer.Reset ();
+			readingBuffer.Reset();
 		}
 
-		unsafe void Print (byte* data, int start, int end)
+		unsafe void Print(byte* data, int start, int end)
 		{
-			readingBuffer.Prepare (data, start, end - start);
+			readingBuffer.Prepare(data, start, end - start);
 
 			var buffer = terminal.ActiveBuffer;
 			var charset = terminal.Charset;
@@ -1402,18 +1521,20 @@ namespace XtermSharp.Net {
 			var insertMode = terminal.InsertMode;
 			var curAttr = terminal.CurAttr;
 			// 0.1.8: DECSCA protection bit applied to newly written cells.
-			if (terminal.ProtectMode) {
+			if (terminal.ProtectMode)
+			{
 				curAttr |= 0x04000000;
 			}
-			var bufferRow = buffer.Lines [buffer.Y + buffer.YBase];
+			var bufferRow = buffer.Lines[buffer.Y + buffer.YBase];
 
 			// CsSshClient vendor edit (0.1.18 fuzz crash-a0e136db): hostile
 			// state can leave the line slot null (unfilled/trimmed buffer) -> NRE
 			// on the deref below. Substitute a blank line; no exception may escape
 			// the parser.
-			if (bufferRow == null) {
-				bufferRow = buffer.GetBlankLine (CharData.DefaultAttr, true);
-				buffer.Lines [buffer.Y + buffer.YBase] = bufferRow;
+			if (bufferRow == null)
+			{
+				bufferRow = buffer.GetBlankLine(CharData.DefaultAttr, true);
+				buffer.Lines[buffer.Y + buffer.YBase] = bufferRow;
 			}
 
 			// CsSshClient vendor edit (0.1.7 fuzz finding crash-1423cf8f):
@@ -1423,12 +1544,13 @@ namespace XtermSharp.Net {
 			if (buffer.X < 0) buffer.X = 0;
 			if (buffer.X >= bufferRow.Length && bufferRow.Length > 0)
 				buffer.X = bufferRow.Length - 1;
-			if (buffer.Y < 0 || buffer.Y >= buffer.Rows) {
-				buffer.Y = Math.Min (buffer.Rows - 1, Math.Max (0, buffer.Y));
-				bufferRow = buffer.Lines [buffer.Y + buffer.YBase];
+			if (buffer.Y < 0 || buffer.Y >= buffer.Rows)
+			{
+				buffer.Y = Math.Min(buffer.Rows - 1, Math.Max(0, buffer.Y));
+				bufferRow = buffer.Lines[buffer.Y + buffer.YBase];
 			}
 
-			terminal.UpdateRange (buffer.Y);
+			terminal.UpdateRange(buffer.Y);
 
 			// CsSshClient vendor edit: bytes pulled from the reading buffer but
 			// not yet consumed as glyph payload (a non-continuation that interrupted
@@ -1436,13 +1558,15 @@ namespace XtermSharp.Net {
 			// before the reading buffer so nothing is dropped or reordered.
 			// A replacement char emitted for a truncated lead is NOT written here;
 			// it is printed inline before the requeued bytes (upstream order).
-			var pending = new Queue<byte> ();
+			var pending = new Queue<byte>();
 
-			while (pending.Count > 0 || readingBuffer.HasNext ()) {
+			while (pending.Count > 0 || readingBuffer.HasNext())
+			{
 				int code;
-				byte bufferValue = pending.Count > 0 ? pending.Dequeue () : readingBuffer.GetNext ();
-				var n = RuneExt.ExpectedSizeFromFirstByte (bufferValue);
-				if (n == -1) {
+				byte bufferValue = pending.Count > 0 ? pending.Dequeue() : readingBuffer.GetNext();
+				var n = RuneExt.ExpectedSizeFromFirstByte(bufferValue);
+				if (n == -1)
+				{
 					// Invalid UTF-8 sequence, client sent us some junk, happens if we run with the wrong locale set
 					// for example if LANG=en
 					// CsSshClient vendor edit: raw 0x80-0x9f bytes are invalid
@@ -1452,43 +1576,53 @@ namespace XtermSharp.Net {
 					// it a combining char that OVERWROTE the previous glyph
 					// (rig urandom-fuzz: 0x98 merged into 0x9E, eating marker text).
 					code = bufferValue >= 0x80 && bufferValue <= 0x9f ? 0xfffd : (int)((uint)bufferValue);
-				} else if (n == 1) {
+				}
+				else if (n == 1)
+				{
 					code = bufferValue;
-				} else {
+				}
+				else
+				{
 					// CsSshClient vendor edit: validate continuations before
 					// consuming. Upstream blindly grabbed n-1 bytes, so a lead
 					// followed by a control char (e.g. 0xC4 0x0D in random data)
 					// swallowed the CR into a bogus U+FFFD and misaligned
 					// subsequent text (rig urandom-fuzz FUZZ_OK marker corruption).
 					// xterm.js decodes codepoints, never control bytes.
-					if (pending.Count + readingBuffer.BytesLeft () < n - 1) {
+					if (pending.Count + readingBuffer.BytesLeft() < n - 1)
+					{
 						// Split UTF-8 across Feeds: put the lead back untouched
 						// (upstream behavior) and wait for the remaining bytes.
-						readingBuffer.Putback (bufferValue);
+						readingBuffer.Putback(bufferValue);
 						return;
 					}
-					var x = new byte [n];
-					x [0] = bufferValue;
+					var x = new byte[n];
+					x[0] = bufferValue;
 					int got = 1;
-					while (got < n) {
+					while (got < n)
+					{
 						// Precheck guarantees enough bytes; pending drains first
 						// because those bytes precede the reading buffer in stream order.
-						byte next = pending.Count > 0 ? pending.Dequeue () : readingBuffer.GetNext ();
-						if (next < 0x80 || next > 0xbf) {
+						byte next = pending.Count > 0 ? pending.Dequeue() : readingBuffer.GetNext();
+						if (next < 0x80 || next > 0xbf)
+						{
 							// Not a continuation: re-queue it and any continuations
 							// already gathered (in order) for reprocessing; the
 							// truncated lead becomes a replacement char.
 							for (int k = 1; k < got; k++)
-								pending.Enqueue (x [k]);
-							pending.Enqueue (next);
+								pending.Enqueue(x[k]);
+							pending.Enqueue(next);
 							break;
 						}
-						x [got++] = next;
+						x[got++] = next;
 					}
-					if (got < n) {
+					if (got < n)
+					{
 						code = 0xfffd;
-					} else {
-						(var r, var size) = Rune.DecodeRune (x);
+					}
+					else
+					{
+						(var r, var size) = Rune.DecodeRune(x);
 						code = (int)(uint)r;
 					}
 				}
@@ -1503,47 +1637,55 @@ namespace XtermSharp.Net {
 				// a fixed NStack"); the vendored wcwidth table (RuneHelper.ConsoleWidth)
 				// is correct for CJK/combining marks, so use it. `code` is the fully
 				// decoded codepoint here (the upstream TODO about single bytes is stale).
-				var chWidth = ((uint)code).ConsoleWidth ();
+				var chWidth = ((uint)code).ConsoleWidth();
 
 				// get charset replacement character
 				// charset are only defined for ASCII, therefore we only
 				// search for an replacement char if code < 127
-				if (code < 127 && charset != null) {
+				if (code < 127 && charset != null)
+				{
 
 					// MIGUEL-FIXME - this is broken for dutch cahrset that returns two letters "ij", need to figure out what to do
-					if (charset.TryGetValue ((byte)code, out var str)) {
-						ch = str [0];
+					if (charset.TryGetValue((byte)code, out var str))
+					{
+						ch = str[0];
 						code = ch;
 					}
 				}
 				if (screenReaderMode)
-					terminal.EmitChar (ch);
+					terminal.EmitChar(ch);
 
 				// insert combining char at last cursor position
 				// FIXME: needs handling after cursor jumps
 				// buffer.x should never be 0 for a combining char
 				// since they always follow a cell consuming char
 				// therefore we can test for buffer.x to avoid overflow left
-				if (chWidth == 0 && buffer.X > 0) {
+				if (chWidth == 0 && buffer.X > 0)
+				{
 					// MIGUEL TODO: in the original code the getter might return a null value
 					// does this mean that JS returns null for out of bounsd?
-					if (buffer.X >= 1 && buffer.X < bufferRow.Length) {
-						var chMinusOne = bufferRow [buffer.X - 1];
-						if (chMinusOne.Width == 0) {
+					if (buffer.X >= 1 && buffer.X < bufferRow.Length)
+					{
+						var chMinusOne = bufferRow[buffer.X - 1];
+						if (chMinusOne.Width == 0)
+						{
 							// found empty cell after fullwidth, need to go 2 cells back
 							// it is save to step 2 cells back here
 							// since an empty cell is only set by fullwidth chars
-							if (buffer.X >= 2) {
-								var chMinusTwo = bufferRow [buffer.X - 2];
+							if (buffer.X >= 2)
+							{
+								var chMinusTwo = bufferRow[buffer.X - 2];
 
 								chMinusTwo.Code += ch;
 								chMinusTwo.Rune = (uint)code;
-								bufferRow [buffer.X - 2] = chMinusTwo; // must be set explicitly now
+								bufferRow[buffer.X - 2] = chMinusTwo; // must be set explicitly now
 							}
-						} else {
+						}
+						else
+						{
 							chMinusOne.Code += ch;
 							chMinusOne.Rune = (uint)code;
-							bufferRow [buffer.X - 1] = chMinusOne; // must be set explicitly now
+							bufferRow[buffer.X - 1] = chMinusOne; // must be set explicitly now
 						}
 					}
 					continue;
@@ -1564,24 +1706,32 @@ namespace XtermSharp.Net {
 				// write below cannot index out of bounds.
 				if (buffer.X > right)
 					buffer.X = right;
-				if (buffer.X + chWidth - 1 > right) {
+				if (buffer.X + chWidth - 1 > right)
+				{
 					// autowrap - DECAWM
 					// automatically wraps to the beginning of the next line
-					if (wrapAroundMode) {
+					if (wrapAroundMode)
+					{
 						buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
 
-						if (buffer.Y >= buffer.ScrollBottom) {
-							terminal.Scroll (isWrapped: true);
-						} else {
+						if (buffer.Y >= buffer.ScrollBottom)
+						{
+							terminal.Scroll(isWrapped: true);
+						}
+						else
+						{
 							// The line already exists (eg. the initial viewport), mark it as a
 							// wrapped line
-							buffer.Lines [++buffer.Y].IsWrapped = true;
+							buffer.Lines[++buffer.Y].IsWrapped = true;
 						}
 
 						// row changed, get it again
-						bufferRow = buffer.Lines [buffer.Y + buffer.YBase];
-					} else {
-						if (chWidth == 2) {
+						bufferRow = buffer.Lines[buffer.Y + buffer.YBase];
+					}
+					else
+					{
+						if (chWidth == 2)
+						{
 							// FIXME: check for xterm behavior
 							// What to do here? We got a wide char that does not fit into last cell
 							continue;
@@ -1593,52 +1743,57 @@ namespace XtermSharp.Net {
 
 				// CsSshClient vendor edit (0.1.7 fuzz hardening): final write
 				// guard — spacer cells (wide glyphs) must also fit the actual row.
-				if (buffer.X + chWidth > bufferRow.Length) {
+				if (buffer.X + chWidth > bufferRow.Length)
+				{
 					continue;
 				}
 
 				var empty = CharData.Null;
 				empty.Attribute = curAttr;
 				// insert mode: move characters to right
-				if (insertMode) {
+				if (insertMode)
+				{
 					// right shift cells according to the width
-					bufferRow.InsertCells (buffer.X, chWidth, right, empty);
+					bufferRow.InsertCells(buffer.X, chWidth, right, empty);
 					// test last cell - since the last cell has only room for
 					// a halfwidth char any fullwidth shifted there is lost
 					// and will be set to eraseChar
 					// CsSshClient vendor edit (0.1.7): use the row's real last
 					// cell — cols can exceed the row after a DECCOLM shrink.
-					var lastCell = bufferRow [bufferRow.Length - 1];
+					var lastCell = bufferRow[bufferRow.Length - 1];
 					if (lastCell.Width == 2)
-						bufferRow [bufferRow.Length - 1] = empty;
+						bufferRow[bufferRow.Length - 1] = empty;
 
 				}
 
 				// write current char to buffer and advance cursor
-				var charData = new CharData (curAttr, (uint)code, chWidth, ch);
-				if (buffer.X < 0 || buffer.X >= bufferRow.Length) {
+				var charData = new CharData(curAttr, (uint)code, chWidth, ch);
+				if (buffer.X < 0 || buffer.X >= bufferRow.Length)
+				{
 					// CsSshClient vendor edit (0.1.7 fuzz finding crash-1423cf8f):
 					// defensive guard — X must already be clamped above, but a
 					// hostile InsertCells/Resize can still desync mid-loop.
 					continue;
 				}
-				bufferRow [buffer.X++] = charData;
+				bufferRow[buffer.X++] = charData;
 
 				// fullwidth char - also set next cell to placeholder stub and advance cursor
 				// for graphemes bigger than fullwidth we can simply loop to zero
 				// we already made sure above, that buffer.x + chWidth will not overflow right
-				if (chWidth > 0) {
-					while (--chWidth != 0) {
+				if (chWidth > 0)
+				{
+					while (--chWidth != 0)
+					{
 						// CsSshClient vendor edit: spacer cells must be Width=0 (xterm.js
 						// convention) so renderers can skip them; CharData.Null defaults to 1.
 						var spacer = empty;
 						spacer.Width = 0;
-						bufferRow [buffer.X++] = spacer;
+						bufferRow[buffer.X++] = spacer;
 					}
 				}
 			}
-			terminal.UpdateRange (buffer.Y);
-			readingBuffer.Done ();
+			terminal.UpdateRange(buffer.Y);
+			readingBuffer.Done();
 		}
 	}
 }

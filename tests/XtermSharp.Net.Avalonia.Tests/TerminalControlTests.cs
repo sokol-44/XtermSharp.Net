@@ -5,9 +5,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Xunit;
 using XtermSharp.Net.Avalonia.Bridge;
 using XtermSharp.Net.Avalonia.Controls;
+using Xunit;
 
 namespace XtermSharp.Net.Avalonia.Tests;
 
