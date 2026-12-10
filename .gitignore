@@ -1,6 +1,9 @@
 ## Build output
 bin/
 obj/
+
+# NuGet packages
+*.nupkg
 artifacts/
 *.user
 *.suo

@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Standalone libFuzzer harness for the headless engine (todo.md Task 7).
+
+    Deliberately NOT part of XtermSharp.Net.slnx: the SharpFuzz dependency and the
+    libFuzzer entry point stay out of the shipped build/test gates, exactly like the
+    parent CsSshClient.net driver (tools/CsSshClient.Fuzz). Instrumentation covers
+    XtermSharp.Net only (see docs/terminal-compatibility.md and the parent's
+    tools/fuzz.ps1); NStack.Core and the BCL are never instrumented.
+  -->
+  <PropertyGroup>
+    <!-- Single TFM: libFuzzer instrumentation is per-assembly and net8.0 is the
+         lowest supported runtime; later runtimes roll forward (see RollForward). -->
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>XtermSharp.Net.Fuzz</RootNamespace>
+    <AssemblyName>XtermSharp.Net.Fuzz</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <!-- Roll the harness onto the installed .NET 10 runtime when 8.0 is absent. -->
+    <RollForward>LatestMajor</RollForward>
+    <!-- Fuzz driver: never shipped, never packed, never documented as public API. -->
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SharpFuzz" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- InternalsVisibleTo "XtermSharp.Net.Fuzz" lets the target reach the mutable
+         engine surface (parser hooks, ActiveBuffer) if a future invariant needs it. -->
+    <ProjectReference Include="..\..\src\XtermSharp.Net\XtermSharp.Net.csproj" />
+  </ItemGroup>
+
+  <!-- Committed crash seeds double as the initial corpus (single source of truth). -->
+  <ItemGroup>
+    <None Include="..\..\tests\XtermSharp.Net.Tests\Fixtures\FuzzCorpus\**"
+          Link="corpus\seeds\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
