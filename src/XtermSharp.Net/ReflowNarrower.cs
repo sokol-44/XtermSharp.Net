@@ -114,12 +114,17 @@ namespace XtermSharp.Net
                     }
                 }
 
-                // Null out the end of the line ends if a wide character wrapped to the following line
+                // Clear stale cells after the reflowed content. The copy above writes
+                // [0, destLineLengths[i]) for each line; any old content beyond that
+                // (including wide-char spacer remnants) must be erased to avoid stray
+                // glyph artifacts after width decrease (visual-errors #2).
                 for (int i = 0; i < wrappedLines.Count; i++)
                 {
-                    if (destLineLengths[i] < newCols)
+                    var line = wrappedLines[i];
+                    var limit = Math.Min(newCols, line.Length);
+                    for (int c = destLineLengths[i]; c < limit; c++)
                     {
-                        wrappedLines[i][destLineLengths[i]] = CharData.Null;
+                        line[c] = CharData.Null;
                     }
                 }
 
