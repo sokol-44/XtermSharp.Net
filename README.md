@@ -168,7 +168,8 @@ dotnet add package XtermSharp.Net.Avalonia
 ```csharp
 using Avalonia.Controls;
 using XtermSharp.Net;
-using XtermSharp.Net.Avalonia;
+using XtermSharp.Net.Avalonia.Bridge;
+using XtermSharp.Net.Avalonia.Controls;
 
 var bridge = new TerminalBridge(new TerminalOptions { Cols = 120, Rows = 32 });
 var control = new TerminalControl(bridge)
@@ -184,10 +185,30 @@ bridge.Attach(transport);
 var window = new Window { Content = control };
 ```
 
+The control also has a parameterless constructor for XAML/templates. It is mapped
+into Avalonia's default XML namespace (so `<TerminalControl/>` needs no prefix) and
+into `https://github.com/sokol-44/XtermSharp.Net` with the `xterm` prefix; the
+self-created bridge is reachable through `Terminal.Bridge` for `Attach`:
+
+```xml
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:xterm="https://github.com/sokol-44/XtermSharp.Net">
+    <xterm:TerminalControl x:Name="Terminal" FontFamily="JetBrains Mono" />
+</Window>
+```
+
+```csharp
+Terminal.Bridge.Attach(transport); // then start feeding
+```
+
 `TerminalBridge` runs the parser under a lock, coalesces redraws behind a dirty
 flag, routes device reports back through the transport, and exposes search,
 scrollback clearing and clipboard-query responses. `TerminalControl` owns
 Skia drawing, selection, scrolling, zoom and search notifications.
+
+A runnable end-to-end host (window + control + an in-process echo transport, no
+SSH/PTY) lives in `samples/XtermSharp.Net.Avalonia.Demo`:
+`dotnet run --project samples/XtermSharp.Net.Avalonia.Demo`.
 
 ## Compatibility
 

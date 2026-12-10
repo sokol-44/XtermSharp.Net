@@ -7,4 +7,7 @@
     <Project Path="tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj" />
     <Project Path="tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj" />
   </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/XtermSharp.Net.Avalonia.Demo/XtermSharp.Net.Avalonia.Demo.csproj" />
+  </Folder>
 </Solution>

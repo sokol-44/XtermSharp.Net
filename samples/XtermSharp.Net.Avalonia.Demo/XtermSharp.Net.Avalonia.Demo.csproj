@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Minimal sample: an Avalonia window hosting TerminalControl over an in-process
+    echo transport (no SSH, no PTY - the package is transport-agnostic and the host
+    supplies the byte pipe). Never packed: IsPackable=false.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Samples are not API surface: skip the XML-doc gate the packages inherit. -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <RootNamespace>XtermSharp.Net.Avalonia.Demo</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\XtermSharp.Net.Avalonia\XtermSharp.Net.Avalonia.csproj" />
+  </ItemGroup>
+
+</Project>

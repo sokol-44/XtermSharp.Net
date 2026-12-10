@@ -15,6 +15,15 @@ changelog is curated per release.
   resources (`Assets/*.ttf`) and registers them automatically, so a host that
   drops `TerminalControl` into a window needs no font setup. Licenses ride along
   in the package under `licenses/`.
+- Parameterless `TerminalControl` constructor plus a public `Bridge` property, so
+  the control can be declared in XAML and wired afterwards
+  (`Terminal.Bridge.Attach(transport)`).
+- `tests/XtermSharp.Net.Avalonia.Tests` (95 tests on `net8.0` and `net10.0`):
+  headless Skia glyph/colour pixel tests, control geometry, clipboard paste/copy,
+  bridge feed/resize/dirty/search contracts, selection clamping and the keymapper
+  sequence table.
+- `samples/XtermSharp.Net.Avalonia.Demo`: minimal `Avalonia.Desktop` host that
+  attaches an in-process echo transport (no SSH, no PTY).
 
 ## [0.1.0] — first public release (in preparation)
 

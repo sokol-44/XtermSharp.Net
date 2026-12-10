@@ -117,8 +117,22 @@ public sealed class TerminalControl : Control
     }
 
     /// <summary>
-    /// Creates the control bound to a bridge (the host wires engine and transport).
-    /// Registers the bundled fonts so no host setup is required.
+    /// Creates the control with its own unattached bridge, which is what XAML and
+    /// templates require (a parameterless constructor). Attach a transport through
+    /// <see cref="Bridge"/>.<see cref="TerminalBridge.Attach"/> before use.
+    /// </summary>
+    /// <remarks>
+    /// The control does not dispose the bridge: hosts that attached a transport own
+    /// the bridge lifetime (typically one bridge per tab, disposed with the tab).
+    /// </remarks>
+    public TerminalControl()
+        : this(new TerminalBridge())
+    {
+    }
+
+    /// <summary>
+    /// Creates the control bound to a host-owned bridge (the host wires engine and
+    /// transport, and disposes the bridge with the tab).
     /// </summary>
     /// <param name="bridge">Engine + transport adapter; the control never owns the transport.</param>
     public TerminalControl(TerminalBridge bridge)
@@ -136,6 +150,13 @@ public sealed class TerminalControl : Control
         // The timer polls the bridge's dirty flag; no StateChanged subscription is
         // needed (an empty lambda would only leak the bridge → control reference).
     }
+
+    /// <summary>
+    /// The engine/transport adapter behind this control. Hosts attach their
+    /// transport here when the control was created without one (XAML/template use)
+    /// and read terminal state through it.
+    /// </summary>
+    public TerminalBridge Bridge => _bridge;
 
     /// <summary>Terminal font size in DIPs; rebuilds metrics and re-measures the grid.</summary>
     public double FontSize

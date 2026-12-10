@@ -49,6 +49,7 @@ XtermSharp.Net.Avalonia.Bridge.TerminalBridge.TerminalBridge(XtermSharp.Net.Term
 XtermSharp.Net.Avalonia.Bridge.TerminalBridge.TitleChanged -> System.Action<string!>?
 XtermSharp.Net.Avalonia.Bridge.TerminalBridge.Write(System.ReadOnlySpan<byte> data) -> void
 XtermSharp.Net.Avalonia.Controls.TerminalControl
+XtermSharp.Net.Avalonia.Controls.TerminalControl.Bridge.get -> XtermSharp.Net.Avalonia.Bridge.TerminalBridge!
 XtermSharp.Net.Avalonia.Controls.TerminalControl.CopySelectionAsync() -> System.Threading.Tasks.Task!
 XtermSharp.Net.Avalonia.Controls.TerminalControl.FontFamily.get -> string!
 XtermSharp.Net.Avalonia.Controls.TerminalControl.FontFamily.set -> void
@@ -57,6 +58,7 @@ XtermSharp.Net.Avalonia.Controls.TerminalControl.FontSize.set -> void
 XtermSharp.Net.Avalonia.Controls.TerminalControl.PasteAsync() -> System.Threading.Tasks.Task!
 XtermSharp.Net.Avalonia.Controls.TerminalControl.ResolvedFontDescription.get -> string!
 XtermSharp.Net.Avalonia.Controls.TerminalControl.SearchRequested -> System.Action?
+XtermSharp.Net.Avalonia.Controls.TerminalControl.TerminalControl() -> void
 XtermSharp.Net.Avalonia.Controls.TerminalControl.TerminalControl(XtermSharp.Net.Avalonia.Bridge.TerminalBridge! bridge) -> void
 XtermSharp.Net.Avalonia.Controls.TerminalControl.ZoomRequested -> System.Action<int>?
 XtermSharp.Net.Avalonia.Fonts.FontCatalog

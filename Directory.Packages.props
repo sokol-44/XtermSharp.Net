@@ -10,8 +10,9 @@
     <!-- Runtime dependencies -->
     <PackageVersion Include="NStack.Core" Version="0.12.0" />
 
-    <!-- Avalonia control package -->
+    <!-- Avalonia control package + sample host -->
     <PackageVersion Include="Avalonia" Version="12.1.6" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.1.6" />
     <PackageVersion Include="Avalonia.Skia" Version="12.1.6" />
 
     <!-- Tests (xunit.v3 MUST stay 3.2.2: Avalonia.Headless.XUnit 12.1.6 throws

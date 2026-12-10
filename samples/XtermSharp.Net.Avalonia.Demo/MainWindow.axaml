@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:xterm="https://github.com/sokol-44/XtermSharp.Net"
+        x:Class="XtermSharp.Net.Avalonia.Demo.MainWindow"
+        Title="XtermSharp.Net.Avalonia demo"
+        Width="900" Height="600"
+        Background="Black">
+    <!-- The control is mapped into Avalonia's default namespace as well, so
+         <TerminalControl/> works without declaring xmlns:xterm. -->
+    <xterm:TerminalControl x:Name="Terminal" FontFamily="JetBrains Mono" />
+</Window>

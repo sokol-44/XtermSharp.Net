@@ -8,6 +8,8 @@
     <OutputType>Exe</OutputType>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <RootNamespace>XtermSharp.Net.Avalonia.Tests</RootNamespace>
+    <!-- Roll net8.0 test hosts onto the installed .NET 10 runtime if 8.0 is absent. -->
+    <RollForward>LatestMajor</RollForward>
   </PropertyGroup>
 
   <ItemGroup>
