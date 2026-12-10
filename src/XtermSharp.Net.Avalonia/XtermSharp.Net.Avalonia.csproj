@@ -1,15 +1,20 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    XtermSharp.Net.Avalonia — Avalonia control host for the XtermSharp.Net engine.
+    XtermSharp.Net.Avalonia - Avalonia control host for the XtermSharp.Net engine.
+
     Deliberately depends on Avalonia + Avalonia.Skia only (never Avalonia.Desktop
     or a theme package): the consuming app owns the windowing platform and theme.
+    The four bundled monospace faces ship as Avalonia resources so the control
+    renders on hosts without a usable system monospace font.
   -->
   <PropertyGroup>
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <RootNamespace>XtermSharp.Net.Avalonia</RootNamespace>
     <AssemblyName>XtermSharp.Net.Avalonia</AssemblyName>
     <Nullable>enable</Nullable>
+    <!-- Pointer-overload feed path: slice a rented buffer without copying. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
     <PackageId>XtermSharp.Net.Avalonia</PackageId>
     <Title>XtermSharp.Net.Avalonia</Title>
@@ -25,6 +30,29 @@
 
   <ItemGroup>
     <ProjectReference Include="..\XtermSharp.Net\XtermSharp.Net.csproj" />
+  </ItemGroup>
+
+  <!-- Bundled terminal faces (see Assets/Licenses). -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" Exclude="Assets/Licenses/**" />
+  </ItemGroup>
+
+  <!-- Font licenses ride along in the package so redistribution stays compliant. -->
+  <ItemGroup>
+    <None Include="Assets/Licenses/*.txt" Pack="true" PackagePath="licenses/" Visible="true" />
+  </ItemGroup>
+
+  <!-- Public API baseline: every public symbol must be declared in
+       PublicAPI.*.txt (RS0016/RS0017). Shipped file is populated at release. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
+  <!-- Headless render/input tests reach the control's internal geometry. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="XtermSharp.Net.Avalonia.Tests" />
   </ItemGroup>
 
 </Project>

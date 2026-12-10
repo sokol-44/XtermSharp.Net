@@ -1,0 +1,63 @@
+#nullable enable
+~override XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.Equals(object obj) -> bool
+~override XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.ToString() -> string
+override XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.GetHashCode() -> int
+override XtermSharp.Net.Avalonia.Controls.TerminalControl.Render(Avalonia.Media.DrawingContext! context) -> void
+static XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.operator !=(XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo left, XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo right) -> bool
+static XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.operator ==(XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo left, XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo right) -> bool
+static XtermSharp.Net.Avalonia.Fonts.FontCatalog.BundledFamilies.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static XtermSharp.Net.Avalonia.Fonts.FontCatalog.Clear() -> void
+static XtermSharp.Net.Avalonia.Fonts.FontCatalog.Register(string! family, System.Func<System.IO.Stream!>! streamFactory) -> void
+static XtermSharp.Net.Avalonia.Fonts.FontCatalog.RegisterBundledFonts() -> void
+static XtermSharp.Net.Avalonia.Fonts.FontCatalog.Resolve(string? family) -> SkiaSharp.SKTypeface?
+static XtermSharp.Net.Avalonia.Input.KeyMapper.MapKey(Avalonia.Input.KeyEventArgs! e, bool applicationCursorKeys, bool applicationKeypad = false) -> byte[]?
+static XtermSharp.Net.Avalonia.Input.KeyMapper.MapTextInput(string? text, Avalonia.Input.KeyModifiers modifiers) -> byte[]?
+XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo
+XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.Deconstruct(out int Index, out int Total) -> void
+XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.Equals(XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo other) -> bool
+XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.Index.get -> int
+XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.Index.init -> void
+XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.SearchMatchInfo() -> void
+XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.SearchMatchInfo(int Index, int Total) -> void
+XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.Total.get -> int
+XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.Total.init -> void
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.AcquireLock() -> object!
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.Attach(XtermSharp.Net.ITerminalTransport! transport) -> void
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.BellRang -> System.Action?
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.ClearScrollback() -> void
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.ClearSearch() -> void
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.ClipboardQueryRequested -> System.Action<string!>?
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.ClipboardWriteRequested -> System.Action<string!>?
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.ConsumeDirty() -> bool
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.CurrentSearchMatch.get -> XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo?
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.Dispose() -> void
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.FindNext() -> XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo?
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.FindPrevious() -> XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo?
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.GetSearchHighlights() -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<(int Row, int StartCol, int EndCol)>!>!
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.MarkBufferChanged() -> void
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.MarkDirty() -> void
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.NotifyViewportResized(int columns, int rows, int widthPixels, int heightPixels) -> void
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.SearchText(string! text) -> int
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.SendClipboardQueryResponse(string! selection, string? text) -> void
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.SendUserInput(System.ReadOnlySpan<byte> utf8OrVtBytes) -> void
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.StateChanged -> System.Action?
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.Terminal.get -> XtermSharp.Net.Terminal!
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.TerminalBridge() -> void
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.TerminalBridge(XtermSharp.Net.ITerminalTransport! transport) -> void
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.TerminalBridge(XtermSharp.Net.TerminalOptions? options) -> void
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.TitleChanged -> System.Action<string!>?
+XtermSharp.Net.Avalonia.Bridge.TerminalBridge.Write(System.ReadOnlySpan<byte> data) -> void
+XtermSharp.Net.Avalonia.Controls.TerminalControl
+XtermSharp.Net.Avalonia.Controls.TerminalControl.CopySelectionAsync() -> System.Threading.Tasks.Task!
+XtermSharp.Net.Avalonia.Controls.TerminalControl.FontFamily.get -> string!
+XtermSharp.Net.Avalonia.Controls.TerminalControl.FontFamily.set -> void
+XtermSharp.Net.Avalonia.Controls.TerminalControl.FontSize.get -> double
+XtermSharp.Net.Avalonia.Controls.TerminalControl.FontSize.set -> void
+XtermSharp.Net.Avalonia.Controls.TerminalControl.PasteAsync() -> System.Threading.Tasks.Task!
+XtermSharp.Net.Avalonia.Controls.TerminalControl.ResolvedFontDescription.get -> string!
+XtermSharp.Net.Avalonia.Controls.TerminalControl.SearchRequested -> System.Action?
+XtermSharp.Net.Avalonia.Controls.TerminalControl.TerminalControl(XtermSharp.Net.Avalonia.Bridge.TerminalBridge! bridge) -> void
+XtermSharp.Net.Avalonia.Controls.TerminalControl.ZoomRequested -> System.Action<int>?
+XtermSharp.Net.Avalonia.Fonts.FontCatalog
+XtermSharp.Net.Avalonia.Input.KeyMapper

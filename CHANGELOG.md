@@ -9,6 +9,13 @@ changelog is curated per release.
 
 ## [Unreleased]
 
+### Added
+
+- `XtermSharp.Net.Avalonia` now ships the four terminal faces as Avalonia
+  resources (`Assets/*.ttf`) and registers them automatically, so a host that
+  drops `TerminalControl` into a window needs no font setup. Licenses ride along
+  in the package under `licenses/`.
+
 ## [0.1.0] — first public release (in preparation)
 
 The first release of XtermSharp.Net as a standalone, MIT-licensed repository.

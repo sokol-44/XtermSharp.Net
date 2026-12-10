@@ -74,6 +74,23 @@ Post-import work (packaging, modernized project files, namespace and visibility
 changes, tests, tooling) is recorded in `CHANGELOG.md`. The engine bodies
 themselves remain attributable to the pinned upstream revision above.
 
+## Bundled fonts
+
+`XtermSharp.Net.Avalonia` embeds four monospace faces as Avalonia resources and
+registers them through `FontCatalog`; their licenses ship inside the package
+(`licenses/` in the `.nupkg`) and in the repository under
+`src/XtermSharp.Net.Avalonia/Assets/Licenses/`.
+
+| Face | File | License |
+| --- | --- | --- |
+| Inconsolata | `Assets/Inconsolata.ttf` | SIL Open Font License 1.1 (Copyright 2006 The Inconsolata Project Authors) |
+| JetBrains Mono | `Assets/JetBrainsMono-Regular.ttf` | SIL Open Font License 1.1 (Copyright 2020 The JetBrains Mono Project Authors) |
+| Source Code Pro | `Assets/SourceCodePro-Regular.ttf` | SIL Open Font License 1.1 (Copyright 2023 Adobe, Reserved Font Name 'Source') |
+| Fixedsys Excelsior 3.01 | `Assets/FSEX301.ttf` | Public domain / CC0 (Darien Valentine; upstream `github.com/kika/fixedsys`) |
+
+The fonts are redistributed unmodified. They are not part of the MIT-licensed
+source code; the licenses above govern them.
+
 ## Runtime dependencies
 
 | Dependency | Version | License | Used by |
