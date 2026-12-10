@@ -24,6 +24,11 @@ changelog is curated per release.
   sequence table.
 - `samples/XtermSharp.Net.Avalonia.Demo`: minimal `Avalonia.Desktop` host that
   attaches an in-process echo transport (no SSH, no PTY).
+- `docs/`: `architecture.md` (packages, data flow, threading, API boundary),
+  `terminal-compatibility.md` (sequence/report matrix, default options, security
+  posture, gaps), `history-import.md` (upstream SHA, splice recipe, verification
+  evidence) and `vttest.md` (vttest procedure and score sheet, measurement
+  pending).
 
 ## [0.1.0] — first public release (in preparation)
 

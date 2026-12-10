@@ -119,6 +119,11 @@ Keyboard and mouse travel the other way: `KeyMapper` and
 `Terminal.EncodeMouseButton`/`SendEvent` produce VT bytes that the host writes
 back to the PTY. The engine never performs I/O itself.
 
+Deeper documentation: [docs/architecture.md](docs/architecture.md) (module map,
+threading contract, API boundary), [docs/terminal-compatibility.md](docs/terminal-compatibility.md)
+(sequence and report matrix), [docs/history-import.md](docs/history-import.md)
+(provenance and splice) and [docs/vttest.md](docs/vttest.md) (score sheet).
+
 ## Usage
 
 ### Headless engine
