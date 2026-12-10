@@ -43,9 +43,9 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
 
-    <!-- API compatibility: enabled from the first release; the baseline is set only after
-         v0.1.0 is published on NuGet.org (see docs/history-import.md). -->
+    <!-- API compatibility: baseline set after stable v0.2.0 publish (NuGet.org). -->
     <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>0.2.0</PackageValidationBaselineVersion>
 
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
