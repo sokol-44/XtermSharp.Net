@@ -44,6 +44,7 @@
   <!-- Minimized fuzz crash seeds replayed by the Fuzz regression tests. -->
   <ItemGroup>
     <None Include="Fixtures\FuzzCorpus\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fixtures\VisualCorpus\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

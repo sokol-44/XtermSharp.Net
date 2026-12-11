@@ -152,5 +152,119 @@ public sealed class ReflowTests
         for (int y = 0; y < h.Rows; y++) all += RowText(h, y);
         Assert.Equal("漢字漢字漢字", all);
     }
+
+    [Fact]
+    public void Resize_CaptureSizeSteps_80x24_145x43_153x43_PreserveLogicalText()
+    {
+        // Mirrors visual-errors/lorem_ipsum_test capture geometry (80x24 default, widened to ~145/153, narrowed back).
+        var h = Create(80, 24);
+        const string latin = "Lorem ipsum dolor sit amet, consectetur adipisci elit, sed eiusmod tempor incidunt ut labore et dolore magna aliqua.";
+        const string polish = "Przykładowy akapit wypełniający pozwala szybko sprawdzić wygląd układu, wysokość linii oraz zachowanie nagłówków na mniejszych ekranach.";
+        const string cyrillic = "Примерный текстовый абзац помогает быстро проверить, как макет отображается на экране после переноса строк и изменения размеров контейнера.";
+        h.Feed(latin);
+        h.Feed("\r\n");
+        h.Feed(polish);
+        h.Feed("\r\n");
+        h.Feed(cyrillic);
+
+        string Joined()
+        {
+            var sb = new StringBuilder();
+            for (int y = 0; y < h.Rows; y++)
+            {
+                var line = h.Line(y);
+                if (line == null) continue;
+                // IsWrapped=true means this row is a continuation of the previous row.
+                if (y > 0 && !line.IsWrapped)
+                    sb.Append('\n');
+                sb.Append(line.TranslateToString(trimRight: true).ToString());
+            }
+            return sb.ToString();
+        }
+
+        h.Terminal.Resize(145, 43);
+        var wide145 = Joined();
+        Assert.Contains("consectetur adipisci elit", wide145);
+        Assert.Contains("wygląd układu", wide145);
+        Assert.True(wide145.Contains("отображается на экране"), "missing cyrillic after 145x43. joined=" + wide145);
+
+        h.Terminal.Resize(80, 24);
+        var narrow80 = Joined();
+        Assert.True(narrow80.Contains("consectetur adipisci elit"), "missing latin after 80x24. joined=" + narrow80);
+        Assert.True(narrow80.Contains("wygląd układu"), "missing polish after 80x24. joined=" + narrow80);
+        Assert.True(narrow80.Contains("отображается на экране"), "missing cyrillic after 80x24. joined=" + narrow80);
+
+        h.Terminal.Resize(153, 43);
+        var wide153 = Joined();
+        Assert.Contains("consectetur adipisci elit", wide153);
+        Assert.Contains("wygląd układu", wide153);
+        Assert.Contains("отображается на экране", wide153);
+
+        h.Terminal.Resize(80, 24);
+        var narrowAgain = Joined();
+        Assert.Contains("consectetur adipisci elit", narrowAgain);
+        Assert.Contains("wygląd układu", narrowAgain);
+        Assert.Contains("отображается на экране", narrowAgain);
+        Assert.DoesNotContain("\uFFFD", narrowAgain);
+
+        // No stray non-space cleared-tail cells on visible rows.
+        for (int y = 0; y < h.Rows; y++)
+        {
+            var line = h.Line(y);
+            if (line == null) continue;
+            var text = line.TranslateToString(trimRight: true).ToString() ?? string.Empty;
+            for (int x = text.Length; x < line.Length; x++)
+            {
+                var cell = line[x];
+                Assert.True(cell.IsEmpty || cell.Text == " ", $"row {y} col {x} stale after size steps: '{cell.Text}' ({cell.Code})");
+            }
+        }
+    }
+
+    [Fact]
+    public void Resize_CaptureSizeStep_178x54_V3_PreservesMixedScriptLine()
+    {
+        // Mirrors visual-errors/lorem_ipsum_test-v3 (PuTTY Fixedsys 178x54 baseline): wide ruler/Latin line survives resize round-trip.
+        var h = Create(178, 54);
+        const string ruler = "01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678";
+        const string latin = "Lorem ipsum dolor sit amet, consectetur adipisci elit, sed eiusmod tempor incidunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur.";
+        h.Feed(ruler);
+        h.Feed("\r\n");
+        h.Feed(latin);
+
+        h.Terminal.Resize(120, 40);
+        h.Terminal.Resize(178, 54);
+
+        var row0 = RowText(h, 0);
+        var row1 = RowText(h, 1);
+        var joined = row0 + row1 + RowText(h, 2) + RowText(h, 3);
+        Assert.StartsWith("012345678901234567890", row0);
+        Assert.Contains("Lorem ipsum dolor sit amet", joined);
+        Assert.Contains("ea commodi consequatur.", joined);
+        Assert.DoesNotContain("\uFFFD", joined);
+    }
+
+    [Fact]
+    public void Resize_BoxDrawingAndCjk_Smoke_NoCorruption()
+    {
+        // Deterministic smoke for visual-errors v3 box-drawing/CJK classes (not a PuTTY-bug parity case).
+        var h = Create(40, 8);
+        h.Feed("┌──────────┐ 漢字\r\n");
+        h.Feed("│ box draw │ かな\r\n");
+        h.Feed("└──────────┘ テスト");
+
+        h.Terminal.Resize(20, 8);
+        h.Terminal.Resize(40, 8);
+
+        var all = string.Empty;
+        for (int y = 0; y < h.Rows; y++) all += RowText(h, y) + "\n";
+        Assert.Contains("┌──────────┐", all);
+        Assert.Contains("│ box draw │", all);
+        Assert.Contains("└──────────┘", all);
+        Assert.Contains("漢字", all);
+        Assert.Contains("かな", all);
+        Assert.Contains("テスト", all);
+        Assert.DoesNotContain("\uFFFD", all);
+    }
 }
 

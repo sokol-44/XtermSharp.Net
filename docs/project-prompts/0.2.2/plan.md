@@ -56,3 +56,25 @@ Prompt/spec: `../0.2.2-visual-reflow-erase-regressions.md`.
 ## Dependencies / handoff
 - CsSshClient.net issue #1 integration (actual PTY resize on tab attach/startup via `SshTerminalTransportAdapter`/VM) requires Desktop-side change; coordinate after/alongside Task 6 contract.
 - Desktop visual golden harness remains CsSshClient.net 0.1.14 scope; this plan supplies engine/control regressions and fixtures.
+
+## Outcomes (2026-06-10)
+
+### Completed (XtermSharp.Net / XtermSharp.Net.Avalonia)
+- **#2 engine reflow (fixed):** ReflowNarrower/ReflowWider/Buffer.Resize corrected for narrow rejoin, cursor remap, wrapped-line length/trim underflow, and full stale-tail clearing. Added ReflowTests covering narrow rejoin, narrow->wide->narrow round-trip (ASCII/PL/Cyrillic/CJK text), cleared-tail invariant, cursor-on-wrapped-line + scrollback edge, CJK wide-char no-split, and capture-like size steps 80x24 <-> 145x43/153x43 and 178x54 v3 case.
+- **#2/#3 deferred-wrap safety (fixed):** InputHandler.Print clamps stale pending-wrap (allows only legitimate DECAWM right-edge pending wrap); Buffer.ClampPendingWrap() normalizes pending wrap before cursor/erase/edit ops (Index/ReverseIndex, CUU/CUD/CUF/CUB/CBT/HT, ED/EL). Prevented regression on t0006-IND/t0056-ED.
+- **#3 erase/edit coverage:** EraseEditingTests covers BS left/no-erase, BS at col 0, shell BS SP BS erase pattern, EL0/EL1, CHA+EL redraw, CUU/CUD+CHA+EL redraw, ECH. No engine Backspace semantic change required by reproduced cases.
+- **#1 Avalonia initial-resize contract (fixed, control side):** TerminalControl ignores degenerate 0x0/sub-cell arrange passes, resets reported size on attach/detach, invalidates arrange on attach and font-metric changes, and MeasureOverride no longer biases layout to 80x24. TerminalControlTests added for degenerate arrange and first real arrange reporting actual size.
+- **#2 render-side guard (minimal):** renderer defensively treats out-of-range line cells as default to avoid last-cell smear; full-bounds clear/two-pass order retained. ResizeRenderTests added for 256-color SGR background (48;5;196), greyscale ramp (232/255), and narrow-resize gutter/background no-stale-pixel assertion. Engine box-drawing/CJK smoke added (ReflowTests.Resize_BoxDrawingAndCjk_Smoke_NoCorruption).
+- **Fixtures:** 	ests/XtermSharp.Net.Tests/Fixtures/VisualCorpus/ (manifest + text/escape fixtures derived from Temporary-todo/visual-errors/*).
+
+### Verification (from XtermSharp.Net/)
+- dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug -f net10.0 => 96 passed, 0 failed.
+- dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Release -f net10.0 => 96 passed, 0 failed.
+- dotnet test tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj -c Debug -f net10.0 => 99 passed, 1 skipped, 0 failed.
+- dotnet test tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj -c Release -f net10.0 => 96 passed, 1 skipped, 0 failed (pre-latest-test-add run; no Avalonia code changed after).
+
+### Remaining risks / not in this repo
+- **#1 end-to-end (CsSshClient.net handoff):** Desktop/session host must send PTY window-change on SSH connect/attach/re-attach using the real control grid size (not 80x24) once known. Handle "PTY ready before first arrange" and "arrange before PTY ready" by resending on first real resize. TerminalBridge.NotifyViewportResized already forwards real grid changes to transport; no public generation/viewport API was added.
+- **#2 visual confirmation:** engine reflow and render guards are covered by deterministic tests, but no pixel-golden corpus/harness exists in this repo. Full visual confirmation remains in CsSshClient.net 0.1.14 (Windows-first golden harness).
+- **#3 PSReadLine exact bytes:** tests cover common EL/CHA/ECH/CUU/CUD/BS-space-BS patterns; if a real PSReadLine/readline byte sequence still reproduces, capture bytes and add a focused sequence test.
+- **PuTTY parity caveat:** do not encode known PuTTY defects as expected (Arabic shaping/BiDi, Thai combining).
