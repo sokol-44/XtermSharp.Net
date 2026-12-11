@@ -656,6 +656,9 @@ namespace XtermSharp.Net
         internal void Index()
         {
             var buffer = ActiveBuffer;
+            // Pending-wrap (X == right+1) must be resolved to a real column before
+            // vertical movement; otherwise the next Print() double-wraps (t0006-IND).
+            buffer.ClampPendingWrap();
             var newY = buffer.Y + 1;
             if (newY > buffer.ScrollBottom)
             {
@@ -665,9 +668,6 @@ namespace XtermSharp.Net
             {
                 buffer.Y = newY;
             }
-            // If the end of the line is hit, prevent this action from wrapping around to the next line.
-            if (buffer.X > Cols)
-                buffer.X--;
         }
 
         internal void Scroll(bool isWrapped = false)
@@ -1132,6 +1132,8 @@ namespace XtermSharp.Net
         internal void ReverseIndex()
         {
             var buffer = ActiveBuffer;
+            // Pending-wrap is a print-state, not a real cursor column.
+            buffer.ClampPendingWrap();
 
             if (buffer.Y == buffer.ScrollTop)
             {
@@ -1189,6 +1191,7 @@ namespace XtermSharp.Net
         public void CursorUp(int rows)
         {
             var buffer = ActiveBuffer;
+            buffer.ClampPendingWrap();
             var top = buffer.ScrollTop;
 
             if (buffer.Y < top)
@@ -1208,6 +1211,7 @@ namespace XtermSharp.Net
         public void CursorDown(int rows)
         {
             var buffer = ActiveBuffer;
+            buffer.ClampPendingWrap();
             var bottom = buffer.ScrollBottom;
 
             // When the cursor starts below the scroll region, CUD moves it down to the
@@ -1223,10 +1227,6 @@ namespace XtermSharp.Net
                 buffer.Y = bottom;
             else
                 buffer.Y = newY;
-
-            // If the end of the line is hit, prevent this action from wrapping around to the next line.
-            if (buffer.X >= Cols)
-                buffer.X--;
         }
 
         /// <summary>
@@ -1235,6 +1235,7 @@ namespace XtermSharp.Net
         public void CursorForward(int cols)
         {
             var buffer = ActiveBuffer;
+            buffer.ClampPendingWrap();
             var right = MarginMode ? buffer.MarginRight : buffer.Cols - 1;
 
             if (buffer.X > right)
@@ -1250,11 +1251,12 @@ namespace XtermSharp.Net
         }
 
         /// <summary>
-        /// Moves the cursor forward by cols
+        /// Moves the cursor backward by cols
         /// </summary>
         public void CursorBackward(int cols)
         {
             var buffer = ActiveBuffer;
+            buffer.ClampPendingWrap();
 
             // What is our left margin - depending on the settings.
             var left = MarginMode ? buffer.MarginLeft : 0;
@@ -1278,6 +1280,7 @@ namespace XtermSharp.Net
         public void CursorBackwardTab(int tabs)
         {
             var buffer = ActiveBuffer;
+            buffer.ClampPendingWrap();
             // Same clamp as CursorForwardTab (0.1.5 fuzz finding): at most
             // Cols tab stops exist; beyond that PreviousTabStop pins at 0.
             tabs = Math.Min(Math.Max(tabs, 1), buffer.Cols);

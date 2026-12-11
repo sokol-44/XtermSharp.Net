@@ -56,13 +56,9 @@ namespace XtermSharp.Net
                     nextLine = lines[++i];
                 }
 
-                // If these lines contain the cursor don't touch them, the program will handle fixing up wrapped
-                // lines with the cursor
-                if (bufferAbsoluteY >= y && bufferAbsoluteY < i)
-                {
-                    y += wrappedLines.Count - 1;
-                    continue;
-                }
+                // NOTE(0.2.2): do not skip groups containing the cursor. Skipping left
+                // wrapped fragments un-unwrapped after width increase (visual-errors #2
+                // round-trip). Cursor remap is handled by clamping in Buffer.Resize.
 
                 // Copy buffer data to new locations
                 int destLineIndex = 0;

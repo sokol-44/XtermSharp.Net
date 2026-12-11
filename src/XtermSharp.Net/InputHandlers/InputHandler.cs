@@ -646,6 +646,7 @@ namespace XtermSharp.Net
 		//
 		void Tab()
 		{
+			terminal.ActiveBuffer.ClampPendingWrap();
 			var originalX = terminal.ActiveBuffer.X;
 			terminal.ActiveBuffer.X = terminal.ActiveBuffer.NextTabStop();
 			if (terminal.Options.ScreenReaderMode)
@@ -1344,6 +1345,8 @@ namespace XtermSharp.Net
 		{
 			var p = pars.Length == 0 ? 0 : pars[0];
 			var buffer = terminal.ActiveBuffer;
+			// Pending-wrap is not a real cell; erase operates on the last column.
+			buffer.ClampPendingWrap();
 			switch (p)
 			{
 				case 0:
@@ -1375,6 +1378,8 @@ namespace XtermSharp.Net
 		{
 			var p = pars.Length == 0 ? 0 : pars[0];
 			var buffer = terminal.ActiveBuffer;
+			// Pending-wrap is not a real cell; erase operates on the last column.
+			buffer.ClampPendingWrap();
 			int j;
 			switch (p)
 			{
@@ -1541,9 +1546,15 @@ namespace XtermSharp.Net
 			// hostile CSI can park X past the row (DECCOLM shrink) OR negative;
 			// clamp before printing. Also re-clamp per glyph below when the
 			// effective right margin is narrower than the line (stale MarginRight).
+			// Allow X == bufferRow.Length only as a legitimate DECAWM pending-wrap
+			// position (cursor advanced past last column after printing there).
 			if (buffer.X < 0) buffer.X = 0;
-			if (buffer.X >= bufferRow.Length && bufferRow.Length > 0)
-				buffer.X = bufferRow.Length - 1;
+			if (bufferRow.Length > 0)
+			{
+				var maxStartX = wrapAroundMode ? bufferRow.Length : bufferRow.Length - 1;
+				if (buffer.X > maxStartX)
+					buffer.X = bufferRow.Length - 1;
+			}
 			if (buffer.Y < 0 || buffer.Y >= buffer.Rows)
 			{
 				buffer.Y = Math.Min(buffer.Rows - 1, Math.Max(0, buffer.Y));
@@ -1703,8 +1714,10 @@ namespace XtermSharp.Net
 				if (right > bufferRow.Length - 1)
 					right = bufferRow.Length - 1;
 				// Stale cursor beyond the (narrower) margin: pull it back so the
-				// write below cannot index out of bounds.
-				if (buffer.X > right)
+				// write below cannot index out of bounds. Allow X == right + 1 only as
+				// a legitimate DECAWM pending-wrap position.
+				int maxLoopX = wrapAroundMode ? right + 1 : right;
+				if (buffer.X > maxLoopX)
 					buffer.X = right;
 				if (buffer.X + chWidth - 1 > right)
 				{

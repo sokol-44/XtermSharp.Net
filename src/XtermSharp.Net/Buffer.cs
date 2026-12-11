@@ -200,6 +200,24 @@ namespace XtermSharp.Net
         }
 
         /// <summary>
+        /// Normalizes a deferred-wrap/pending-wrap cursor (X == right+1) to the real
+        /// rightmost column. Non-printing cursor/erase operations must operate on a
+        /// real cell; leaving X past the margin causes off-by-one erase/index bugs.
+        /// </summary>
+        internal void ClampPendingWrap()
+        {
+            int right = Terminal.MarginMode ? MarginRight : (Cols - 1);
+            if (right > Cols - 1)
+                right = Cols - 1;
+            if (right < 0)
+                right = 0;
+            if (X > right)
+                X = right;
+            if (X < 0)
+                X = 0;
+        }
+
+        /// <summary>
         /// Fills the buffer's viewport with blank lines.
         /// </summary>
         public void FillViewportRows(int? attribute = null)
@@ -313,15 +331,13 @@ namespace XtermSharp.Net
                     lines.MaxLength = newMaxLength;
                 }
 
-                // Make sure that the cursor stays on screen
-                X = Math.Min(X, newCols - 1);
+                // Make sure that the cursor stays on screen. Keep X unclamped here when
+                // shrinking so reflow can remap the pre-resize cursor column; clamp after.
                 Y = Math.Min(Y, newRows - 1);
                 if (addToY != 0)
                 {
                     Y += addToY;
                 }
-
-                SavedX = Math.Min(SavedX, newCols - 1);
 
                 ScrollTop = 0;
             }
@@ -331,14 +347,18 @@ namespace XtermSharp.Net
             if (IsReflowEnabled)
             {
                 this.Reflow(newCols, newRows);
+            }
 
-                // Trim the end of the line off if cols shrunk
-                if (cols > newCols)
+            // Clamp cursor after reflow (reflow may remap X/Y when width changes).
+            X = Math.Max(0, Math.Min(X, newCols - 1));
+            SavedX = Math.Min(SavedX, newCols - 1);
+
+            // Trim the end of the line off if cols shrunk
+            if (cols > newCols)
+            {
+                for (int i = 0; i < lines.MaxLength; i++)
                 {
-                    for (int i = 0; i < lines.MaxLength; i++)
-                    {
-                        lines[i]?.Resize(newCols, CharData.Null);
-                    }
+                    lines[i]?.Resize(newCols, CharData.Null);
                 }
             }
 
@@ -515,3 +535,4 @@ namespace XtermSharp.Net
             lines[lineIndex].TranslateToString(trimRight, startColumn, endColumn).ToString();
     }
 }
+

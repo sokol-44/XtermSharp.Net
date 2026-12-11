@@ -24,7 +24,7 @@ public sealed class ReflowTests
         return line.TranslateToString(trimRight: true).ToString() ?? string.Empty;
     }
 
-    [Fact(Skip = "0.2.2 #2: narrow reflow content corruption still under investigation")]
+    [Fact]
     public void Narrow_RewrapsLongLineWithoutOrphanStubs()
     {
         // 20 cols: one long logical line wraps into 2 physical rows.
@@ -43,7 +43,7 @@ public sealed class ReflowTests
         Assert.Equal(string.Empty, RowText(h, 3));
     }
 
-    [Fact(Skip = "0.2.2 #2: narrow reflow content corruption still under investigation")]
+    [Fact]
     public void NarrowThenWide_RoundTripPreservesLogicalLine()
     {
         var h = Create(20, 6);
@@ -60,7 +60,7 @@ public sealed class ReflowTests
         Assert.Equal(string.Empty, RowText(h, 3));
     }
 
-    [Fact(Skip = "0.2.2 #2: narrow reflow content corruption still under investigation")]
+    [Fact]
     public void Narrow_ClearsTrailingCellsAfterReflow()
     {
         // Regression: after reflow, old tail chars must not remain in cells beyond new line length.
@@ -91,7 +91,7 @@ public sealed class ReflowTests
         }
     }
 
-    [Fact(Skip = "0.2.2 #2: narrow reflow content corruption still under investigation")]
+    [Fact]
     public void Narrow_RejoinsWrappedLines_NoSplitWordFragments()
     {
         // Simulates the lorem_ipsum_test.sh case: text wrapped at 39 cols then narrowed.
@@ -119,7 +119,7 @@ public sealed class ReflowTests
         Assert.Contains("adipisci elit, sed eiusmod", rebuilt);
     }
 
-    [Fact(Skip = "0.2.2 #2: narrow reflow content corruption still under investigation")]
+    [Fact]
     public void Narrow_CjkWideChars_DoNotSplitGlyphCells()
     {
         // CJK chars are width 2. Narrowing must not split a wide glyph across lines.
@@ -153,3 +153,4 @@ public sealed class ReflowTests
         Assert.Equal("漢字漢字漢字", all);
     }
 }
+

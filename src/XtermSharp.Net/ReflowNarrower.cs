@@ -16,6 +16,7 @@ namespace XtermSharp.Net
             // batched up and only committed once
             List<InsertionSet> toInsert = new List<InsertionSet>();
             int countToInsert = 0;
+            int deferredPops = 0;
 
             // Go backwards as many lines may be trimmed and this will avoid considering them
             for (int y = Buffer.Lines.Length - 1; y >= 0; y--)
@@ -37,18 +38,29 @@ namespace XtermSharp.Net
                     wrappedLines.Insert(0, nextLine);
                 }
 
-                // If these lines contain the cursor don't touch them, the program will handle fixing up
-                // wrapped lines with the cursor
-                int absoluteY = Buffer.YBase + Buffer.Y;
-
-                if (absoluteY >= y && absoluteY < y + wrappedLines.Count)
-                {
-                    continue;
-                }
-
-                int lastLineLength = wrappedLines[wrappedLines.Count - 1].GetTrimmedLength();
+                int origCount = wrappedLines.Count;
+                int lastLineLength = wrappedLines[origCount - 1].GetTrimmedLength();
                 int[] destLineLengths = GetNewLineLengths(wrappedLines, oldCols, newCols);
-                int linesToAdd = destLineLengths.Length - wrappedLines.Count;
+                if (destLineLengths.Length == 0)
+                {
+                    destLineLengths = new int[] { 0 };
+                }
+                int linesToAdd = destLineLengths.Length - origCount;
+
+                // Track cursor if it resides within this wrapped line group
+                int absoluteY = Buffer.YBase + Buffer.Y;
+                bool cursorInGroup = absoluteY >= y && absoluteY < y + origCount;
+                int cursorOffset = 0;
+                if (cursorInGroup)
+                {
+                    int cursorRelY = absoluteY - y;
+                    for (int i = 0; i < cursorRelY; i++)
+                    {
+                        cursorOffset += GetWrappedLineTrimmedLength(wrappedLines, i, oldCols);
+                    }
+                    int maxCurLineLen = GetWrappedLineTrimmedLength(wrappedLines, cursorRelY, oldCols);
+                    cursorOffset += Math.Min(Math.Max(Buffer.X, 0), maxCurLineLen);
+                }
 
                 int trimmedLines;
                 if (Buffer.YBase == 0 && Buffer.Y != Buffer.Lines.Length - 1)
@@ -73,7 +85,7 @@ namespace XtermSharp.Net
                 {
                     toInsert.Add(new InsertionSet
                     {
-                        Start = y + wrappedLines.Count + countToInsert,
+                        Start = y + origCount,
                         Lines = newLines.ToArray()
                     });
 
@@ -85,18 +97,32 @@ namespace XtermSharp.Net
                 // Copy buffer data to new locations, this needs to happen backwards to do in-place
                 int destLineIndex = destLineLengths.Length - 1; // Math.floor(cellsNeeded / newCols);
                 int destCol = destLineLengths[destLineIndex]; // cellsNeeded % newCols;
-                if (destCol == 0)
+                if (destCol == 0 && destLineIndex > 0)
                 {
                     destLineIndex--;
                     destCol = destLineLengths[destLineIndex];
                 }
 
-                int srcLineIndex = wrappedLines.Count - linesToAdd - 1;
+                int srcLineIndex = origCount - 1;
                 int srcCol = lastLineLength;
-                while (srcLineIndex >= 0)
+                while (srcLineIndex >= 0 && destLineIndex >= 0 && destCol > 0)
                 {
+                    if (srcCol == 0)
+                    {
+                        srcLineIndex--;
+                        if (srcLineIndex < 0)
+                            break;
+                        srcCol = GetWrappedLineTrimmedLength(wrappedLines, srcLineIndex, oldCols);
+                        continue;
+                    }
+
                     int cellsToCopy = Math.Min(srcCol, destCol);
-                    wrappedLines[destLineIndex].CopyCellsFrom(wrappedLines[srcLineIndex], srcCol - cellsToCopy, destCol - cellsToCopy, cellsToCopy);
+                    wrappedLines[destLineIndex].CopyCellsFrom(
+                        wrappedLines[srcLineIndex],
+                        srcCol - cellsToCopy,
+                        destCol - cellsToCopy,
+                        cellsToCopy);
+
                     destCol -= cellsToCopy;
                     if (destCol == 0)
                     {
@@ -109,8 +135,8 @@ namespace XtermSharp.Net
                     if (srcCol == 0)
                     {
                         srcLineIndex--;
-                        int wrappedLinesIndex = Math.Max(srcLineIndex, 0);
-                        srcCol = GetWrappedLineTrimmedLength(wrappedLines, wrappedLinesIndex, oldCols);
+                        if (srcLineIndex >= 0)
+                            srcCol = GetWrappedLineTrimmedLength(wrappedLines, srcLineIndex, oldCols);
                     }
                 }
 
@@ -121,8 +147,9 @@ namespace XtermSharp.Net
                 for (int i = 0; i < wrappedLines.Count; i++)
                 {
                     var line = wrappedLines[i];
-                    var limit = Math.Min(newCols, line.Length);
-                    for (int c = destLineLengths[i]; c < limit; c++)
+                    int keep = i < destLineLengths.Length ? destLineLengths[i] : 0;
+                    int limit = Math.Min(newCols, line.Length);
+                    for (int c = keep; c < limit; c++)
                     {
                         line[c] = CharData.Null;
                     }
@@ -137,7 +164,7 @@ namespace XtermSharp.Net
                         if (Buffer.Y < newRows - 1)
                         {
                             Buffer.Y++;
-                            Buffer.Lines.Pop();
+                            deferredPops++;
                         }
                         else
                         {
@@ -160,140 +187,136 @@ namespace XtermSharp.Net
                     }
                 }
 
+                // Restore mapped cursor coordinates if cursor belonged to this wrapped group
+                if (cursorInGroup)
+                {
+                    int remaining = cursorOffset;
+                    int newRelY = destLineLengths.Length - 1;
+                    int newX = destLineLengths[newRelY];
+                    for (int d = 0; d < destLineLengths.Length; d++)
+                    {
+                        int dLen = destLineLengths[d];
+                        if (remaining < dLen || d == destLineLengths.Length - 1)
+                        {
+                            newRelY = d;
+                            newX = Math.Min(remaining, newCols);
+                            break;
+                        }
+                        remaining -= dLen;
+                    }
+
+                    int newAbsY = y + newRelY - trimmedLines;
+                    Buffer.Y = Math.Max(0, Math.Min(newRows - 1, newAbsY - Buffer.YBase));
+                    Buffer.X = Math.Max(0, Math.Min(newCols - 1, newX));
+                }
+
                 Buffer.SavedY = Math.Min(Buffer.SavedY + linesToAdd, Buffer.YBase + newRows - 1);
             }
 
             Rearrange(toInsert, countToInsert);
 
+            while (deferredPops-- > 0 && Buffer.Lines.Length > newRows)
+            {
+                Buffer.Lines.Pop();
+            }
         }
 
         void Rearrange(List<InsertionSet> toInsert, int countToInsert)
         {
-            // Rearrange lines in the buffer if there are any insertions, this is done at the end rather
-            // than earlier so that it's a single O(n) pass through the buffer, instead of O(n^2) from many
-            // costly calls to CircularList.splice.
-            if (toInsert.Count > 0)
+            if (toInsert.Count == 0 || countToInsert <= 0)
+                return;
+
+            int oldLen = Buffer.Lines.Length;
+            int totalLen = oldLen + countToInsert;
+            int trimmed = Math.Max(0, totalLen - Buffer.Lines.MaxLength);
+            int finalLen = totalLen - trimmed;
+
+            BufferLine[] merged = new BufferLine[totalLen];
+            int srcIdx = 0;
+            int dstIdx = 0;
+
+            // toInsert was collected bottom-to-top; iterate top-to-bottom so Start offsets align
+            for (int i = toInsert.Count - 1; i >= 0; i--)
             {
-                // Record buffer insert events and then play them back backwards so that the indexes are
-                // correct
-                List<int> insertEvents = new List<int>();
-
-                // Record original lines so they don't get overridden when we rearrange the list
-                CircularList<BufferLine> originalLines = new CircularList<BufferLine>(Buffer.Lines.MaxLength);
-                for (int i = 0; i < Buffer.Lines.Length; i++)
+                InsertionSet set = toInsert[i];
+                while (srcIdx < set.Start && srcIdx < oldLen)
                 {
-                    originalLines.Push(Buffer.Lines[i]);
+                    merged[dstIdx++] = Buffer.Lines[srcIdx++];
                 }
-
-                int originalLinesLength = Buffer.Lines.Length;
-
-                int originalLineIndex = originalLinesLength - 1;
-                int nextToInsertIndex = 0;
-                InsertionSet nextToInsert = toInsert[nextToInsertIndex];
-                Buffer.Lines.Length = Math.Min(Buffer.Lines.MaxLength, Buffer.Lines.Length + countToInsert);
-
-                int countInsertedSoFar = 0;
-                for (int i = Math.Min(Buffer.Lines.MaxLength - 1, originalLinesLength + countToInsert - 1); i >= 0; i--)
+                for (int j = 0; j < set.Lines.Length; j++)
                 {
-                    if (!nextToInsert.IsNull && nextToInsert.Start > originalLineIndex + countInsertedSoFar)
+                    merged[dstIdx++] = set.Lines[j];
+                }
+            }
+            while (srcIdx < oldLen)
+            {
+                merged[dstIdx++] = Buffer.Lines[srcIdx++];
+            }
+
+            // If we trimmed from the top, adjust YBase/YDisp/SavedY to keep cursor/viewport stable.
+            if (trimmed > 0)
+            {
+                Buffer.YBase = Math.Max(0, Buffer.YBase - trimmed);
+                Buffer.YDisp = Math.Max(0, Buffer.YDisp - trimmed);
+                Buffer.SavedY = Math.Max(0, Buffer.SavedY - trimmed);
+            }
+
+            Buffer.Lines.Length = finalLen;
+            for (int i = 0; i < finalLen; i++)
+            {
+                Buffer.Lines[i] = merged[i + trimmed];
+            }
+        }
+
+        static int[] GetNewLineLengths(List<BufferLine> wrappedLines, int oldCols, int newCols)
+        {
+            List<int> newLineLengths = new List<int>();
+            int currentCol = 0;
+
+            for (int lineIdx = 0; lineIdx < wrappedLines.Count; lineIdx++)
+            {
+                BufferLine line = wrappedLines[lineIdx];
+                int srcLen = Math.Min(GetWrappedLineTrimmedLength(wrappedLines, lineIdx, oldCols), line.Length);
+
+                for (int col = 0; col < srcLen; col++)
+                {
+                    int w = line.GetWidth(col);
+                    if (w == 2 && newCols >= 2)
                     {
-                        // Insert extra lines here, adjusting i as needed
-                        for (int nextI = nextToInsert.Lines.Length - 1; nextI >= 0; nextI--)
+                        if (currentCol + 2 > newCols)
                         {
-                            Buffer.Lines[i--] = nextToInsert.Lines[nextI];
+                            newLineLengths.Add(currentCol);
+                            currentCol = 0;
                         }
 
-                        i++;
-
-                        // Create insert events for later
-                        //insertEvents.Add ({
-                        //	index: originalLineIndex + 1,
-                        //	amount: nextToInsert.newLines.length
-                        //});
-
-                        countInsertedSoFar += nextToInsert.Lines.Length;
-                        if (nextToInsertIndex < toInsert.Count - 1)
+                        currentCol += 2;
+                        // Skip the trailing width-0 spacer cell belonging to this wide character
+                        if (col + 1 < srcLen)
                         {
-                            nextToInsert = toInsert[++nextToInsertIndex];
+                            col++;
                         }
-                        else
+
+                        if (currentCol == newCols)
                         {
-                            nextToInsert = InsertionSet.Null;
+                            newLineLengths.Add(currentCol);
+                            currentCol = 0;
                         }
                     }
                     else
                     {
-                        Buffer.Lines[i] = originalLines[originalLineIndex--];
+                        currentCol++;
+                        if (currentCol == newCols)
+                        {
+                            newLineLengths.Add(currentCol);
+                            currentCol = 0;
+                        }
                     }
                 }
-
-                /*
-				// Update markers
-				let insertCountEmitted = 0;
-				for (let i = insertEvents.length - 1; i >= 0; i--) {
-					insertEvents [i].index += insertCountEmitted;
-					this.lines.onInsertEmitter.fire (insertEvents [i]);
-					insertCountEmitted += insertEvents [i].amount;
-				}
-
-				const amountToTrim = Math.max (0, originalLinesLength + countToInsert - this.lines.maxLength);
-				if (amountToTrim > 0) {
-					this.lines.onTrimEmitter.fire (amountToTrim);
-				}
-				*/
-            }
-        }
-
-        /// <summary>
-        /// Gets the new line lengths for a given wrapped line. The purpose of this function it to pre-
-        /// compute the wrapping points since wide characters may need to be wrapped onto the following line.
-        /// This function will return an array of numbers of where each line wraps to, the resulting array
-        /// will only contain the values `newCols` (when the line does not end with a wide character) and
-        /// `newCols - 1` (when the line does end with a wide character), except for the last value which
-        /// will contain the remaining items to fill the line.
-        /// Calling this with a `newCols` value of `1` will lock up.
-        /// </summary>
-        int[] GetNewLineLengths(List<BufferLine> wrappedLines, int oldCols, int newCols)
-        {
-            List<int> newLineLengths = new List<int>();
-
-            int cellsNeeded = 0;
-            for (int i = 0; i < wrappedLines.Count; i++)
-            {
-                cellsNeeded += GetWrappedLineTrimmedLength(wrappedLines, i, oldCols);
             }
 
-            // Use srcCol and srcLine to find the new wrapping point, use that to get the cellsAvailable and
-            // linesNeeded
-            int srcCol = 0;
-            int srcLine = 0;
-            int cellsAvailable = 0;
-            while (cellsAvailable < cellsNeeded)
+            if (currentCol > 0 || newLineLengths.Count == 0)
             {
-                if (cellsNeeded - cellsAvailable < newCols)
-                {
-                    // Add the final line and exit the loop
-                    newLineLengths.Add(cellsNeeded - cellsAvailable);
-                    break;
-                }
-
-                srcCol += newCols;
-                int oldTrimmedLength = GetWrappedLineTrimmedLength(wrappedLines, srcLine, oldCols);
-                if (srcCol > oldTrimmedLength)
-                {
-                    srcCol -= oldTrimmedLength;
-                    srcLine++;
-                }
-
-                bool endsWithWide = wrappedLines[srcLine].GetWidth(srcCol - 1) == 2;
-                if (endsWithWide)
-                {
-                    srcCol--;
-                }
-
-                int lineLength = endsWithWide ? newCols - 1 : newCols;
-                newLineLengths.Add(lineLength);
-                cellsAvailable += lineLength;
+                newLineLengths.Add(currentCol);
             }
 
             return newLineLengths.ToArray();
@@ -308,3 +331,6 @@ namespace XtermSharp.Net
         }
     }
 }
+
+
+

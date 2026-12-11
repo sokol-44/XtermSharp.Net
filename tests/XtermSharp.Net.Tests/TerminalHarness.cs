@@ -56,7 +56,7 @@ public sealed class TerminalHarness
     }
 
     /// <summary>The live engine behind this harness.</summary>
-    public Terminal Terminal { get; }
+    public Terminal Terminal => _terminal;
 
     /// <summary>Read-only line view at a viewport row (absolute index via <see cref="ITerminalBuffer.ViewportY"/>).</summary>
     public IBufferLine Line(int viewportRow) => _terminal.Buffer.GetLine(_terminal.Buffer.ViewportY + viewportRow);
