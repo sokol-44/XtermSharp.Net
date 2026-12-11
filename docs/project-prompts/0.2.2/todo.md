@@ -2,7 +2,7 @@
 
 Source plan: `plan.md`
 Spec: `../0.2.2-visual-reflow-erase-regressions.md`
-Master evidence/plan: `../../../Temporary-todo/visual-errors/visual-errors-test-plan.md`
+Master evidence/plan: `../../../../docs/work-items/20260610-2041-visual-reflow-erase/plan.md`
 
 ## Phase 1 - Engine reflow (#2)
 - [x] Add `ReflowTests` (or equivalent) for width decrease re-join: no orphan stub rows/fragments (`15 5` / split words / split CJK tails) after shrink.

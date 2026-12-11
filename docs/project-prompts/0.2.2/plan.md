@@ -1,9 +1,9 @@
 # 0.2.2 - Visual reflow/erase regressions (XtermSharp.Net)
 
 ## Overview
-Fix and lock regressions evidenced by `Temporary-todo/visual-errors/` (PuTTY baselines): engine width-decrease reflow corruption/stray cleared-cell artifacts (#2), engine history/edit erase corruption (#3), and XtermSharp.Net.Avalonia initial-size resize notification contract (#1 control side). Work is test-first where feasible; fixes are limited to proven behavior.
+Fix and lock regressions evidenced by `docs/work-items/20260610-2041-visual-reflow-erase/evidence/` (PuTTY baselines): engine width-decrease reflow corruption/stray cleared-cell artifacts (#2), engine history/edit erase corruption (#3), and XtermSharp.Net.Avalonia initial-size resize notification contract (#1 control side). Work is test-first where feasible; fixes are limited to proven behavior.
 
-Source of truth: `../../../Temporary-todo/visual-errors/visual-errors-test-plan.md`.
+Source of truth: `../../../../docs/work-items/20260610-2041-visual-reflow-erase/plan.md`.
 Prompt/spec: `../0.2.2-visual-reflow-erase-regressions.md`.
 
 ## Scope
@@ -65,7 +65,7 @@ Prompt/spec: `../0.2.2-visual-reflow-erase-regressions.md`.
 - **#3 erase/edit coverage:** EraseEditingTests covers BS left/no-erase, BS at col 0, shell BS SP BS erase pattern, EL0/EL1, CHA+EL redraw, CUU/CUD+CHA+EL redraw, ECH. No engine Backspace semantic change required by reproduced cases.
 - **#1 Avalonia initial-resize contract (fixed, control side):** TerminalControl ignores degenerate 0x0/sub-cell arrange passes, resets reported size on attach/detach, invalidates arrange on attach and font-metric changes, and MeasureOverride no longer biases layout to 80x24. TerminalControlTests added for degenerate arrange and first real arrange reporting actual size.
 - **#2 render-side guard (minimal):** renderer defensively treats out-of-range line cells as default to avoid last-cell smear; full-bounds clear/two-pass order retained. ResizeRenderTests added for 256-color SGR background (48;5;196), greyscale ramp (232/255), and narrow-resize gutter/background no-stale-pixel assertion. Engine box-drawing/CJK smoke added (ReflowTests.Resize_BoxDrawingAndCjk_Smoke_NoCorruption).
-- **Fixtures:** 	ests/XtermSharp.Net.Tests/Fixtures/VisualCorpus/ (manifest + text/escape fixtures derived from Temporary-todo/visual-errors/*).
+- **Fixtures:** 	ests/XtermSharp.Net.Tests/Fixtures/VisualCorpus/ (manifest + text/escape fixtures derived from docs/work-items/20260610-2041-visual-reflow-erase/evidence/*).
 
 ### Verification (from XtermSharp.Net/)
 - dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug -f net10.0 => 96 passed, 0 failed.
