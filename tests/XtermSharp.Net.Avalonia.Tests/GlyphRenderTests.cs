@@ -97,10 +97,12 @@ public sealed class GlyphRenderTests
         var window = new Window { Content = control, Width = 640, Height = 240 };
         window.Show();
         control.Measure(new Size(640, 240));
-        // Read metrics before Arrange resizes the engine grid.
-        var cw = (int)MathF.Ceiling((float)(control.DesiredSize.Width / bridge.Terminal.Cols));
-        var ch = (int)MathF.Ceiling((float)(control.DesiredSize.Height / bridge.Terminal.Rows));
         control.Arrange(new Rect(0, 0, 640, 240));
+        // Cell metrics from the arranged grid (renderer uses these pixel cells).
+        int cols; int rows;
+        lock (bridge.AcquireLock()) { cols = bridge.Terminal.Cols; rows = bridge.Terminal.Rows; }
+        var cw = (int)Math.Ceiling(640.0 / cols);
+        var ch = (int)Math.Ceiling(240.0 / rows);
         Feed(bridge, text);
         bridge.MarkDirty();
         var frame = Capture(window);

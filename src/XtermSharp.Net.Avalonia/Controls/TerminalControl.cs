@@ -168,6 +168,7 @@ public sealed class TerminalControl : Control
             _fontSize = value;
             RebuildFont();
             InvalidateMeasure();
+            InvalidateArrange();
             _bridge.MarkDirty();
         }
     }
@@ -186,6 +187,7 @@ public sealed class TerminalControl : Control
             _fontFamily = value ?? string.Empty;
             RebuildFont();
             InvalidateMeasure();
+            InvalidateArrange();
             _bridge.MarkDirty();
         }
     }
@@ -239,6 +241,12 @@ public sealed class TerminalControl : Control
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        // Reset so a real arrange after (re)attach always re-reports the viewport,
+        // and force layout so the first non-degenerate arrange happens promptly.
+        _lastReportedCols = 0;
+        _lastReportedRows = 0;
+        InvalidateMeasure();
+        InvalidateArrange();
         _frameTimer.Start();
     }
 
@@ -247,6 +255,9 @@ public sealed class TerminalControl : Control
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _frameTimer.Stop();
+        // Drop reported size so reattach/rebind re-syncs even when bounds are unchanged.
+        _lastReportedCols = 0;
+        _lastReportedRows = 0;
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -355,6 +366,15 @@ public sealed class TerminalControl : Control
     protected override Size ArrangeOverride(Size finalSize)
     {
         var result = base.ArrangeOverride(finalSize);
+
+        // Ignore degenerate pre-layout/hidden passes (0x0 / collapsing splitter/tab).
+        // Reporting them would resize the engine to 2x1 and can emit a bogus PTY size.
+        if (_cellWidth <= 0 || _cellHeight <= 0 ||
+            finalSize.Width < _cellWidth || finalSize.Height < _cellHeight)
+        {
+            return result;
+        }
+
         var cols = Math.Max(2, (int)Math.Floor(finalSize.Width / _cellWidth));
         var rows = Math.Max(1, (int)Math.Floor(finalSize.Height / _cellHeight));
 
@@ -374,10 +394,10 @@ public sealed class TerminalControl : Control
     /// <returns>Grid size in DIPs.</returns>
     protected override Size MeasureOverride(Size availableSize)
     {
-        lock (_bridge.AcquireLock())
-        {
-            return new Size(_bridge.Terminal.Cols * _cellWidth, _bridge.Terminal.Rows * _cellHeight);
-        }
+        // Do not return the 80x24 default grid as desired size: that biases parent
+        // layout toward 80x24 before the first real arrange. The terminal fills the
+        // space the parent gives it; report a tiny minimum (not 80x24).
+        return new Size(_cellWidth * 2, _cellHeight);
     }
 
     /// <summary>Hands rendering to the custom Skia draw operation.</summary>
@@ -763,21 +783,27 @@ public sealed class TerminalControl : Control
                 for (var row = 0; row < rows; row++)
                 {
                     var lineIndex = buffer.YDisp + row;
-                    if (lineIndex >= buffer.Lines.Length)
+                    if (lineIndex < 0 || lineIndex >= buffer.Lines.Length)
                     {
-                        break; // viewport beyond buffer content: default background stays
+                        continue; // viewport beyond buffer content: cleared background stays
                     }
 
                     var line = buffer.Lines[lineIndex];
+                    if (line is null)
+                    {
+                        continue;
+                    }
+
                     var y = row * ch;
+                    var lineLen = line.Length;
 
                     // Pass 1: batched background runs.
                     var runStart = 0;
-                    var runColor = CellBackground(line[0], selActive, lineIndex, 0, selStart, selEnd, colors);
+                    var runColor = CellBackground(lineLen > 0 ? line[0] : default, selActive, lineIndex, 0, selStart, selEnd, colors);
                     for (var col = 1; col <= cols; col++)
                     {
                         var color = col < cols
-                            ? CellBackground(line[Math.Min(col, line.Length - 1)], selActive, lineIndex, col, selStart, selEnd, colors)
+                            ? CellBackground(col < lineLen ? line[col] : default, selActive, lineIndex, col, selStart, selEnd, colors)
                             : (SKColor?)null;
                         if (color != runColor || col == cols)
                         {
@@ -814,10 +840,10 @@ public sealed class TerminalControl : Control
                     // on its exact cell x (font advances ≠ integer cell widths).
                     var textStart = 0;
                     var sb = new System.Text.StringBuilder();
-                    var runAttr = line[0].Attribute;
+                    var runAttr = lineLen > 0 ? line[0].Attribute : 0;
                     for (var col = 0; col <= cols; col++)
                     {
-                        var cell = col < cols ? line[Math.Min(col, line.Length - 1)] : default;
+                        var cell = col < cols && col < lineLen ? line[col] : default;
                         var attr = col < cols ? cell.Attribute : -1;
 
                         // Spacer cell after a wide glyph (Width==0): contributes nothing.

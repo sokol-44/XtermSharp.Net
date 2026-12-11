@@ -43,6 +43,36 @@ public sealed class TerminalControlTests
     }
 
     /// <summary>
+    /// First real arrange at a narrow size must report that size (not the 80x24 default).
+    /// This guards the #1 startup contract: PTY must get the actual viewport.
+    /// </summary>
+    [AvaloniaFact]
+    public void Arrange_FirstRealArrange_ReportsActualSizeNotDefault80x24()
+    {
+        using var bridge = new TerminalBridge();
+        var transport = new FakeTransport();
+        bridge.Attach(transport);
+        var control = new TerminalControl(bridge);
+        var window = new Window { Content = control, Width = 300, Height = 200 };
+        window.Show();
+
+        control.Measure(new Size(300, 200));
+        control.Arrange(new Rect(0, 0, 300, 200));
+
+        var resize = Assert.Single(transport.Resizes);
+        Assert.NotEqual(80, resize.Columns); // must not be the default 80x24
+        lock (bridge.AcquireLock())
+        {
+            Assert.Equal(resize.Columns, bridge.Terminal.Cols);
+            Assert.Equal(resize.Rows, bridge.Terminal.Rows);
+            Assert.True(bridge.Terminal.Cols > 2);
+            Assert.True(bridge.Terminal.Rows > 1);
+        }
+
+        window.Close();
+    }
+
+    /// <summary>
     /// Arranging the control at a pixel size must resize the engine grid and
     /// forward the new dimensions to the transport (→ remote window-change).
     /// </summary>
@@ -93,6 +123,44 @@ public sealed class TerminalControlTests
         {
             Assert.Equal(cols, bridge.Terminal.Cols);
             Assert.Equal(rows, bridge.Terminal.Rows);
+        }
+
+        window.Close();
+    }
+
+    /// <summary>Degenerate (0x0) arrange must not resize engine to a bogus 2x1 or notify transport.</summary>
+    [AvaloniaFact]
+    public void Arrange_DegenerateSize_DoesNotResizeOrNotify()
+    {
+        using var bridge = new TerminalBridge();
+        var transport = new FakeTransport();
+        bridge.Attach(transport);
+        var control = new TerminalControl(bridge);
+        var window = new Window { Content = control, Width = 640, Height = 480 };
+        window.Show();
+
+        // Let normal layout settle, then capture the real reported size.
+        control.Measure(new Size(640, 480));
+        control.Arrange(new Rect(0, 0, 640, 480));
+        var resizesBefore = transport.Resizes.Count;
+        int colsBefore;
+        int rowsBefore;
+        lock (bridge.AcquireLock())
+        {
+            colsBefore = bridge.Terminal.Cols;
+            rowsBefore = bridge.Terminal.Rows;
+        }
+
+        // A collapsing layout pass can report 0x0 before real bounds are known.
+        control.Arrange(new Rect(0, 0, 0, 0));
+
+        Assert.Equal(resizesBefore, transport.Resizes.Count);
+        lock (bridge.AcquireLock())
+        {
+            Assert.Equal(colsBefore, bridge.Terminal.Cols);
+            Assert.Equal(rowsBefore, bridge.Terminal.Rows);
+            Assert.True(bridge.Terminal.Cols > 2);
+            Assert.True(bridge.Terminal.Rows > 1);
         }
 
         window.Close();
