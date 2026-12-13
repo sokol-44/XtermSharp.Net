@@ -266,5 +266,26 @@ public sealed class ReflowTests
         Assert.Contains("テスト", all);
         Assert.DoesNotContain("\uFFFD", all);
     }
-}
+    [Fact]
+    public void Wider_LastBufferLineWrapped_DoesNotThrow()
+    {
+        // Regression: ReflowWider.GetLinesToRemove indexed past end when the last
+        // buffer line was marked wrapped (inconsistent state during live resize).
+        var h = Create(5, 3);
+        h.Feed("ABCDEFGHIJ"); // wraps into rows 0-1
 
+        // Force the last buffer line into wrapped state (synthetic inconsistent case).
+        var buffer = (Buffer)h.Terminal.Buffer;
+        var last = buffer.Lines[buffer.Lines.Length - 1];
+        last.IsWrapped = true;
+
+        var ex = Record.Exception(() => h.Terminal.Resize(10, 3));
+        Assert.Null(ex);
+
+        // Buffer remains usable after resize and content is preserved.
+        var all = string.Empty;
+        for (int y = 0; y < h.Rows; y++) all += RowText(h, y);
+        Assert.Contains("ABCDE", all);
+        Assert.Contains("FGHIJ", all);
+    }
+}

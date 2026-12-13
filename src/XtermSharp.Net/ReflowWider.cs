@@ -53,7 +53,12 @@ namespace XtermSharp.Net
                 while (i < lines.Length && nextLine.IsWrapped)
                 {
                     wrappedLines.Add(nextLine);
-                    nextLine = lines[++i];
+                    if (++i >= lines.Length)
+                    {
+                        break;
+                    }
+
+                    nextLine = lines[i];
                 }
 
                 // NOTE(0.2.2): do not skip groups containing the cursor. Skipping left
@@ -67,10 +72,21 @@ namespace XtermSharp.Net
                 int srcCol = 0;
                 while (srcLineIndex < wrappedLines.Count)
                 {
+                    if (destLineIndex >= wrappedLines.Count)
+                    {
+                        break;
+                    }
+
                     int srcTrimmedTineLength = GetWrappedLineTrimmedLength(wrappedLines, srcLineIndex, oldCols);
                     int srcRemainingCells = srcTrimmedTineLength - srcCol;
                     int destRemainingCells = newCols - destCol;
                     int cellsToCopy = Math.Min(srcRemainingCells, destRemainingCells);
+
+                    if (cellsToCopy <= 0)
+                    {
+                        // No progress possible; avoid infinite loop on inconsistent state.
+                        break;
+                    }
 
                     wrappedLines[destLineIndex].CopyCellsFrom(wrappedLines[srcLineIndex], srcCol, destCol, cellsToCopy);
 
@@ -89,7 +105,7 @@ namespace XtermSharp.Net
                     }
 
                     // Make sure the last cell isn't wide, if it is copy it to the current dest
-                    if (destCol == 0 && destLineIndex != 0)
+                    if (destCol == 0 && destLineIndex != 0 && destLineIndex < wrappedLines.Count)
                     {
                         if (wrappedLines[destLineIndex - 1].GetWidth(newCols - 1) == 2)
                         {
@@ -101,7 +117,10 @@ namespace XtermSharp.Net
                 }
 
                 // Clear out remaining cells or fragments could remain;
-                wrappedLines[destLineIndex].ReplaceCells(destCol, newCols, nullCharacter);
+                if (destLineIndex < wrappedLines.Count)
+                {
+                    wrappedLines[destLineIndex].ReplaceCells(destCol, newCols, nullCharacter);
+                }
 
                 // Work backwards and remove any rows at the end that only contain null cells
                 int countToRemove = 0;
