@@ -1,6 +1,6 @@
 # XtermSharp.Net
 
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/sokol-44/XtermSharp.Net)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-2088FF?logo=readthedocs&logoColor=white)](https://deepwiki.com/sokol-44/XtermSharp.Net)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![NuGet XtermSharp.Net](https://img.shields.io/nuget/v/XtermSharp.Net.svg?label=XtermSharp.Net)](https://www.nuget.org/packages/XtermSharp.Net)
 [![NuGet XtermSharp.Net.Avalonia](https://img.shields.io/nuget/v/XtermSharp.Net.Avalonia.svg?label=XtermSharp.Net.Avalonia)](https://www.nuget.org/packages/XtermSharp.Net.Avalonia)
