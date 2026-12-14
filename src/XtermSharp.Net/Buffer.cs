@@ -489,6 +489,9 @@ namespace XtermSharp.Net
                 return;
             }
 
+            Terminal.Diagnostics.CountReflow();
+            Terminal.Diagnostics.Record("reflow", "cols=" + cols + "->" + newCols + " rows=" + rows + "->" + newRows);
+
             // Iterate through rows, ignore the last one as it cannot be wrapped
             ReflowStrategy strategy;
             if (newCols > cols)

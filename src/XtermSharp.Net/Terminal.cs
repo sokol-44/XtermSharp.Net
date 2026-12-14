@@ -1,6 +1,7 @@
 #nullable disable // Vendored XtermSharp body: pre-nullable upstream code (see CONTRIBUTING.md).
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 
 namespace XtermSharp.Net
@@ -126,6 +127,11 @@ namespace XtermSharp.Net
         /// Gets a read-only view of the currently active screen buffer.
         /// </summary>
         public ITerminalBuffer Buffer => buffers.Active;
+
+        /// <summary>
+        /// Gets bounded in-memory diagnostics (ring + counters) for this terminal.
+        /// </summary>
+        public TerminalDiagnostics Diagnostics { get; } = new TerminalDiagnostics();
 
         /// <summary>
         /// Gets the active buffer in its mutable engine form. Internal on purpose:
@@ -355,6 +361,55 @@ namespace XtermSharp.Net
                 sb.AppendLine(line.TranslateToString(true, 0, -1).ToString());
             }
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// Creates a safe diagnostic snapshot (metadata + bounded diagnostics tail).
+        /// </summary>
+        public TerminalDiagnosticSnapshot GetDiagnosticSnapshot(int tailLines = 200)
+        {
+            var b = ActiveBuffer;
+            return new TerminalDiagnosticSnapshot(
+                DateTimeOffset.UtcNow,
+                Cols,
+                Rows,
+                b.X,
+                b.Y,
+                b.YBase,
+                b.YDisp,
+                b.ScrollTop,
+                b.ScrollBottom,
+                ((ITerminalBuffer)b).IsAlternateBuffer,
+                ((ITerminalBuffer)b).ScrollbackCount,
+                Diagnostics.ResizeCount,
+                Diagnostics.ReflowCount,
+                Diagnostics.EraseInDisplayCount,
+                Diagnostics.EraseInLineCount,
+                Diagnostics.ScrollCount,
+                Diagnostics.Tail(tailLines));
+        }
+
+        /// <summary>
+        /// Writes a diagnostic snapshot to a caller-supplied path (no retention/config).
+        /// </summary>
+        public void WriteDiagnosticSnapshot(string path, int tailLines = 200)
+        {
+            if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("path is required", nameof(path));
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            var snap = GetDiagnosticSnapshot(tailLines);
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("XtermSharp.Net diagnostic snapshot");
+            sb.AppendLine("capturedUtc=" + snap.CapturedUtc.ToString("O"));
+            sb.AppendLine("cols=" + snap.Cols + " rows=" + snap.Rows);
+            sb.AppendLine("cursor=" + snap.CursorX + "," + snap.CursorY);
+            sb.AppendLine("yBase=" + snap.YBase + " yDisp=" + snap.YDisp);
+            sb.AppendLine("scrollTop=" + snap.ScrollTop + " scrollBottom=" + snap.ScrollBottom);
+            sb.AppendLine("alternateBuffer=" + snap.IsAlternateBuffer + " scrollback=" + snap.ScrollbackCount);
+            sb.AppendLine("resizeCount=" + snap.ResizeCount + " reflowCount=" + snap.ReflowCount + " eraseDisplayCount=" + snap.EraseInDisplayCount + " eraseLineCount=" + snap.EraseInLineCount + " scrollCount=" + snap.ScrollCount);
+            sb.AppendLine("--- tail ---");
+            foreach (var line in snap.Tail) sb.AppendLine(line);
+            File.WriteAllText(path, sb.ToString(), new System.Text.UTF8Encoding(false));
         }
 
         /// <summary>
@@ -673,6 +728,7 @@ namespace XtermSharp.Net
         internal void Scroll(bool isWrapped = false)
         {
             var buffer = ActiveBuffer;
+            Diagnostics.CountScroll();
             BufferLine newLine = blankLine;
             if (newLine == null || newLine.Length != Cols || newLine[0].Attribute != EraseAttr())
             {
@@ -879,6 +935,8 @@ namespace XtermSharp.Net
             var oldCols = Cols;
             Cols = cols;
             Rows = rows;
+            Diagnostics.CountResize();
+            Diagnostics.Record("resize", "cols=" + oldCols + "->" + cols + " rows=" + rows);
             Buffers.Resize(cols, rows);
             buffers.SetupTabStops(oldCols);
             Refresh(0, Rows - 1);

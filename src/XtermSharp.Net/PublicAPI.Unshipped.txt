@@ -1,1 +1,33 @@
 #nullable enable
+~XtermSharp.Net.Terminal.Diagnostics.get -> XtermSharp.Net.TerminalDiagnostics
+~XtermSharp.Net.Terminal.GetDiagnosticSnapshot(int tailLines = 200) -> XtermSharp.Net.TerminalDiagnosticSnapshot
+~XtermSharp.Net.Terminal.WriteDiagnosticSnapshot(string path, int tailLines = 200) -> void
+XtermSharp.Net.TerminalDiagnostics
+XtermSharp.Net.TerminalDiagnostics.EraseInDisplayCount.get -> long
+XtermSharp.Net.TerminalDiagnostics.EraseInLineCount.get -> long
+XtermSharp.Net.TerminalDiagnostics.Record(string! source, string! message) -> void
+XtermSharp.Net.TerminalDiagnostics.ReflowCount.get -> long
+XtermSharp.Net.TerminalDiagnostics.ResizeCount.get -> long
+XtermSharp.Net.TerminalDiagnostics.RingCapacity.get -> int
+XtermSharp.Net.TerminalDiagnostics.ScrollCount.get -> long
+XtermSharp.Net.TerminalDiagnostics.Tail(int count = 200) -> System.Collections.Generic.IReadOnlyList<string!>!
+XtermSharp.Net.TerminalDiagnostics.TerminalDiagnostics(int capacity = 500) -> void
+XtermSharp.Net.TerminalDiagnosticSnapshot
+XtermSharp.Net.TerminalDiagnosticSnapshot.CapturedUtc.get -> System.DateTimeOffset
+XtermSharp.Net.TerminalDiagnosticSnapshot.Cols.get -> int
+XtermSharp.Net.TerminalDiagnosticSnapshot.CursorX.get -> int
+XtermSharp.Net.TerminalDiagnosticSnapshot.CursorY.get -> int
+XtermSharp.Net.TerminalDiagnosticSnapshot.EraseInDisplayCount.get -> long
+XtermSharp.Net.TerminalDiagnosticSnapshot.EraseInLineCount.get -> long
+XtermSharp.Net.TerminalDiagnosticSnapshot.IsAlternateBuffer.get -> bool
+XtermSharp.Net.TerminalDiagnosticSnapshot.ReflowCount.get -> long
+XtermSharp.Net.TerminalDiagnosticSnapshot.ResizeCount.get -> long
+XtermSharp.Net.TerminalDiagnosticSnapshot.Rows.get -> int
+XtermSharp.Net.TerminalDiagnosticSnapshot.ScrollbackCount.get -> int
+XtermSharp.Net.TerminalDiagnosticSnapshot.ScrollBottom.get -> int
+XtermSharp.Net.TerminalDiagnosticSnapshot.ScrollCount.get -> long
+XtermSharp.Net.TerminalDiagnosticSnapshot.ScrollTop.get -> int
+XtermSharp.Net.TerminalDiagnosticSnapshot.Tail.get -> System.Collections.Generic.IReadOnlyList<string!>!
+XtermSharp.Net.TerminalDiagnosticSnapshot.TerminalDiagnosticSnapshot(System.DateTimeOffset capturedUtc, int cols, int rows, int cursorX, int cursorY, int yBase, int yDisp, int scrollTop, int scrollBottom, bool isAlternateBuffer, int scrollbackCount, long resizeCount, long reflowCount, long eraseInDisplayCount, long eraseInLineCount, long scrollCount, System.Collections.Generic.IReadOnlyList<string!>! tail) -> void
+XtermSharp.Net.TerminalDiagnosticSnapshot.YBase.get -> int
+XtermSharp.Net.TerminalDiagnosticSnapshot.YDisp.get -> int

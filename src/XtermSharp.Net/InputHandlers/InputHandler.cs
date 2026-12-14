@@ -1343,6 +1343,7 @@ namespace XtermSharp.Net
 		// 
 		void EraseInLine(int[] pars)
 		{
+			terminal.Diagnostics.CountEraseInLine();
 			var p = pars.Length == 0 ? 0 : pars[0];
 			var buffer = terminal.ActiveBuffer;
 			// Pending-wrap is not a real cell; erase operates on the last column.
@@ -1376,6 +1377,7 @@ namespace XtermSharp.Net
 		// 
 		void EraseInDisplay(int[] pars)
 		{
+			terminal.Diagnostics.CountEraseInDisplay();
 			var p = pars.Length == 0 ? 0 : pars[0];
 			var buffer = terminal.ActiveBuffer;
 			// Pending-wrap is not a real cell; erase operates on the last column.
