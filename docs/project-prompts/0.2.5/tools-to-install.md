@@ -12,9 +12,9 @@ Legend: **required** = needed for planned build/tests/smoke; **recommended** = h
 | PowerShell 7 (`pwsh`) | optional | Useful for consistent scripts; not required for plain `dotnet` commands. |
 | Git | required | Source control / worktrees. |
 | OpenSSH client (`ssh`, `scp`) | recommended | Run/check tests on Linux rig (`pwshdotnet@192.168.0.12`) when validating cross-platform glyph behavior. |
-| ImageMagick 7 (`magick`) | optional | One-off reference glyph PNG generation/comparison during qA debugging. |
+| ImageMagick 7 (`magick`) | optional | One-off reference glyph PNG generation/comparison during qA debugging. Local install: `C:\Program Files\ImageMagick-7.1.2-Q16-HDRI\magick.exe`. |
 | Font tools (system) | optional | Inspect installed fonts; Windows uses DirectWrite (no `fc-match`). |
-| `dotnet-dump` / `dotnet-stack` | optional | Only needed if a hang/crash is reproduced during tests. |
+| `dotnet-dump` / `dotnet-stack` | optional | Only needed if a hang/crash is reproduced during tests. `dotnet-stack 10.0.750501` installed locally. |
 
 Windows notes:
 - XtermSharp tests should not depend on system-installed fonts for deterministic glyph cases; bundle an SIL OFL monospace `.ttf` in test assets where needed.
@@ -35,8 +35,12 @@ Windows notes:
 | `ldd` (glibc/binutils) | recommended | Verify native dependency resolution if Skia/native load fails. |
 | `file`, `procps`, `coreutils` | recommended | Basic artifact/process inspection. |
 | `xvfb` (`xvfb-run`) | optional | Run non-headless UI smoke on headless machine when needed. |
-| ImageMagick (`magick`/`convert`) | optional | Reference PNG generation/comparison. |
-| `dotnet-dump` / `dotnet-stack` | optional | Hang/crash diagnosis. |
+| `gdb` / `lldb` | optional | Native crash/core inspection. Installed on pwshdotnet rig. |
+| `strace` | optional | Syscall-level debugging. Installed on pwshdotnet rig. |
+| `tcpdump` / `tshark` | optional | Network/socket diagnosis (careful, no secrets). Installed on pwshdotnet rig. |
+| `shellcheck` | optional | Shell script linting. Installed on pwshdotnet rig. |
+| ImageMagick (`magick`/`convert`) | optional | Reference PNG generation/comparison. Installed on pwshdotnet rig. |
+| `dotnet-dump` / `dotnet-stack` | optional | Hang/crash diagnosis. Installed on pwshdotnet rig. |
 
 Linux install example (Debian/Ubuntu, adjust as needed):
 
