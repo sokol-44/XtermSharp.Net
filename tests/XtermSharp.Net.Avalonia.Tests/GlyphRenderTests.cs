@@ -101,8 +101,10 @@ public sealed class GlyphRenderTests
         // Cell metrics from the arranged grid (renderer uses these pixel cells).
         int cols; int rows;
         lock (bridge.AcquireLock()) { cols = bridge.Terminal.Cols; rows = bridge.Terminal.Rows; }
-        var cw = (int)Math.Ceiling(640.0 / cols);
-        var ch = (int)Math.Ceiling(240.0 / rows);
+        // Use floor (actual rendered cell size), not ceil of window/cols (which can
+        // overshoot by 1px and bleed into the adjacent cell/row, e.g. cursor).
+        var cw = (int)Math.Floor(640.0 / cols);
+        var ch = (int)Math.Floor(240.0 / rows);
         Feed(bridge, text);
         bridge.MarkDirty();
         var frame = Capture(window);
