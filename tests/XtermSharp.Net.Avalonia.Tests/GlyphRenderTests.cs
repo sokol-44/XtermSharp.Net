@@ -121,7 +121,7 @@ public sealed class GlyphRenderTests
     }
 
     /// <summary>Captured text reaches the buffer with the expected content and lights real pixels.</summary>
-    [AvaloniaFact(Skip = "Environment-sensitive glyph capture (fails on CI Linux headless); baseline deferred.")]
+    [AvaloniaFact]
     public void SampleText_CapturesPngWithGlyphPixels()
     {
         using var bridge = new TerminalBridge();
@@ -133,14 +133,31 @@ public sealed class GlyphRenderTests
 
         Feed(bridge, Sample);
         string rowText;
+        string renderedText;
+        int cols;
         lock (bridge.AcquireLock())
         {
-            rowText = BufferOf(bridge).Lines[0].TranslateToString(true).ToString() ?? string.Empty;
+            var buffer = BufferOf(bridge);
+            cols = bridge.Terminal.Cols;
+            rowText = buffer.Lines[0].TranslateToString(true).ToString() ?? string.Empty;
+
+            // Font metrics differ across OS/font fallback (Linux may resolve fewer cols
+            // for the same pixel width), so the fixed sample may wrap. Reconstruct the
+            // rendered text from wrapped rows instead of assuming it fits row 0.
+            var sb = new System.Text.StringBuilder();
+            for (var row = 0; row < buffer.Lines.Length && sb.Length < Sample.Length; row++)
+            {
+                sb.Append(buffer.Lines[row].TranslateToString(true).ToString() ?? string.Empty);
+            }
+
+            renderedText = sb.ToString();
         }
 
         // Buffer text alone is insufficient (tofu can be painted while the buffer
         // stays correct); the pixel count below catches a glyphless frame.
-        Assert.Matches(SamplePattern, rowText);
+        Assert.True(cols > 0, "terminal cols must be positive");
+        Assert.Matches(SamplePattern, renderedText);
+        _ = rowText; // kept for debugger inspection; renderedText is the cross-platform assertion.
         bridge.MarkDirty();
         using var frame = Capture(window);
 
