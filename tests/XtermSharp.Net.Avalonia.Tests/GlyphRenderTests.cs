@@ -335,4 +335,16 @@ public sealed class GlyphRenderTests
             }
         }
     }
+
+    /// <summary>Spaces produce no foreground ink mask (1215 geometric invariant).</summary>
+    [AvaloniaFact]
+    public void Space_RendersNoInkMask()
+    {
+        var (frame, cw, ch) = CaptureText("   \n");
+        using (frame)
+        {
+            var lit = GlyphCompare.CountLitPixels(frame, threshold: 60, maxWidth: cw * 3, maxHeight: ch);
+            Assert.Equal(0, lit);
+        }
+    }
 }
