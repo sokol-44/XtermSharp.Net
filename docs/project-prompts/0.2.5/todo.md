@@ -6,7 +6,7 @@ Plan: `plan.md`. Research: `research-context.md`, `research-question-qA-glyph-bu
 ## Decisions / blockers
 
 - [x] qA research answer captured (work item).
-- [ ] Confirm reproduction on Linux rig with cell/hex diagnostics (`... PREEMPn`).
+- [x] Reproduced on Linux rig with cell/hex diagnostics (`... PREEMP` row 0 end, wrapped continuation `_DYNAMIC Debian`).
 - [x] Confirm ownership split with CsSshClient 0.2.7 (default): engine/reflow/render invariants + deterministic engine/control tests here; CsSshClient 0.2.7 owns Desktop harness/rig evidence/skip-governance + dependency bump/unskip.
 
 ## A. Reproduce / isolate
@@ -32,5 +32,5 @@ Plan: `plan.md`. Research: `research-context.md`, `research-question-qA-glyph-bu
 
 - [x] `dotnet test tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj -c Debug --filter SampleText_CapturesPngWithGlyphPixels` passes (Windows, net8.0+net10.0).
 - [x] Linux rig validation: same test passes on Debian (`pwshdotnet@192.168.0.12`, /tmp copy with fixed test) net8.0+net10.0.
-- [ ] Full solution build/tests.
+- [x] Full solution build/tests pass on Windows (`dotnet build/test XtermSharp.Net.slnx -c Debug`: 100+102+102 tests pass, 0 failures).
 - [ ] Coordinate CsSshClient dependency bump / unskip of deferred Desktop glyph test.
