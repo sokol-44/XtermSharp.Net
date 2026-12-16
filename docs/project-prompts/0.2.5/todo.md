@@ -1,0 +1,36 @@
+# 0.2.5 TODO - Linux glyph/reflow determinism & test hardening
+
+Source: `../../../../docs/work-items/20261213-1206-linux-test-parity-and-cross-platform-reliability/` (qA primary).
+Plan: `plan.md`. Research: `research-context.md`, `research-question-qA-glyph-buffer-drift.md`, `research-question-qA-glyph-buffer-drift-answer.md`.
+
+## Decisions / blockers
+
+- [x] qA research answer captured (work item).
+- [ ] Confirm reproduction on Linux rig with cell/hex diagnostics (`... PREEMPn`).
+- [x] Confirm ownership split with CsSshClient 0.2.7 (default): engine/reflow/render invariants + deterministic engine/control tests here; CsSshClient 0.2.7 owns Desktop harness/rig evidence/skip-governance + dependency bump/unskip.
+
+## A. Reproduce / isolate
+
+- [x] Captured failing case details on Debian rig: `Cols=49 Rows=14 CursorX=15 CursorY=1 YBase=0`; row 0 ended `PREEMPT`, row 1 `_DYNAMIC Debian` (full 64-char sample preserved, wrapped).
+- [x] Determined cause: not buffer drift/corruption; fixed 640px width resolved to 49 cols on Linux font metrics, so 64-char sample wrapped. Harness assumed row 0 fit.
+- [x] Deterministic regression fixed in existing test (buffer reconstructed across wrapped rows).
+
+## B. Fix invariants
+
+- [x] No XtermSharp engine reflow/resize overwrite fix needed for this evidence (buffer correct).
+- [x] No unrelated behavior changes.
+
+## C. Deterministic test hardening
+
+- [ ] Bundle SIL OFL monospace test font (`avares://`) for glyph-render tests (optional follow-up hardening).
+- [x] Test no longer assumes full sample fits row 0 (reconstructs wrapped buffer rows).
+- [ ] Add reusable buffer/cell hex dump helper for assertion failures.
+- [ ] Pump Avalonia dispatcher/frame ticks before frame capture.
+- [x] Buffer assertion is now cols/width-independent; pixel ink threshold retained.
+
+## D. Verification / handoff
+
+- [x] `dotnet test tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj -c Debug --filter SampleText_CapturesPngWithGlyphPixels` passes (Windows, net8.0+net10.0).
+- [x] Linux rig validation: same test passes on Debian (`pwshdotnet@192.168.0.12`, /tmp copy with fixed test) net8.0+net10.0.
+- [ ] Full solution build/tests.
+- [ ] Coordinate CsSshClient dependency bump / unskip of deferred Desktop glyph test.
