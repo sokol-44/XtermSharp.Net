@@ -47,10 +47,10 @@ Source of truth / research:
 
 ### Phase 3: Deterministic test hardening
 
-- [ ] Add bundled SIL OFL monospace test font (`avares://`) for Avalonia glyph tests that need rendering (optional follow-up).
+- [ ] (Deferred to 1215) Add bundled SIL OFL monospace test font (`avares://`) for Avalonia glyph tests that need rendering.
 - [x] Test no longer assumes fixed-row fit for fixed-pixel sample (wrapped-buffer reconstruction).
 - [x] Added buffer/cell hex dump helper (`DumpRowHex`) for assertion failures.
-- [ ] Pump Avalonia dispatcher/frame ticks before capture (optional follow-up).
+- [ ] (Deferred to 1215) Pump Avalonia dispatcher/frame ticks before capture.
 - [x] Kept structural ink-pixel threshold checks; no exact cross-OS PNG hash.
 - [x] Added initial glyph mask comparator (`GlyphCompare`) and geometric invariants (`Space_RendersNoInkMask`, `FullBlock_RendersDenseInk`) (1215 support).
 
@@ -60,7 +60,8 @@ Source of truth / research:
 - [x] `dotnet test XtermSharp.Net.slnx -c Debug` passes (Windows): net8.0+net10.0, 0 failures.
 - [x] `GlyphRenderTests.SampleText_CapturesPngWithGlyphPixels` passes on Windows (net8.0+net10.0).
 - [x] Linux rig validation: same glyph test passes on Debian (`pwshdotnet@192.168.0.12`, temp copy with fixed test) net8.0+net10.0.
-- [ ] Coordinate CsSshClient.net dependency bump / Desktop glyph-test unskip.
+- [ ] Tag/release `v0.2.5` (decision accepted) to publish fix.
+- [ ] CsSshClient.net follow-up after tag: bump `XtermSharp.Net.Avalonia` `[0.2.3]` -> `0.2.5`; reconcile 0.2.7 “unskip Desktop glyph test” note (no Desktop GlyphRenderTests exists).
 
 ## Verification (from `XtermSharp.Net/`)
 
@@ -69,4 +70,5 @@ Source of truth / research:
 
 ## Outcome
 
-- Session progress (2026-12-16): qA reproduced on Linux rig; root cause isolated to harness/cols assumption (not buffer corruption). `GlyphRenderTests` fixed (deterministic wrapped-row assertion + hex dump). Added `GlyphCompare` and two geometric ink invariants. Windows solution build/tests green; Linux rig targeted glyph test green. Remaining: font bundling/frame-pump polish, Desktop dependency bump/unskip in CsSshClient.net 0.2.7.
+- Session progress (2026-12-16): qA reproduced on Linux rig; root cause isolated to harness/cols assumption (not buffer corruption). `GlyphRenderTests` fixed (deterministic wrapped-row assertion + hex dump). Added `GlyphCompare` and two geometric ink invariants. Windows solution build/tests green; Linux rig targeted glyph test green.
+- Decisions (2026-12-16): (1) close 0.2.5 as 1215 fix release, no engine behavior change; (2) defer font bundling/frame-pump polish to `docs/work-items/20261213-1215-glyph-rendering-comparison-harness/`; (3) tag `v0.2.5` then bump CsSshClient dependency.
