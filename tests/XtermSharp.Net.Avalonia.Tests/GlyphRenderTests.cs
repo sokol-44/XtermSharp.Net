@@ -120,6 +120,20 @@ public sealed class GlyphRenderTests
         File.WriteAllBytes(Path.Combine(CaptureDirectory, name), data.ToArray());
     }
 
+    /// <summary>Dumps a buffer row as compact cell hex (code/rune) for drift diagnostics.</summary>
+    private static string DumpRowHex(Buffer buffer, int row)
+    {
+        if (row < 0 || row >= buffer.Lines.Length) return "<row-out-of-range>";
+        var line = buffer.Lines[row];
+        var sb = new System.Text.StringBuilder();
+        for (var i = 0; i < line.Length; i++)
+        {
+            if (i > 0) sb.Append(' ');
+            sb.Append(line[i].Code.ToString("X"));
+        }
+        return sb.ToString();
+    }
+
     /// <summary>Captured text reaches the buffer with the expected content and lights real pixels.</summary>
     [AvaloniaFact]
     public void SampleText_CapturesPngWithGlyphPixels()
@@ -156,8 +170,8 @@ public sealed class GlyphRenderTests
         // Buffer text alone is insufficient (tofu can be painted while the buffer
         // stays correct); the pixel count below catches a glyphless frame.
         Assert.True(cols > 0, "terminal cols must be positive");
-        Assert.Matches(SamplePattern, renderedText);
-        _ = rowText; // kept for debugger inspection; renderedText is the cross-platform assertion.
+        Assert.True(SamplePattern.IsMatch(renderedText),
+            $"Rendered text mismatch. cols={cols} row0='{rowText}' rendered='{renderedText}' hex0={DumpRowHex(BufferOf(bridge), 0)} hex1={DumpRowHex(BufferOf(bridge), 1)}");
         bridge.MarkDirty();
         using var frame = Capture(window);
 

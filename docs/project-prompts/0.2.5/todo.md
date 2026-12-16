@@ -24,7 +24,7 @@ Plan: `plan.md`. Research: `research-context.md`, `research-question-qA-glyph-bu
 
 - [ ] Bundle SIL OFL monospace test font (`avares://`) for glyph-render tests (optional follow-up hardening).
 - [x] Test no longer assumes full sample fits row 0 (reconstructs wrapped buffer rows).
-- [ ] Add reusable buffer/cell hex dump helper for assertion failures.
+- [x] Added buffer/cell hex dump helper for glyph assertion failures (`DumpRowHex`).
 - [ ] Pump Avalonia dispatcher/frame ticks before frame capture.
 - [x] Buffer assertion is now cols/width-independent; pixel ink threshold retained.
 
