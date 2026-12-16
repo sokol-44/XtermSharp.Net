@@ -12,6 +12,7 @@ Source of truth / research:
 
 ## Scope
 
+- Only scope of this version: work item 1206 (glyph track moved to 1215) as implemented in XtermSharp.Net 0.2.5. No unrelated fixes/features.
 - In scope:
   - Reproduce/isolate Linux glyph buffer-text drift (`... PREEMPn`) at engine/control boundary (buffer/reflow/resize race vs render).
   - Fix XtermSharp.Net engine/control behavior if a real invariant is broken (resize clamp/right-margin overwrite, wrapped-line copy/reflow edge, drain/arrange race exposure).

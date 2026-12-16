@@ -3,6 +3,8 @@
 Source: `../../../../docs/work-items/20261213-1206-linux-test-parity-and-cross-platform-reliability/` (qA primary).
 Plan: `plan.md`. Research: `research-context.md`, `research-question-qA-glyph-buffer-drift.md`, `research-question-qA-glyph-buffer-drift-answer.md`.
 
+> Scope: only work item 1206 (glyph track 1215) for XtermSharp.Net 0.2.5. No unrelated fixes/features.
+
 ## Decisions / blockers
 
 - [x] qA research answer captured (work item).
