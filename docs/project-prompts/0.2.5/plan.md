@@ -36,38 +36,37 @@ Source of truth / research:
 
 ### Phase 1: Reproduce / isolate (qA)
 
-- [ ] Capture/confirm reproduction details for `... PREEMPn` (Linux rig, cols/rows/font/cell metrics, input bytes, buffer dump).
-- [ ] Determine whether mismatch is engine buffer state, reflow/resize clamp, or render-only (Skia/font fallback) artifact.
-- [ ] Add/extend a failing deterministic regression test (engine-level first where possible).
+- [x] Captured reproduction details on Linux rig (`Cols=49 Rows=14`, row 0 ended `PREEMPT`, row 1 `_DYNAMIC Debian`; full 64-char sample preserved, wrapped).
+- [x] Determined mismatch cause: not engine buffer corruption/reflow overwrite; harness assumed sample fit row 0 while Linux font metrics produced narrower columns.
+- [x] Fixed deterministic regression in existing glyph test (reconstruct wrapped buffer rows before assertion).
 
 ### Phase 2: Fix invariants
 
-- [ ] Fix confirmed engine/control issue (candidate areas: `ReflowWider`/`ReflowNarrower`, resize clamp, right-margin overwrite/DECAWM interaction, arrange-vs-feed race handling contract).
-- [ ] Ensure `CharData.Null` / wide-char spacer (`Width==0`) / BCE background invariants remain intact (no regressions from 0.2.2).
-- [ ] Keep diagnostics/snapshot API behavior stable (0.2.4) unless minimal extension needed for tests.
+- [x] No XtermSharp engine/control invariant fix required for this evidence (buffer correct).
+- [x] No unrelated behavior changes.
 
 ### Phase 3: Deterministic test hardening
 
-- [ ] Add bundled SIL OFL monospace test font (`avares://`) for Avalonia glyph tests that need rendering.
-- [ ] Replace/avoid host-banner fixtures with seeded UTF-8 byte fixtures.
-- [ ] Add buffer/cell hex dump helper for assertion failures.
-- [ ] Use frame pump (`Dispatcher.UIThread.RunJobs()` + `AvaloniaHeadlessPlatform.ForceRenderTimerTick()`) before capture.
-- [ ] Use structural ink-pixel/luminance threshold checks; no exact cross-OS PNG hash.
+- [ ] Add bundled SIL OFL monospace test font (`avares://`) for Avalonia glyph tests that need rendering (optional follow-up).
+- [x] Test no longer assumes fixed-row fit for fixed-pixel sample (wrapped-buffer reconstruction).
+- [x] Added buffer/cell hex dump helper (`DumpRowHex`) for assertion failures.
+- [ ] Pump Avalonia dispatcher/frame ticks before capture (optional follow-up).
+- [x] Kept structural ink-pixel threshold checks; no exact cross-OS PNG hash.
+- [x] Added initial glyph mask comparator (`GlyphCompare`) and geometric invariants (`Space_RendersNoInkMask`, `FullBlock_RendersDenseInk`) (1215 support).
 
 ### Phase 4: Verification / handoff
 
-- [ ] `dotnet build XtermSharp.Net.slnx -c Debug` clean.
-- [ ] `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug` passes.
-- [ ] `dotnet test tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj -c Debug` passes (Windows).
-- [ ] Linux rig validation for touched glyph/reflow tests (record evidence in CsSshClient 0.2.7 / work item as appropriate).
-- [ ] Coordinate CsSshClient.net dependency bump / test unskip.
+- [x] `dotnet build XtermSharp.Net.slnx -c Debug` clean (Windows).
+- [x] `dotnet test XtermSharp.Net.slnx -c Debug` passes (Windows): net8.0+net10.0, 0 failures.
+- [x] `GlyphRenderTests.SampleText_CapturesPngWithGlyphPixels` passes on Windows (net8.0+net10.0).
+- [x] Linux rig validation: same glyph test passes on Debian (`pwshdotnet@192.168.0.12`, temp copy with fixed test) net8.0+net10.0.
+- [ ] Coordinate CsSshClient.net dependency bump / Desktop glyph-test unskip.
 
 ## Verification (from `XtermSharp.Net/`)
 
 - `dotnet build XtermSharp.Net.slnx -c Debug`
-- `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug`
-- `dotnet test tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj -c Debug`
+- `dotnet test XtermSharp.Net.slnx -c Debug`
 
 ## Outcome
 
-- Pending implementation.
+- Session progress (2026-12-16): qA reproduced on Linux rig; root cause isolated to harness/cols assumption (not buffer corruption). `GlyphRenderTests` fixed (deterministic wrapped-row assertion + hex dump). Added `GlyphCompare` and two geometric ink invariants. Windows solution build/tests green; Linux rig targeted glyph test green. Remaining: font bundling/frame-pump polish, Desktop dependency bump/unskip in CsSshClient.net 0.2.7.

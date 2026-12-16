@@ -27,3 +27,12 @@ Status: research answered; implementation/validation pending.
 - DIP/point scaling confusion; keep explicit pixel/DIP assumptions.
 - Bundled test font license must be permissive (SIL OFL) and included.
 - Do not re-enable old host-banner/system-font-dependent test without deterministic fixture.
+
+## Session evidence (2026-12-16)
+
+- Reproduced on Linux rig (`pwshdotnet@192.168.0.12`, Debian, XtermSharp `3920d67` temp copy): `GlyphRenderTests.SampleText_CapturesPngWithGlyphPixels` failed.
+- Diagnostics: `Cols=49 Rows=14 CursorX=15 CursorY=1 YBase=0`; row 0 ended with `PREEMPT`; row 1 started with `_DYNAMIC Debian`; full 64-char sample was present across wrapped rows.
+- Conclusion: no buffer corruption/reflow overwrite observed. Root cause was test assumption (sample fits row 0 at fixed 640px) vs narrower Linux font metrics (49 cols).
+- Fix applied in XtermSharp.Net: deterministic wrapped-row reconstruction + hex dump helper (`DumpRowHex`); added `GlyphCompare` and geometric ink invariants (`Space_RendersNoInkMask`, `FullBlock_RendersDenseInk`).
+- Verification: targeted glyph test passes Windows net8.0/net10.0 and Linux rig net8.0/net10.0; full `XtermSharp.Net.slnx` build/tests pass on Windows (0 failures).
+- Evidence: `../../../../docs/work-items/20261213-1215-glyph-rendering-comparison-harness/evidence/linux-rig/glyph-drift-2026-12-15.md`.
