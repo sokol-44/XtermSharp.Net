@@ -347,4 +347,16 @@ public sealed class GlyphRenderTests
             Assert.Equal(0, lit);
         }
     }
+
+    /// <summary>Full block should produce dense ink in its cell (1215 geometric invariant).</summary>
+    [AvaloniaFact]
+    public void FullBlock_RendersDenseInk()
+    {
+        var (frame, cw, ch) = CaptureText("\u2588\n");
+        using (frame)
+        {
+            var lit = GlyphCompare.CountLitPixels(frame, threshold: 60, maxWidth: cw, maxHeight: ch);
+            Assert.True(lit > (cw * ch) / 4, $"expected dense full-block ink, got {lit}/{cw * ch}");
+        }
+    }
 }
