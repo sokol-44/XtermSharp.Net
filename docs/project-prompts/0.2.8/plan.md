@@ -37,9 +37,9 @@ Source of truth:
 
 ### T2: Fix import ordering
 
-- [ ] Reorder `using` directives in `tests/XtermSharp.Net.Avalonia.Tests/TerminalControlSearchZoomTests.cs` to satisfy `.editorconfig` / `dotnet format`.
-- [ ] Reorder `using` directives in `tests/XtermSharp.Net.Tests/TerminalDiagnosticsTests.cs` to satisfy `.editorconfig` / `dotnet format`.
-- [ ] Keep edits minimal (no unrelated refactors).
+- [x] Reorder `using` directives in `tests/XtermSharp.Net.Avalonia.Tests/TerminalControlSearchZoomTests.cs` to satisfy `.editorconfig` / `dotnet format`.
+- [x] Reorder `using` directives in `tests/XtermSharp.Net.Tests/TerminalDiagnosticsTests.cs` to satisfy `.editorconfig` / `dotnet format`.
+- [x] Keep edits minimal (no unrelated refactors).
 
 ### T3: Verify
 

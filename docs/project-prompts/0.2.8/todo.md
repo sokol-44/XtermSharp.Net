@@ -12,9 +12,9 @@
 
 ## T2: Fix import ordering
 
-- [ ] Fix `using` order in `tests/XtermSharp.Net.Avalonia.Tests/TerminalControlSearchZoomTests.cs`.
-- [ ] Fix `using` order in `tests/XtermSharp.Net.Tests/TerminalDiagnosticsTests.cs`.
-- [ ] Keep diff minimal (import order only).
+- [x] Fix `using` order in `tests/XtermSharp.Net.Avalonia.Tests/TerminalControlSearchZoomTests.cs`.
+- [x] Fix `using` order in `tests/XtermSharp.Net.Tests/TerminalDiagnosticsTests.cs`.
+- [x] Keep diff minimal (import order only).
 
 ## T3: Verify
 

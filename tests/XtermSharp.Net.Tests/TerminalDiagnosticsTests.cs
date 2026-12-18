@@ -1,7 +1,7 @@
 using System;
 using System.IO;
-using Xunit;
 using XtermSharp.Net;
+using Xunit;
 
 namespace XtermSharp.Net.Tests
 {
