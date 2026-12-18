@@ -30,8 +30,10 @@ Source of truth:
 
 ### T1: Confirm failing format errors
 
-- [ ] Reproduce/confirm the reported import-order errors with `dotnet format XtermSharp.Net.slnx --verify-no-changes --no-restore`.
-- [ ] Confirm the failure set matches CI evidence (the two in-scope files) and note any local-only noise separately (do not widen scope without evidence).
+- [x] Reproduce/confirm the reported import-order errors with `dotnet format XtermSharp.Net.slnx --verify-no-changes --no-restore`.
+- [x] Confirm the failure set matches CI evidence (the two in-scope files) and note any local-only noise separately (do not widen scope without evidence).
+  - Confirmed IMPORTS errors (only): `tests/XtermSharp.Net.Avalonia.Tests/TerminalControlSearchZoomTests.cs(1,1)` and `tests/XtermSharp.Net.Tests/TerminalDiagnosticsTests.cs(1,1)`.
+  - Local Windows-checkout noise: many ENDOFLINE (CRLF) errors reported by `dotnet format` on this machine; not present in Linux CI evidence and out of scope. Verification for this version uses targeted IMPORTS confirmation plus post-fix format/build/test evidence.
 
 ### T2: Fix import ordering
 

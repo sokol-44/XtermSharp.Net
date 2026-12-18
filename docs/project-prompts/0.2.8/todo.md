@@ -7,8 +7,8 @@
 
 ## T1: Confirm failing format errors
 
-- [ ] Reproduce/confirm import-order errors with `dotnet format XtermSharp.Net.slnx --verify-no-changes --no-restore`.
-- [ ] Confirm failure set matches CI evidence (only the 2 in-scope files) or note local-only noise separately.
+- [x] Reproduce/confirm import-order errors with `dotnet format XtermSharp.Net.slnx --verify-no-changes --no-restore`.
+- [x] Confirm failure set matches CI evidence (only the 2 in-scope files) or note local-only noise separately. (IMPORTS errors confirmed for the 2 files only; ENDOFLINE noise is local Windows CRLF checkout artifact, out of scope.)
 
 ## T2: Fix import ordering
 
