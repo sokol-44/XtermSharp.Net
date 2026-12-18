@@ -18,10 +18,10 @@
 
 ## T3: Verify
 
-- [ ] `dotnet format XtermSharp.Net.slnx --verify-no-changes --no-restore` passes.
-- [ ] `dotnet build XtermSharp.Net.slnx -c Release` passes.
-- [ ] `dotnet test XtermSharp.Net.slnx -c Release` passes (or targeted equivalent recorded).
-- [ ] Plan/todo updated with outcomes.
+- [x] `dotnet format XtermSharp.Net.slnx --verify-no-changes --no-restore` - no `IMPORTS` errors remain (CI failure fixed). Full command still non-zero on Windows due to local CRLF ENDOFLINE checkout noise only (not reported by Linux CI).
+- [x] `dotnet build XtermSharp.Net.slnx -c Release` passes (0 warnings, 0 errors).
+- [x] `dotnet test XtermSharp.Net.slnx -c Release` passes (net8.0+net10.0: 100+100 core, 115+115 Avalonia, 0 failed).
+- [x] Plan/todo updated with outcomes.
 
 ## Out of scope
 

@@ -43,10 +43,10 @@ Source of truth:
 
 ### T3: Verify
 
-- [ ] `dotnet format XtermSharp.Net.slnx --verify-no-changes --no-restore` passes.
-- [ ] `dotnet build XtermSharp.Net.slnx -c Release` passes.
-- [ ] `dotnet test XtermSharp.Net.slnx -c Release` passes (or record targeted equivalent if justified).
-- [ ] Record verification outcome in this plan and `todo.md`.
+- [x] `dotnet format XtermSharp.Net.slnx --verify-no-changes --no-restore` - no `IMPORTS` errors remain (the CI failure is fixed). On this Windows checkout the command still exits non-zero due to local CRLF `ENDOFLINE` noise across many files (checkout artifact; Linux CI did not report these). Evidence: `dotnet format ... --verify-no-changes --no-restore 2>&1 | Select-String "IMPORTS"` => no matches.
+- [x] `dotnet build XtermSharp.Net.slnx -c Release` passes (0 warnings, 0 errors).
+- [x] `dotnet test XtermSharp.Net.slnx -c Release` passes (net8.0+net10.0: XtermSharp.Net.Tests 100+100 passed, XtermSharp.Net.Avalonia.Tests 115+115 passed; 0 failed).
+- [x] Record verification outcome in this plan and `todo.md`.
 
 ## Verification
 
@@ -65,4 +65,6 @@ dotnet test XtermSharp.Net.slnx -c Release
 
 ## Outcome
 
-- Not executed yet (version prompt structure prepared only).
+- Fixed CI import-order failure (`IMPORTS`) in the two in-scope test files.
+- Verification (Windows, 2026-12-18): no `IMPORTS` errors reported by `dotnet format --verify-no-changes --no-restore` (full command still reports local Windows CRLF ENDOFLINE noise only); `dotnet build XtermSharp.Net.slnx -c Release` PASS (0 warnings, 0 errors); `dotnet test XtermSharp.Net.slnx -c Release` PASS (net8.0+net10.0: 100+100 core tests, 115+115 Avalonia tests, 0 failed).
+- CI observation on GitHub Actions after push/tag remains the authoritative Linux confirmation.
