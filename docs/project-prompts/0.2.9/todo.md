@@ -23,12 +23,14 @@ Plan: `plan.md`.
 
 ## T2 - Verify build/tests and record evidence
 
-- [ ] `dotnet build XtermSharp.Net.slnx -c Debug` passes.
-- [ ] `dotnet test XtermSharp.Net.slnx -c Debug` passes.
-- [ ] Record evidence/outcome in spec/plan/todo.
+- [x] `dotnet build XtermSharp.Net.slnx -c Debug` passes (0 warnings, 0 errors).
+- [x] `dotnet test XtermSharp.Net.slnx -c Debug` passes.
+  - `XtermSharp.Net.Tests`: 100 passed, 0 failed (net8.0) + 100 passed, 0 failed (net10.0).
+  - `XtermSharp.Net.Avalonia.Tests`: 115 passed, 0 failed (net8.0) + 115 passed, 0 failed (net10.0).
+- [x] Record evidence/outcome in spec/plan/todo.
 
 ## Release hygiene (when work is executed)
 
-- [ ] Update version/changelog as needed for the actual release.
+- [x] Update version/changelog as needed for the actual release. (N/A - no changelog file in repo; version is MinVer tag-driven.)
 - [ ] Tag final commit with `v0.2.9` after last `Tx` commit and green verification (per workspace AGENTS).
 - [ ] Coordinate CsSshClient.net dependency bump if a new XtermSharp.Net.Avalonia package is published.

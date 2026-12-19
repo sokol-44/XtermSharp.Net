@@ -38,17 +38,21 @@ Bump Avalonia packages to newest 12.2.x (currently 12.2.2, verified 2026-12-19 v
 
 ### C. Verification
 
-- [ ] `dotnet restore XtermSharp.Net.slnx`
-- [ ] `dotnet build XtermSharp.Net.slnx -c Debug`
-- [ ] `dotnet test XtermSharp.Net.slnx -c Debug`
-- [ ] Record results/skipped bumps in todo/spec.
+- [x] `dotnet restore XtermSharp.Net.slnx` (PASS)
+- [x] `dotnet build XtermSharp.Net.slnx -c Debug` (PASS, 0 warnings, 0 errors)
+- [x] `dotnet test XtermSharp.Net.slnx -c Debug` (PASS)
+- [x] Record results/skipped bumps in todo/spec.
 
 ## Risks / notes
 
 - Avalonia 12.1.6 -> 12.2.2 crosses a minor line; verify headless test harness and control rendering APIs.
-- The xunit.v3 pin (`3.2.2`) is tied to Avalonia.Headless.XUnit 12.1.6 per existing note; confirm after bump.
+- The xunit.v3 pin (`3.2.2`) was tied to Avalonia.Headless.XUnit 12.1.6 per existing note; after bump to 12.2.2, build/tests passed with xunit.v3 3.2.2 kept (no pin change needed).
 - CsSshClient.net consumes `XtermSharp.Net.Avalonia` as a NuGet package (`[0.2.7]` currently). A XtermSharp package release/tag may be needed before CsSshClient can consume a version built against 12.2.2 (coordinate via companion 0.2.10 prompt).
 
 ## Outcome / evidence
 
-- (pending)
+- 2026-12-19: Avalonia packages bumped 12.1.6 -> 12.2.2 (`Directory.Packages.props`).
+- 2026-12-19: Other compatible bumps: `Microsoft.NET.Test.Sdk` 18.12.0 -> 18.13.0, `xunit.runner.visualstudio` 4.0.1 -> 4.0.2, `SharpFuzz` 2.2.0 -> 2.3.0.
+- 2026-12-19: Kept (not bumped): `MinVer` 8.0.0 (prerelease-only newer), `Microsoft.CodeAnalysis.PublicApiAnalyzers` 4.14.0 (prerelease newer), `NStack.Core` 0.12.0 (major), `xunit.v3.mtp-off` 3.2.2 (compat pin; 4.0.4 is major), `coverlet.collector` 10.1.1 (latest).
+- 2026-12-19: `dotnet build XtermSharp.Net.slnx -c Debug` PASS (0 warnings, 0 errors).
+- 2026-12-19: `dotnet test XtermSharp.Net.slnx -c Debug` PASS. `XtermSharp.Net.Tests`: 100+100 passed (net8.0+net10.0). `XtermSharp.Net.Avalonia.Tests`: 115+115 passed (net8.0+net10.0). Total 430 passed, 0 failed.
