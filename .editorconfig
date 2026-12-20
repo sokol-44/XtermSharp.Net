@@ -9,16 +9,18 @@ indent_style = space
 indent_size = 4
 max_line_length = 160
 
-[*.{json,yml,yaml,xml,props,targets,csproj,slnx,editorconfig}]
+[*.{json,yml,yaml,xml,props,targets,csproj,slnx,editorconfig,config}]
 indent_size = 2
 
 [*.md]
 trim_trailing_whitespace = false
 
-# Vendored engine bodies keep upstream formatting (tabs, trailing whitespace untouched).
-[src/XtermSharp.Net/**/*.cs]
-indent_style = tab
-trim_trailing_whitespace = false
+# Generated code (MSBuild, dotnet format, Roslynator, IDEs).
+[**/obj/**]
+generated_code = true
+
+[**/*.{g,g.i,Designer}.cs]
+generated_code = true
 
 [*.cs]
 # PublicApiAnalyzers: track both the public API and the internal surface that
@@ -27,6 +29,109 @@ dotnet_code_quality.api_surface = all
 dotnet_sort_system_directives_first = true
 csharp_style_namespace_declarations = file_scoped:suggestion
 dotnet_diagnostic.CA1707.severity = none
+
+# Roslynator/analyzer baseline (0.2.12). Phased rollout: default suggestion, promote selected rules explicitly.
+# Ported engine has legacy-noise volume; see docs/todo/todo-static-analysis.md.
+dotnet_analyzer_diagnostic.category-roslynator.severity = suggestion
+
+# NetAnalyzers noisy/API-shape rules deferred globally for 0.2.12 baseline (tracked in debt register).
+dotnet_diagnostic.CA1001.severity = suggestion
+dotnet_diagnostic.CA1051.severity = suggestion
+dotnet_diagnostic.CA1200.severity = suggestion
+dotnet_diagnostic.CA1305.severity = suggestion
+dotnet_diagnostic.CA1510.severity = suggestion
+dotnet_diagnostic.CA1512.severity = suggestion
+dotnet_diagnostic.CA1513.severity = suggestion
+dotnet_diagnostic.CA1708.severity = suggestion
+dotnet_diagnostic.CA1711.severity = suggestion
+dotnet_diagnostic.CA1716.severity = suggestion
+dotnet_diagnostic.CA1805.severity = suggestion
+dotnet_diagnostic.CA1806.severity = suggestion
+dotnet_diagnostic.CA1822.severity = suggestion
+dotnet_diagnostic.CA1825.severity = suggestion
+dotnet_diagnostic.CA1830.severity = suggestion
+dotnet_diagnostic.CA1834.severity = suggestion
+dotnet_diagnostic.CA1845.severity = suggestion
+dotnet_diagnostic.CA1846.severity = suggestion
+dotnet_diagnostic.CA1854.severity = suggestion
+dotnet_diagnostic.CA1859.severity = suggestion
+dotnet_diagnostic.CA1861.severity = suggestion
+dotnet_diagnostic.CA1865.severity = suggestion
+dotnet_diagnostic.CA1869.severity = suggestion
+dotnet_diagnostic.CA2101.severity = suggestion
+dotnet_diagnostic.CA2201.severity = suggestion
+dotnet_diagnostic.CA2208.severity = suggestion
+dotnet_diagnostic.CA2211.severity = suggestion
+
+# Deferred Roslynator rules (tracked in docs/todo/todo-static-analysis.md).
+# Doc-comment rules: keep silent globally; public API docs handled gradually (no mass placeholders).
+dotnet_diagnostic.RCS1140.severity = none
+dotnet_diagnostic.RCS1141.severity = none
+dotnet_diagnostic.RCS1142.severity = none
+dotnet_diagnostic.RCS1181.severity = none
+# Re-evaluated (D10-B): keep deferred until explicit compatibility/API review.
+dotnet_diagnostic.RCS1043.severity = none
+dotnet_diagnostic.RCS1161.severity = none
+dotnet_diagnostic.RCS1194.severity = none
+
+# Vendored/ported engine bodies keep upstream formatting (tabs, trailing whitespace untouched).
+# Analyzer policy: phased baseline (0.2.12). Ported engine has high legacy-noise volume;
+# rules are tracked in docs/todo/todo-static-analysis.md for gradual promotion.
+[src/XtermSharp.Net/**/*.cs]
+indent_style = tab
+trim_trailing_whitespace = false
+dotnet_analyzer_diagnostic.category-roslynator.severity = none
+# NetAnalyzers noisy/API-shape rules deferred for ported engine (tracked in debt register).
+dotnet_diagnostic.CA1001.severity = none
+dotnet_diagnostic.CA1051.severity = none
+dotnet_diagnostic.CA1200.severity = none
+dotnet_diagnostic.CA1305.severity = none
+dotnet_diagnostic.CA1708.severity = none
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1805.severity = none
+dotnet_diagnostic.CA1822.severity = none
+dotnet_diagnostic.CA1825.severity = none
+dotnet_diagnostic.CA1834.severity = none
+dotnet_diagnostic.CA1845.severity = none
+dotnet_diagnostic.CA1854.severity = none
+dotnet_diagnostic.CA1859.severity = none
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.CA1865.severity = none
+dotnet_diagnostic.CA2101.severity = none
+dotnet_diagnostic.CA2211.severity = none
+# Keep security/banned-API rules active in ported engine.
+dotnet_diagnostic.RS0030.severity = warning
+
+# Tests/tools: reduce style/doc churn, keep P0 safety/banned-API rules active.
+[tests/**/*.cs]
+dotnet_analyzer_diagnostic.category-roslynator.severity = silent
+dotnet_diagnostic.RCS1140.severity = none
+dotnet_diagnostic.RCS1141.severity = none
+dotnet_diagnostic.RCS1142.severity = none
+dotnet_diagnostic.RCS1181.severity = none
+dotnet_diagnostic.CA1051.severity = suggestion
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1708.severity = suggestion
+dotnet_diagnostic.CA1711.severity = suggestion
+dotnet_diagnostic.CA1822.severity = suggestion
+dotnet_diagnostic.CA1859.severity = suggestion
+dotnet_diagnostic.CA1861.severity = suggestion
+dotnet_diagnostic.CA2211.severity = suggestion
+dotnet_diagnostic.VSTHRD002.severity = warning
+dotnet_diagnostic.VSTHRD100.severity = warning
+dotnet_diagnostic.VSTHRD110.severity = warning
+dotnet_diagnostic.RS0030.severity = warning
+
+[tools/**/*.cs]
+dotnet_analyzer_diagnostic.category-roslynator.severity = silent
+dotnet_diagnostic.RCS1140.severity = none
+dotnet_diagnostic.RCS1141.severity = none
+dotnet_diagnostic.RCS1142.severity = none
+dotnet_diagnostic.RCS1181.severity = none
+dotnet_diagnostic.VSTHRD002.severity = warning
+dotnet_diagnostic.VSTHRD100.severity = warning
+dotnet_diagnostic.VSTHRD110.severity = warning
+dotnet_diagnostic.RS0030.severity = warning
 
 [*.{ps1,psm1}]
 indent_size = 4

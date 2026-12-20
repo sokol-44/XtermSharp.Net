@@ -15,8 +15,16 @@
     <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Skia" Version="12.2.2" />
     <PackageVersion Include="SkiaSharp" Version="3.119.4" />
+  </ItemGroup>
 
-    <!-- Tests (xunit.v3 kept at 3.2.2 for 0.2.9 bump: Avalonia.Headless.XUnit 12.1.6
+  <!-- Analyzers (dev-only, global; versions pinned centrally) -->
+  <ItemGroup>
+    <GlobalPackageReference Include="Roslynator.Analyzers" Version="5.1.0" PrivateAssets="all" />
+    <GlobalPackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+  <!-- Tests (xunit.v3 kept at 3.2.2 for 0.2.9 bump: Avalonia.Headless.XUnit 12.1.6
          required this pin; re-evaluate if 12.2.2 headless is compatible with xunit 4.x). -->
     <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.2" />

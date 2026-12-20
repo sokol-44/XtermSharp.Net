@@ -426,10 +426,12 @@ namespace XtermSharp.Net
 
             // Without this, tools like "vi" produce sequences that are not UTF-8 friendly
             l.Add("LANG=en_US.UTF-8");
-            var env = Environment.GetEnvironmentVariables();
             foreach (var x in new[] { "LOGNAME", "USER", "DISPLAY", "LC_TYPE", "USER", "HOME", "PATH" })
-                if (env.Contains(x))
-                    l.Add($"{x}={env[x]}");
+            {
+                var value = Environment.GetEnvironmentVariable(x);
+                if (value != null)
+                    l.Add($"{x}={value}");
+            }
             return l.ToArray();
         }
 
@@ -631,7 +633,7 @@ namespace XtermSharp.Net
         internal void UpdateRange(int y)
         {
             if (y < 0)
-                throw new ArgumentException();
+                throw new ArgumentOutOfRangeException(nameof(y));
 
             if (y < refreshStart)
                 refreshStart = y;

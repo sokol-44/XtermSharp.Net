@@ -12,7 +12,7 @@ Scope: XtermSharp.Net only. This project item is the only scope of this version 
 - [ ] Add `.config/dotnet-tools.json` (roslynator.dotnet.cli 1.0.2).
 - [ ] Add minimal `tools/dev.ps1` + `tools/dev-lib/*`.
 - [ ] Implement commands: `build`, `test`, `format`, `analyze`, `lint`, `audit`, `check`.
-- [ ] Run-scoped reports under `tools/.analysis/<command>/<timestamp>/`.
+- [x] Run-scoped reports under `tools/.analysis/<command>/<timestamp>/`.
 - [ ] Emit `VERDICT/EXIT/ARTIFACT` for gate commands.
 - [ ] `lint` uses PSScriptAnalyzer for PowerShell scripts; safe no-op/clear verdict when no scripts.
 - [ ] `analyze` parses warning/error diagnostics (not exit-code-only) and has no stale hardcoded debt text.

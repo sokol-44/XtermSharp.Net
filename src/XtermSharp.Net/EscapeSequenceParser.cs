@@ -804,8 +804,7 @@ namespace XtermSharp.Net
                                 // Note: NaN is not handled here
                                 // either catch it with the fallback handler
                                 // or with an explicit NaN OSC handler
-                                int identifier = 0;
-                                Int32.TryParse(osc.Substring(0, idx), out identifier);
+                                _ = int.TryParse(osc.AsSpan(0, idx), out int identifier);
                                 var content = osc.Substring(idx + 1);
                                 // Trigger OSC handler
                                 int c = -1;
