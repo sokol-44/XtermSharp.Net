@@ -86,14 +86,22 @@ public sealed class GlyphHarnessTests
 
     private static string? FindRepoFont()
     {
-        // Prefer XtermSharp.Net bundled font (deterministic, repo-local).
+        // Test-only Fixedsys Excelsior font (not bundled in generated packages).
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "XtermSharp.Net.slnx")))
             dir = dir.Parent;
         var root = dir?.FullName;
         if (root is null) return null;
-        var candidate = Path.Combine(root, "src", "XtermSharp.Net.Avalonia", "Assets", "FSEX301.ttf");
-        return File.Exists(candidate) ? candidate : null;
+        string[] candidates =
+        [
+            Path.Combine(root, "tests", "XtermSharp.Net.Avalonia.Tests", "TestAssets", "FSEX301.ttf"),
+            Path.Combine(root, "src", "XtermSharp.Net.Avalonia", "Assets", "FSEX301.ttf"),
+        ];
+        foreach (var candidate in candidates)
+        {
+            if (File.Exists(candidate)) return candidate;
+        }
+        return null;
     }
 
     [AvaloniaFact]

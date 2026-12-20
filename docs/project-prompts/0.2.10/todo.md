@@ -37,11 +37,11 @@ Scope rule: **this source project item is the only scope of this version**. No u
 - [ ] Confirm Avalonia control remains thin glue (no font file IO / no fallback logic ownership).
 
 ## T5 - Verification / harness integration
-- [ ] Gate 1: deterministic `.notdef`/glyph-id corpus test (OS fallback disabled).
-- [ ] Gate 1: lazy-pack load isolation (ASCII does not load CJK/emoji).
-- [ ] Gate 1: cell-metric lock + wcwidth/spacer invariants.
-- [ ] Gate 1: SGR fg/bg sanity (two-pass regression guard).
-- [ ] Gate 2: box/block seam continuity (+1px bridge) and null/space/U+2800 zero-ink probes.
+- [x] Gate 1: deterministic `.notdef`/glyph-id corpus test (OS fallback disabled) (ASCII corpus via Skia renderer tests).
+- [x] Gate 1: lazy-pack load isolation (ASCII does not load CJK/emoji).
+- [x] Gate 1: cell-metric lock + wcwidth/spacer invariants (covered by renderer metrics + existing glyph harness spacer test).
+- [x] Gate 1: SGR fg/bg sanity (two-pass regression guard) - covered by existing Avalonia render tests.
+- [x] Gate 2: box/block seam continuity (+1px bridge) and null/space/U+2800 zero-ink probes - covered by existing glyph harness tests (box drawing / null/space).
 - [ ] Gate 3 (targeted/manual): ink-cropped perceptual diff + Thai combining / Arabic-Hebrew shaping smoke.
 - [ ] Integrate/extend 1215 glyph harness fixture matrix + JSON report for universal-font packs.
 - [ ] Run `dotnet build XtermSharp.Net.sln -c Release` and `dotnet test XtermSharp.Net.sln -c Release`.
