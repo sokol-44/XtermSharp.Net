@@ -16,9 +16,20 @@ fonts are shipped unless explicitly noted.
 - License file: `Licenses/DejaVu-LICENSE.txt`
 - Modified: no (unmodified upstream binary as obtained)
 
+
+## Symbols Nerd Font Mono (symbols/PUA pack, lazy)
+
+- Source: https://github.com/ryanoasis/nerd-fonts
+- Release asset: https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/NerdFontsSymbolsOnly.zip
+- Version: v3.5.1 (NerdFontsSymbolsOnly)
+- File: Assets/SymbolsNerdFontMono-Regular.ttf
+- SHA-256: e471e538392f51910faab985fa8e192a39dd3426125edd15b71b3680df0e749
+- License: MIT (Nerd Fonts project; upstream glyph sets may carry their own licenses per Nerd Fonts documentation)
+- License file: Licenses/NerdFontsSymbolsOnly-LICENSE.txt
+- Modified: no
 ## Notes
 
-- Additional lazy packs (symbols/scripts/CJK/emoji) are declared by the 0.2.10
+- Remaining planned lazy packs (scripts/CJK/emoji: Noto Sans Thai/Cherokee/Mongolian, Noto Sans Mono CJK JP, Noto Color Emoji CBDT/bitmap) are declared in ont-manifest.json but not all bundled yet in this workspace session. Additional lazy packs
   plan but may be added in follow-up commits with their own license texts,
   source versions, and SHA-256 entries in `font-manifest.json`.
 - No Reserved Font Name (RFN) applies to the unmodified DejaVu Sans Mono file.

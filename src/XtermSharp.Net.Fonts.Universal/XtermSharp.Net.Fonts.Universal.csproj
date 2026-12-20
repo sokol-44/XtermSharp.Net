@@ -32,6 +32,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Assets/DejaVuSansMono.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.DejaVuSansMono.ttf" />
+    <EmbeddedResource Include="Assets/SymbolsNerdFontMono-Regular.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.SymbolsNerdFontMono-Regular.ttf" />
   </ItemGroup>
 
   <ItemGroup>

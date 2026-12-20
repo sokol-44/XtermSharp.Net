@@ -22,8 +22,19 @@
       "name": "symbols",
       "primary": false,
       "lazy": true,
-      "status": "planned",
-      "fonts": []
+      "status": "bundled-partial",
+      "fonts": [
+        {
+          "file": "Assets/SymbolsNerdFontMono-Regular.ttf",
+          "family": "Symbols Nerd Font Mono",
+          "source": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/NerdFontsSymbolsOnly.zip",
+          "version": "v3.5.1 (NerdFontsSymbolsOnly)",
+          "sha256": "fe471e538392f51910faab985fa8e192a39dd3426125edd15b71b3680df0e749",
+          "license": "MIT (Nerd Fonts project; upstream glyph sets have their own licenses per Nerd Fonts docs)",
+          "licenseFile": "Licenses/NerdFontsSymbolsOnly-LICENSE.txt",
+          "modified": false
+        }
+      ]
     },
     {
       "name": "scripts",

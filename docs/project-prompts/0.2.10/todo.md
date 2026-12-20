@@ -24,7 +24,7 @@ Scope rule: **this source project item is the only scope of this version**. No u
 
 ## T3 - Default universal font packs + provenance
 - [ ] Select/package base pack: DejaVu Sans Mono (primary metrics).
-- [ ] Package lazy packs: Symbols Nerd Font Mono, Noto Sans Thai/Cherokee/Mongolian, Noto Sans Mono CJK JP, Noto Color Emoji CBDT/bitmap. (deferred: font binaries not present in workspace; pack slots declared in manifest)
+- [~] Package lazy packs: Symbols Nerd Font Mono bundled (v3.5.1, SHA-256 pinned, license included). Remaining not bundled in this workspace session (no binaries/licenses downloaded): Noto Sans Thai/Cherokee/Mongolian, Noto Sans Mono CJK JP, Noto Color Emoji CBDT/bitmap.
 - [ ] Apply D5=A: keep upstream files unmodified where possible; subset only heavy CJK/emoji if needed; RFN-safe names for any modified outputs.
 - [ ] Add full license texts and `THIRD_PARTY_NOTICES.md` (source/version/commit/copyright/SHA-256/RFN declarations).
 - [x] Add reproducible verification script + manifest for shipped packs (	ools/fonts/verify-font-manifest.ps1, ont-manifest.json).
