@@ -71,8 +71,9 @@ dotnet test XtermSharp.Net.slnx -c Debug
 - Version structure created (`0.2.13-glyph-grid-compare-selected-1215.md`, `0.2.13/plan.md`, `0.2.13/todo.md`, `0.2.13/research-context.md`).
 - T1: `GridExport` helper + `GridExportTests` added; comparer-compatible grid JSON export verified (net8.0+net10.0).
 - T2: selected F09-F12/F17/F18 (+F10/F11) structural/grid assertions added (`SelectedGlyphFixtureTests`). Concrete bug found and fixed: combining marks corrupted base codepoint via numeric addition in `InputHandler.cs`; fix keeps base char intact (single-Rune model limitation noted).
-- T3 verification (2026-12-20):
+- T3 verification (2026-12-20, final):
   - `dotnet build XtermSharp.Net.slnx -c Debug` PASS.
   - `dotnet test tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj -c Debug --filter "FullyQualifiedName~GlyphHarnessTests"` PASS (net8.0+net10.0, 11/11).
   - `dotnet test tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj -c Debug --filter "FullyQualifiedName~GridExportTests|FullyQualifiedName~SelectedGlyphFixtureTests"` PASS (net8.0+net10.0, 7/7).
   - `dotnet test XtermSharp.Net.slnx -c Debug` PASS (net8.0+net10.0: Skia.Tests 14/14, Avalonia.Tests 122/122; 272/272 overall).
+  - No remaining errors; version ready for tag.
