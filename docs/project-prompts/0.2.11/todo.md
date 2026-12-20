@@ -30,10 +30,10 @@
 - [x] Add/update tests for representative CJK/Hiragana/Katakana/Hangul/fullwidth glyph resolution and width behavior.
 
 ## T5 - Emoji subset
-- [ ] Generate subsetted Noto Color Emoji CBDT/bitmap pack for required ranges (keep CBDT/CBLC/cmap12/GSUB intact).
-- [ ] Verify CBDT/CBLC presence and SkiaSharp emoji load/render smoke; fallback not needed (subset OK).
-- [ ] Wire emoji lazy pack and update range mapping.
-- [ ] Add/update tests for representative emoji glyph resolution; document sequence limitations (ZWJ/VS16).
+- [x] Generate subsetted Noto Color Emoji CBDT/bitmap pack for required ranges (keep CBDT/CBLC/cmap12/GSUB intact).
+- [x] Verify CBDT/CBLC presence and SkiaSharp emoji load/render smoke; fallback not needed (subset OK).
+- [x] Wire emoji lazy pack and update range mapping.
+- [x] Add/update tests for representative emoji glyph resolution; document sequence limitations (ZWJ/VS16).
 
 ## T6 - Wiring / provenance / tests / evidence
 - [ ] Update `UniversalTerminalFonts.cs`, csproj embedded resources, and pack/range mapping.
