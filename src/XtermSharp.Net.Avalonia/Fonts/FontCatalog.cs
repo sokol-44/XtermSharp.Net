@@ -1,127 +1,138 @@
 #nullable enable
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading;
-using Avalonia.Platform;
 using SkiaSharp;
+using XtermSharp.Net.Fonts.Universal;
+using XtermSharp.Net.Skia.Fonts;
 
 namespace XtermSharp.Net.Avalonia.Fonts;
 
 /// <summary>
-/// Registry of bundled typefaces. <see cref="Controls.TerminalControl"/> resolves
-/// the selected family through this catalog and keeps its own system fallback
-/// chain when a registered stream cannot be parsed.
+/// Avalonia-side font selection compat shim. Maps legacy family names to the default
+/// universal font pack and allows custom family names to resolve via system fonts.
+/// The actual rendering/fallback is owned by <c>XtermSharp.Net.Skia</c>.
 /// </summary>
-/// <remarks>
-/// The package ships four faces as Avalonia resources (<c>Assets/*.ttf</c>, see
-/// <c>Assets/Licenses</c>); <see cref="RegisterBundledFonts"/> wires them without
-/// any host setup. A host may register additional faces, or replace a bundled one.
-/// </remarks>
 public static class FontCatalog
 {
-    /// <summary>
-    /// Bundled faces: family name and the file name under <c>avares://XtermSharp.Net.Avalonia/Assets/</c>.
-    /// </summary>
-    private static readonly (string Family, string FileName)[] BundledAssets =
-    [
-        ("Inconsolata", "Inconsolata.ttf"),
-        ("JetBrains Mono", "JetBrainsMono-Regular.ttf"),
-        ("Source Code Pro", "SourceCodePro-Regular.ttf"),
-        ("Fixedsys Excelsior", "FSEX301.ttf"),
-    ];
+    private static readonly HashSet<string> LegacyBundledNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Inconsolata",
+        "JetBrains Mono",
+        "Source Code Pro",
+        "Fixedsys Excelsior",
+    };
 
-    private static readonly ConcurrentDictionary<string, Func<Stream>> Factories = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly ConcurrentDictionary<string, Lazy<SKTypeface?>> Typefaces = new(StringComparer.OrdinalIgnoreCase);
-    private static int _bundledRegistered;
-
-    /// <summary>
-    /// Families offered in the UI (order matches the combo box). Every selectable
-    /// face is bundled — there is no selectable "system default" entry; legacy or
-    /// custom chains fall back to <c>Inconsolata</c>.
-    /// </summary>
+    /// <summary>Families offered in the UI (legacy names kept for compatibility).</summary>
     public static IReadOnlyList<string> BundledFamilies { get; } =
         ["Inconsolata", "JetBrains Mono", "Source Code Pro", "Fixedsys Excelsior"];
 
-    /// <summary>
-    /// Registers every bundled face exactly once (idempotent, thread-safe). Called
-    /// by the <see cref="Controls.TerminalControl"/> constructor, so a host that
-    /// only drops the control in a window needs no font setup at all.
-    /// </summary>
+    /// <summary>No-op kept for backward compatibility. Default fonts are provided by <see cref="UniversalTerminalFonts"/>.</summary>
     public static void RegisterBundledFonts()
     {
-        if (Interlocked.Exchange(ref _bundledRegistered, 1) == 1)
-        {
-            return;
-        }
-
-        var assemblyName = typeof(FontCatalog).Assembly.GetName().Name;
-        foreach (var (family, fileName) in BundledAssets)
-        {
-            var uri = new Uri($"avares://{assemblyName}/Assets/{fileName}");
-            Register(family, () => AssetLoader.Open(uri));
-        }
+        // Default embedded fonts are provided by XtermSharp.Net.Fonts.Universal.
     }
 
     /// <summary>
-    /// Registers a font family backed by a fresh stream on each resolve attempt.
-    /// Re-registering a family clears its cached typeface.
+    /// Legacy API kept for binary/source compatibility. Registration is ignored;
+    /// default fonts are provided by <see cref="UniversalTerminalFonts"/>.
     /// </summary>
-    /// <param name="family">Family name (case-insensitive).</param>
-    /// <param name="streamFactory">Creates a new font stream; SkiaSharp takes ownership of each stream.</param>
     public static void Register(string family, Func<Stream> streamFactory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(family);
         ArgumentNullException.ThrowIfNull(streamFactory);
-
-        Factories[family] = streamFactory;
-        Typefaces.TryRemove(family, out _);
+        // Intentionally no-op: renderer uses TerminalFontSource-based configuration.
     }
 
     /// <summary>
-    /// Resolves a registered family to a cached typeface, or null when unknown or
-    /// the stream cannot be parsed. The cache uses <see cref="Lazy{T}"/> so
-    /// concurrent renders load each face once.
+    /// Legacy API kept for binary/source compatibility. Returns null; use
+    /// <see cref="ResolveConfiguration"/> for renderer font configuration.
     /// </summary>
-    /// <param name="family">Family name; null/whitespace returns null.</param>
-    /// <returns>Cached typeface, or null to let the caller use its fallback chain.</returns>
-    public static SKTypeface? Resolve(string? family)
+    public static SKTypeface? Resolve(string? family) => null;
+
+    /// <summary>
+    /// Resolves a font family name to a renderer configuration.
+    /// Empty/legacy names map to the default universal font. Other names attempt system-font resolution.
+    /// </summary>
+    public static (TerminalFontConfiguration Configuration, string SourceDescription) ResolveConfiguration(string? family, bool useOsFallback)
     {
-        if (string.IsNullOrWhiteSpace(family)
-            || !Factories.TryGetValue(family, out var factory))
+        if (string.IsNullOrWhiteSpace(family) || LegacyBundledNames.Contains(family))
+        {
+            var name = string.IsNullOrWhiteSpace(family) ? "Inconsolata" : family;
+            return (UniversalTerminalFonts.CreateDefaultConfiguration(useOsFallback),
+                $"bundled:universal(DejaVuSansMono),requested={name}");
+        }
+
+        // Custom family name: try system font as primary (Avalonia/host-side resolution; bytes passed to renderer).
+        var source = TryCreateSystemFontSource(family);
+        if (source is not null)
+        {
+            return (new TerminalFontConfiguration(source, UniversalTerminalFonts.FallbackPacks,
+                new TerminalFontFallbackOptions { UseOsFallback = useOsFallback }),
+                $"system:{family}");
+        }
+
+        // Unknown custom family: default universal + OS fallback tail.
+        return (UniversalTerminalFonts.CreateDefaultConfiguration(useOsFallback: true),
+            "system:default");
+    }
+
+    /// <summary>Clears no-op cache state (kept for backward compat/tests).</summary>
+    public static void Clear()
+    {
+    }
+
+    private static TerminalFontSource? TryCreateSystemFontSource(string family)
+    {
+        try
+        {
+            using var typeface = SKTypeface.FromFamilyName(family);
+            if (typeface is null)
+            {
+                return null;
+            }
+
+            if (string.IsNullOrWhiteSpace(typeface.FamilyName) || typeface.GlyphCount <= 0)
+            {
+                return null;
+            }
+
+            // Reject obvious fallback mismatch when Skia returns a different family.
+            if (!typeface.FamilyName.Contains(family, StringComparison.OrdinalIgnoreCase) &&
+                !family.Contains(typeface.FamilyName, StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            using var skStream = typeface.OpenStream();
+            if (skStream is null)
+            {
+                return null;
+            }
+
+            var length = checked((int)skStream.Length);
+            if (length <= 0)
+            {
+                return null;
+            }
+
+            var bytes = new byte[length];
+            var read = skStream.Read(bytes, length);
+            if (read <= 0)
+            {
+                return null;
+            }
+
+            if (read != length)
+            {
+                Array.Resize(ref bytes, read);
+            }
+
+            return TerminalFontSource.FromBytes(bytes);
+        }
+        catch
         {
             return null;
         }
-
-        var lazy = Typefaces.GetOrAdd(family, name =>
-            new Lazy<SKTypeface?>(() =>
-            {
-                try
-                {
-                    // SKTypeface.FromStream takes ownership of the stream.
-                    using var stream = factory();
-                    return SKTypeface.FromStream(stream);
-                }
-                catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException)
-                {
-                    // A malformed/missing resource must not break the terminal;
-                    // the caller's system fallback chain takes over.
-                    return null;
-                }
-            }, LazyThreadSafetyMode.ExecutionAndPublication));
-        return lazy.Value;
-    }
-
-    /// <summary>
-    /// Clears registrations and cached typefaces, including the bundled set so the
-    /// next <see cref="RegisterBundledFonts"/> call re-registers it. Used by tests
-    /// to isolate cases; production code calls this only during startup.
-    /// </summary>
-    public static void Clear()
-    {
-        Factories.Clear();
-        Typefaces.Clear();
-        Volatile.Write(ref _bundledRegistered, 0);
     }
 }

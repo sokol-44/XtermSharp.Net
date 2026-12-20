@@ -42,8 +42,10 @@
        InternalAPI.Unshipped.txt (RS0051-RS0058). -->
   <ItemGroup>
     <InternalsVisibleTo Include="XtermSharp.Net.Avalonia" />
+    <InternalsVisibleTo Include="XtermSharp.Net.Skia" />
     <InternalsVisibleTo Include="XtermSharp.Net.Tests" />
     <InternalsVisibleTo Include="XtermSharp.Net.Avalonia.Tests" />
+    <InternalsVisibleTo Include="XtermSharp.Net.Skia.Tests" />
     <InternalsVisibleTo Include="XtermSharp.Net.Fuzz" />
   </ItemGroup>
 

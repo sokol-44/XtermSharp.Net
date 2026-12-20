@@ -1,1 +1,5 @@
 #nullable enable
+XtermSharp.Net.Fonts.Universal.UniversalTerminalFonts
+static XtermSharp.Net.Fonts.Universal.UniversalTerminalFonts.CreateDefaultConfiguration(bool useOsFallback = false) -> XtermSharp.Net.Skia.Fonts.TerminalFontConfiguration!
+static XtermSharp.Net.Fonts.Universal.UniversalTerminalFonts.FallbackPacks.get -> System.Collections.Generic.IReadOnlyList<XtermSharp.Net.Skia.Fonts.TerminalFontPack!>!
+static XtermSharp.Net.Fonts.Universal.UniversalTerminalFonts.Primary.get -> XtermSharp.Net.Skia.Fonts.TerminalFontSource!

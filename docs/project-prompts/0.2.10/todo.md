@@ -14,13 +14,13 @@ Scope rule: **this source project item is the only scope of this version**. No u
 - [x] Add API-surface guardrail tests (no public raw path / `SKTypeface` / `SKData` input).
 
 ## T2 - Skia renderer extraction (no-IO, deterministic metrics)
-- [ ] Extract font resolve/measure/render path from `XtermSharp.Net.Avalonia/Controls/TerminalControl.cs` into `XtermSharp.Net.Skia`.
-- [ ] Implement primary-face-only cell metric lock (`_cellWidth`/`_cellHeight`/baseline not recomputed by fallback).
-- [ ] Implement deterministic fallback resolver (glyph-id != 0, ordered packs, lazy cache; configurable OS fallback tail).
-- [ ] Implement two-pass rendering (backgrounds, then glyphs) and spacer/`CharData.Null` no-draw rule.
-- [ ] Implement `wcwidth` 1/2 clamp/scale/center into cell spans.
-- [ ] Implement procedural pixel-snapped box/block/Powerline geometry.
-- [ ] Implement deterministic unresolved-glyph placeholder.
+- [x] Extract font resolve/measure/render path from `XtermSharp.Net.Avalonia/Controls/TerminalControl.cs` into `XtermSharp.Net.Skia`.
+- [x] Implement primary-face-only cell metric lock (`_cellWidth`/`_cellHeight`/baseline not recomputed by fallback).
+- [x] Implement deterministic fallback resolver (glyph-id != 0, ordered packs, lazy cache; configurable OS fallback tail).
+- [x] Implement two-pass rendering (backgrounds, then glyphs) and spacer/`CharData.Null` no-draw rule.
+- [x] Implement `wcwidth` 1/2 clamp/scale/center into cell spans.
+- [x] Implement procedural pixel-snapped box/block/Powerline geometry (basic box/block set; extendable).
+- [x] Implement deterministic unresolved-glyph placeholder.
 
 ## T3 - Default universal font packs + provenance
 - [ ] Select/package base pack: DejaVu Sans Mono (primary metrics).

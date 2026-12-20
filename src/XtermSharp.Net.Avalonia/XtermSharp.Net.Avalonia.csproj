@@ -30,17 +30,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\XtermSharp.Net\XtermSharp.Net.csproj" />
+    <ProjectReference Include="..\XtermSharp.Net.Skia\XtermSharp.Net.Skia.csproj" />
+    <ProjectReference Include="..\XtermSharp.Net.Fonts.Universal\XtermSharp.Net.Fonts.Universal.csproj" />
   </ItemGroup>
 
-  <!-- Bundled terminal faces (see Assets/Licenses). -->
-  <ItemGroup>
-    <AvaloniaResource Include="Assets/**" Exclude="Assets/Licenses/**" />
-  </ItemGroup>
-
-  <!-- Font licenses ride along in the package so redistribution stays compliant. -->
-  <ItemGroup>
-    <None Include="Assets/Licenses/*.txt" Pack="true" PackagePath="licenses/" Visible="true" />
-  </ItemGroup>
+  <!-- No runtime font assets bundled in Avalonia; default fonts come from XtermSharp.Net.Fonts.Universal. -->
 
   <!-- Public API baseline: every public symbol must be declared in
        PublicAPI.*.txt (RS0016/RS0017). Shipped file is populated at release. -->

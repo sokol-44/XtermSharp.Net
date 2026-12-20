@@ -189,9 +189,8 @@ public sealed class TerminalControlTests
     }
 
     /// <summary>
-    /// Bundled font registration must resolve a real face: the control reports the
-    /// winning chain link and non-zero cell metrics (a broken asset falls back to a
-    /// system face, never to a zero-size grid).
+    /// Default font resolution must report a real face and non-zero cell metrics.
+    /// In 0.2.10 the default bundled source is the universal DejaVu Sans Mono pack.
     /// </summary>
     [AvaloniaFact]
     public void ResolvedFontDescription_ReportsBundledFaceAndMetrics()
@@ -202,8 +201,8 @@ public sealed class TerminalControlTests
         Assert.Contains("family=", control.ResolvedFontDescription, StringComparison.Ordinal);
         Assert.Contains("source=", control.ResolvedFontDescription, StringComparison.Ordinal);
         Assert.Contains("cell=", control.ResolvedFontDescription, StringComparison.Ordinal);
-        Assert.StartsWith("family=Inconsolata", control.ResolvedFontDescription, StringComparison.Ordinal);
-        Assert.Contains("source=bundled:Inconsolata", control.ResolvedFontDescription, StringComparison.Ordinal);
+        Assert.Contains("source=bundled:universal", control.ResolvedFontDescription, StringComparison.Ordinal);
+        Assert.Contains("cell=", control.ResolvedFontDescription, StringComparison.Ordinal);
     }
 
     /// <summary>Unknown family names fall back to the system chain instead of throwing.</summary>
