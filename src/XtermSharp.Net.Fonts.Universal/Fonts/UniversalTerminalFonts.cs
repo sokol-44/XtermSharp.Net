@@ -12,15 +12,17 @@ namespace XtermSharp.Net.Fonts.Universal;
 /// </summary>
 public static class UniversalTerminalFonts
 {
-    private const string BaseResource = "XtermSharp.Net.Fonts.Universal.Assets.DejaVuSansMono.ttf";
+    // 0.2.11: base/cjk/emoji are RFN-safe subset outputs (see tools/fonts/build-font-packs.py + font-manifest.json).
+    private const string BaseResource = "XtermSharp.Net.Fonts.Universal.Assets.term-base.ttf";
     private const string SymbolsResource = "XtermSharp.Net.Fonts.Universal.Assets.SymbolsNerdFontMono-Regular.ttf";
     private const string ThaiResource = "XtermSharp.Net.Fonts.Universal.Assets.NotoSansThai-Regular.ttf";
     private const string CherokeeResource = "XtermSharp.Net.Fonts.Universal.Assets.NotoSansCherokee-Regular.ttf";
     private const string MongolianResource = "XtermSharp.Net.Fonts.Universal.Assets.NotoSansMongolian-Regular.ttf";
-    private const string CjkJpResource = "XtermSharp.Net.Fonts.Universal.Assets.NotoSansMonoCJKjp-Regular.otf";
-    private const string EmojiResource = "XtermSharp.Net.Fonts.Universal.Assets.NotoColorEmoji.ttf";
+    private const string CjkJpResource = "XtermSharp.Net.Fonts.Universal.Assets.term-cjk-jp.otf";
+    private const string EmojiResource = "XtermSharp.Net.Fonts.Universal.Assets.term-emoji.ttf";
+    private const string EmojiFallbackResource = "XtermSharp.Net.Fonts.Universal.Assets.NotoColorEmoji.ttf";
 
-    /// <summary>Gets the default primary font source (DejaVu Sans Mono).</summary>
+    /// <summary>Gets the default primary font source (subsetted DejaVu Sans Mono, RFN-safe).</summary>
     public static TerminalFontSource Primary => TerminalFontSource.FromStreamFactory(OpenBaseFont);
 
     /// <summary>Gets the default lazy fallback packs bundled with this package.</summary>
@@ -77,7 +79,7 @@ public static class UniversalTerminalFonts
             }),
         new TerminalFontPack(
             "emoji-noto-color",
-            new[] { TerminalFontSource.FromStreamFactory(() => OpenResource(EmojiResource)) },
+            new[] { TerminalFontSource.FromStreamFactory(OpenEmojiFont) },
             isPrimary: false,
             ranges: new[]
             {
@@ -103,6 +105,14 @@ public static class UniversalTerminalFonts
     }
 
     private static Stream OpenBaseFont() => OpenResource(BaseResource);
+
+    private static Stream OpenEmojiFont()
+    {
+        // Q4A: prefer subsetted emoji; fallback to unmodified source if subset was not produced.
+        var asm = typeof(UniversalTerminalFonts).GetTypeInfo().Assembly;
+        return asm.GetManifestResourceStream(EmojiResource) ?? asm.GetManifestResourceStream(EmojiFallbackResource)
+            ?? throw new InvalidOperationException($"Embedded font resource not found: {EmojiResource} or {EmojiFallbackResource}");
+    }
 
     private static Stream OpenResource(string name)
     {

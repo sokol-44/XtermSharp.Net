@@ -31,13 +31,16 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Assets/DejaVuSansMono.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.DejaVuSansMono.ttf" />
+    <!-- 0.2.11 generated subset outputs (RFN-safe for modified fonts) -->
+    <EmbeddedResource Include="Assets/term-base.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.term-base.ttf" />
     <EmbeddedResource Include="Assets/SymbolsNerdFontMono-Regular.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.SymbolsNerdFontMono-Regular.ttf" />
     <EmbeddedResource Include="Assets/NotoSansThai-Regular.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.NotoSansThai-Regular.ttf" />
     <EmbeddedResource Include="Assets/NotoSansCherokee-Regular.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.NotoSansCherokee-Regular.ttf" />
     <EmbeddedResource Include="Assets/NotoSansMongolian-Regular.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.NotoSansMongolian-Regular.ttf" />
-    <EmbeddedResource Include="Assets/NotoSansMonoCJKjp-Regular.otf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.NotoSansMonoCJKjp-Regular.otf" />
-    <EmbeddedResource Include="Assets/NotoColorEmoji.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.NotoColorEmoji.ttf" />
+    <EmbeddedResource Include="Assets/term-cjk-jp.otf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.term-cjk-jp.otf" />
+    <!-- Emoji: prefer subset (term-emoji.ttf); keep unmodified fallback if subset not produced. -->
+    <EmbeddedResource Include="Assets/term-emoji.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.term-emoji.ttf" Condition="Exists('Assets/term-emoji.ttf')" />
+    <EmbeddedResource Include="Assets/NotoColorEmoji.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.NotoColorEmoji.ttf" Condition="Exists('Assets/NotoColorEmoji.ttf')" />
   </ItemGroup>
 
   <ItemGroup>

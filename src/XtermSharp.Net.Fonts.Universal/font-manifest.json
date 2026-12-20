@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "packs": [
     {
       "name": "base",
@@ -7,22 +7,25 @@
       "lazy": false,
       "fonts": [
         {
-          "file": "Assets/DejaVuSansMono.ttf",
-          "family": "DejaVu Sans Mono",
+          "file": "Assets/term-base.ttf",
+          "family": "XSTermBase",
           "source": "https://github.com/dejavu-fonts/dejavu-fonts",
-          "version": "2.37",
-          "sha256": "b4a6c3e4faab8773f4ff761d56451646409f29abedd68f05d38c2df667d3c582",
+          "version": "2.37 (subset 0.2.11)",
+          "sha256": "1e3ec2e7318c032848fed069b59f8c189da44325a1b4081b148d5a86b07577de",
           "license": "DejaVu Fonts License",
           "licenseFile": "Licenses/DejaVu-LICENSE.txt",
-          "modified": false
+          "modified": true,
+          "sourceFile": "tools/fonts/sources/DejaVuSansMono.ttf",
+          "sourceSha256": "b4a6c3e4faab8773f4ff761d56451646409f29abedd68f05d38c2df667d3c582"
         }
-      ]
+      ],
+      "status": "bundled"
     },
     {
       "name": "symbols",
       "primary": false,
       "lazy": true,
-      "status": "bundled-partial",
+      "status": "bundled",
       "fonts": [
         {
           "file": "Assets/SymbolsNerdFontMono-Regular.ttf",
@@ -81,14 +84,16 @@
       "status": "bundled",
       "fonts": [
         {
-          "file": "Assets/NotoSansMonoCJKjp-Regular.otf",
-          "family": "Noto Sans Mono CJK JP",
+          "file": "Assets/term-cjk-jp.otf",
+          "family": "XSTermCJKJP",
           "source": "https://github.com/notofonts/noto-cjk/releases/download/Sans2.004/11_NotoSansMonoCJKjp.zip",
-          "version": "Sans2.004",
-          "sha256": "4d01725be822d144cf9a56ade981e6fb920cd7a610b8fc24cc601a920beea5b9",
+          "version": "Sans2.004 (subset 0.2.11)",
+          "sha256": "2d4f3b939e262bee79409ac268d348a8f1e7da1309ae125d63f188bbbb330b8f",
           "license": "SIL Open Font License 1.1",
           "licenseFile": "Licenses/NotoSansMonoCJKjp-LICENSE.txt",
-          "modified": false
+          "modified": true,
+          "sourceFile": "tools/fonts/sources/NotoSansMonoCJKjp-Regular.otf",
+          "sourceSha256": "4d01725be822d144cf9a56ade981e6fb920cd7a610b8fc24cc601a920beea5b9"
         }
       ]
     },
@@ -99,16 +104,24 @@
       "status": "bundled",
       "fonts": [
         {
-          "file": "Assets/NotoColorEmoji.ttf",
-          "family": "Noto Color Emoji",
+          "file": "Assets/term-emoji.ttf",
+          "family": "XSTermEmoji",
           "source": "https://github.com/googlefonts/noto-emoji/raw/v2.034/fonts/NotoColorEmoji.ttf",
-          "version": "v2.034 (Unicode 14.0, CBDT/bitmap)",
-          "sha256": "bf2a8506b80614ba190a34c7b037af1269a7d614fe9f3b613cc15cdeec6f814b",
+          "version": "v2.034 (Unicode 14.0, CBDT/bitmap) (subset 0.2.11)",
+          "sha256": "edc53d8300c09b4851b6da86c7d4b82de60441aab25a069d5db9ca43b219c8c8",
           "license": "SIL Open Font License 1.1",
           "licenseFile": "Licenses/NotoColorEmoji-LICENSE.txt",
-          "modified": false
+          "modified": true,
+          "sourceFile": "tools/fonts/sources/NotoColorEmoji.ttf",
+          "sourceSha256": "bf2a8506b80614ba190a34c7b037af1269a7d614fe9f3b613cc15cdeec6f814b"
         }
       ]
     }
-  ]
+  ],
+  "build": {
+    "sourceDateEpoch": "1734566400",
+    "tool": "fonttools",
+    "fonttoolsVersion": "4.69.1",
+    "script": "tools/fonts/build-font-packs.py"
+  }
 }

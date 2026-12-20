@@ -115,10 +115,11 @@ public class SkiaTerminalRendererTests
     private static Stream OpenUniversalPrimary()
     {
         var asm = typeof(UniversalTerminalFonts).Assembly;
-        var stream = asm.GetManifestResourceStream("XtermSharp.Net.Fonts.Universal.Assets.DejaVuSansMono.ttf");
+        var stream = asm.GetManifestResourceStream("XtermSharp.Net.Fonts.Universal.Assets.term-base.ttf")
+            ?? asm.GetManifestResourceStream("XtermSharp.Net.Fonts.Universal.Assets.DejaVuSansMono.ttf");
         if (stream is null)
         {
-            throw new InvalidOperationException("Missing embedded DejaVuSansMono.ttf");
+            throw new InvalidOperationException("Missing embedded term-base.ttf");
         }
 
         return stream;
