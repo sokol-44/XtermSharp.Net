@@ -79,6 +79,13 @@ Move terminal font rendering from Avalonia-coupled Skia drawing to a framework-n
 - Han-unification: JP variant selected (coverage OK; regional glyph-style tradeoff).
 - Native parser risk: no path API; trusted/pinned default packs; validate/cap inputs; fail closed.
 
+## Status / notes
+
+- T1-T4 implemented: Skia renderer package + Fonts.Universal base pack (DejaVu Sans Mono) + Avalonia wired as thin glue.
+- Bundled runtime font assets removed from Avalonia; default comes from XtermSharp.Net.Fonts.Universal.
+- Lazy packs (Symbols/Noto scripts/CJK/emoji) are declared in manifest but not bundled yet (font binaries not present in workspace during this session); renderer/pack API supports adding them.
+- Fixedsys Excelsior remains test-only (not bundled).
+
 ## Outcome
 
 - Planning/prompts prepared. Implementation not started in this version doc.
