@@ -19,7 +19,7 @@ foreach ($pack in $manifest.packs) {
             Write-Error "HASH MISMATCH: $($font.file) expected=$($font.sha256) actual=$hash"
             $fail = $true
         } else {
-            Write-Host "OK: $($font.file) $hash"
+            Write-Output "OK: $($font.file) $hash"
         }
 
         if ($font.PSObject.Properties.Name -contains 'sourceFile' -and $font.PSObject.Properties.Name -contains 'sourceSha256') {
@@ -30,13 +30,13 @@ foreach ($pack in $manifest.packs) {
                     Write-Error "SOURCE HASH MISMATCH: $($font.sourceFile) expected=$($font.sourceSha256) actual=$srcHash"
                     $fail = $true
                 } else {
-                    Write-Host "OK source: $($font.sourceFile) $srcHash"
+                    Write-Output "OK source: $($font.sourceFile) $srcHash"
                 }
             } else {
-                Write-Host "SKIP source (not present): $($font.sourceFile)"
+                Write-Output "SKIP source (not present): $($font.sourceFile)"
             }
         }
     }
 }
 if ($fail) { exit 1 }
-Write-Host 'font manifest verification: OK'
+Write-Output 'font manifest verification: OK'

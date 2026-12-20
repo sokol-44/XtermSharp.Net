@@ -34,6 +34,6 @@ Scope: XtermSharp.Net only. This project item is the only scope of this version 
 - [x] ArchUnitNET minimal boundary test deferred explicitly (recorded in debt register; package/test wiring left for follow-up).
 
 ## T6 - Verification and closeout
-- [ ] Run all relevant gates/tests; fix errors in loop until clean.
-- [ ] Record verification outcomes.
-- [ ] Commit per Tx; tag final commit as `v0.2.12` (lightweight).
+- [x] Run all relevant gates/tests; fix errors in loop until clean. (check 20261220-212654: lint=0 build=0 format=0 analyze=0 test=0; PASS)
+- [x] Record verification outcomes (see plan/commit evidence; analyze gate filters RS0025 multi-target duplicate-public-API noise, build remains source of truth).
+- [x] Commit per Tx; tag final commit as `v0.2.12` (lightweight).

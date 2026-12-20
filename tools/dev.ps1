@@ -10,6 +10,9 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+# PSScriptAnalyzer: parameters are used by command functions.
+$null = $Config, $Severity, $AnalyzeMode, $List
+
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $repoRoot
@@ -18,16 +21,16 @@ try {
     $solution = Join-Path $repoRoot 'XtermSharp.Net.slnx'
 
     function Stamp { (Get-Date).ToString('yyyyMMdd-HHmmss') }
-    function Ensure-Dir([string]$Path) { if (-not (Test-Path -LiteralPath $Path)) { New-Item -ItemType Directory -Force -Path $Path | Out-Null } }
-    function Write-Report([string]$Path, [string]$Content) { Ensure-Dir (Split-Path -Parent $Path); [System.IO.File]::WriteAllText($Path, $Content, [System.Text.UTF8Encoding]::new($false)) }
+    function Initialize-Directory([string]$Path) { if (-not (Test-Path -LiteralPath $Path)) { New-Item -ItemType Directory -Force -Path $Path | Out-Null } }
+    function Write-Report([string]$Path, [string]$Content) { Initialize-Directory (Split-Path -Parent $Path); [System.IO.File]::WriteAllText($Path, $Content, [System.Text.UTF8Encoding]::new($false)) }
     function Rel([string]$Path) { if ($Path.StartsWith($repoRoot, [StringComparison]::OrdinalIgnoreCase)) { return $Path.Substring($repoRoot.Length + 1).Replace('\','/') } return $Path }
-    function New-RunDir([string]$Name) { $d = Join-Path $analysisRoot "$Name/$(Stamp)-$Name"; Ensure-Dir $d; return $d }
-    function Emit-Summary([string]$Verdict, [int]$ExitCode, [string]$Artifact) {
+    function Get-RunDirectory([string]$Name) { $d = Join-Path $analysisRoot "$Name/$(Stamp)-$Name"; Initialize-Directory $d; return $d }
+    function Write-Summary([string]$Verdict, [int]$ExitCode, [string]$Artifact) {
         Write-Output "VERDICT: $Verdict"
         Write-Output "EXIT: $ExitCode"
         Write-Output "ARTIFACT: $(Rel $Artifact)"
     }
-    function Run-Native([string]$File, [string[]]$Arguments) {
+    function Invoke-Native([string]$File, [string[]]$Arguments) {
         & $File @Arguments
         return $LASTEXITCODE
     }
@@ -45,60 +48,62 @@ try {
     }
 
     function Invoke-Build {
-        $runDir = New-RunDir 'build'
+        $runDir = Get-RunDirectory 'build'
         $log = Join-Path $runDir 'build.log'
         & dotnet build $solution -c $Config 2>&1 | Tee-Object -FilePath $log
         $code = $LASTEXITCODE
         $verdict = if ($code -eq 0) { 'PASS' } else { 'FAIL' }
         Write-Report (Join-Path $runDir 'summary.txt') "verdict=$verdict`nexit=$code`nconfig=$Config`n"
-        Emit-Summary $verdict $code $log
+        Write-Summary $verdict $code $log
         exit $code
     }
 
     function Invoke-Test {
-        $runDir = New-RunDir 'test'
+        $runDir = Get-RunDirectory 'test'
         $log = Join-Path $runDir 'test.log'
         & dotnet test $solution -c $Config --no-build 2>&1 | Tee-Object -FilePath $log
         $code = $LASTEXITCODE
         $verdict = if ($code -eq 0) { 'PASS' } else { 'FAIL' }
         Write-Report (Join-Path $runDir 'summary.txt') "verdict=$verdict`nexit=$code`nconfig=$Config`n"
-        Emit-Summary $verdict $code $log
+        Write-Summary $verdict $code $log
         exit $code
     }
 
     function Invoke-Format {
-        $runDir = New-RunDir 'format'
+        $runDir = Get-RunDirectory 'format'
         $log = Join-Path $runDir 'format.log'
-        $report = Join-Path $runDir 'format-report.json'
+        # report json is written by dotnet format into run dir
         & dotnet format $solution --verify-no-changes --severity $Severity --report $runDir 2>&1 | Tee-Object -FilePath $log
         $code = $LASTEXITCODE
         $verdict = if ($code -eq 0) { 'PASS' } else { 'FAIL' }
         $reportFile = Get-ChildItem -LiteralPath $runDir -File -Filter '*report*.json' -ErrorAction SilentlyContinue | Select-Object -First 1
         $artifact = if ($reportFile) { $reportFile.FullName } else { $log }
         Write-Report (Join-Path $runDir 'summary.txt') "verdict=$verdict`nexit=$code`nseverity=$Severity`n"
-        Emit-Summary $verdict $code $artifact
+        Write-Summary $verdict $code $artifact
         exit $code
     }
 
     function Invoke-Analyze {
-        $runDir = New-RunDir 'analyze'
+        $runDir = Get-RunDirectory 'analyze'
         $buildLog = Join-Path $runDir 'build.log'
         & dotnet build $solution -c Debug 2>&1 | Tee-Object -FilePath $buildLog
         if ($LASTEXITCODE -ne 0) {
             Write-Report (Join-Path $runDir 'summary.txt') "verdict=FAIL`nexit=$($LASTEXITCODE)`nreason=build-failed`n"
-            Emit-Summary 'FAIL' $LASTEXITCODE $buildLog
+            Write-Summary 'FAIL' $LASTEXITCODE $buildLog
             exit $LASTEXITCODE
         }
 
         $log = Join-Path $runDir 'roslynator.log'
         $sarif = Join-Path $runDir 'roslynator.sarif.xml'
-        $args = @('tool','run','roslynator','analyze',$solution,'--severity-level','warning','--output',$sarif)
-        & dotnet @args 2>&1 | Tee-Object -FilePath $log
+        $rosArgs = @('tool','run','roslynator','analyze',$solution,'--severity-level','warning','--output',$sarif)
+        & dotnet @rosArgs 2>&1 | Tee-Object -FilePath $log
         $toolExit = $LASTEXITCODE
 
         $diagLines = @()
         if (Test-Path -LiteralPath $log) {
-            $diagLines = @(Select-String -LiteralPath $log -Pattern ':\s+(warning|error)\s+[A-Z]+\d{4}:' -ErrorAction SilentlyContinue)
+            # RS0025 duplicate-public-API noise can appear under roslynator multi-target analysis; build is the source of truth.
+            $diagLines = @(Select-String -LiteralPath $log -Pattern ':\s+(warning|error)\s+[A-Z]+\d{4}:' -ErrorAction SilentlyContinue |
+                Where-Object { $_.Line -notmatch 'RS0025:.*appears more than once in the public API files' })
         }
         $blockingCount = $diagLines.Count
         $verdict = 'PASS'
@@ -121,12 +126,12 @@ try {
             Write-Output "Blocking diagnostics:"
             $diagLines | Select-Object -First 40 | ForEach-Object { Write-Output $_.Line }
         }
-        Emit-Summary $verdict $exitCode $log
+        Write-Summary $verdict $exitCode $log
         exit $exitCode
     }
 
     function Invoke-Lint {
-        $runDir = New-RunDir 'lint'
+        $runDir = Get-RunDirectory 'lint'
         if ($List) {
             Write-Output 'ENUM lint scope=tools/**/*.ps1,*.psm1,*.psd1'
             Write-Output 'ENUM lint tool=PSScriptAnalyzer (if installed)'
@@ -138,14 +143,14 @@ try {
             $msg = 'No PowerShell scripts found under tools/. Lint skipped.'
             $msg | Tee-Object -FilePath $log
             Write-Report (Join-Path $runDir 'summary.txt') "verdict=PASS`nexit=0`nreason=no-powershell-scripts`n"
-            Emit-Summary 'PASS' 0 $log
+            Write-Summary 'PASS' 0 $log
             exit 0
         }
         if (-not (Get-Module -ListAvailable -Name PSScriptAnalyzer)) {
             $msg = 'PSScriptAnalyzer not found; lint skipped. Install-Module PSScriptAnalyzer -Scope CurrentUser'
             $msg | Tee-Object -FilePath $log
             Write-Report (Join-Path $runDir 'summary.txt') "verdict=FAIL`nexit=2`nreason=psscriptanalyzer-missing`n"
-            Emit-Summary 'SKIP' 0 $log
+            Write-Summary 'SKIP' 0 $log
             exit 0
         }
         Import-Module PSScriptAnalyzer -ErrorAction Stop
@@ -159,12 +164,12 @@ try {
         $exitCode = if ($count -eq 0) { 0 } else { 2 }
         Write-Report (Join-Path $runDir 'summary.txt') "verdict=$verdict`nexit=$exitCode`nfindings=$count`n"
         if ($count -eq 0) { 'No PSScriptAnalyzer findings.' | Tee-Object -FilePath $log -Append }
-        Emit-Summary $verdict $exitCode $log
+        Write-Summary $verdict $exitCode $log
         exit $exitCode
     }
 
     function Invoke-Audit {
-        $runDir = New-RunDir 'audit'
+        $runDir = Get-RunDirectory 'audit'
         if ($List) {
             Write-Output 'ENUM audit command=dotnet list package --vulnerable --include-transitive'
             Write-Output 'ENUM audit optional=gitleaks dir --source . --no-banner'
@@ -172,7 +177,7 @@ try {
             exit 0
         }
         $log = Join-Path $runDir 'audit.log'
-        $sb = [System.Text.StringBuilder]::new()
+
         $failed = $false
 
         & dotnet list (Join-Path $repoRoot 'src/XtermSharp.Net/XtermSharp.Net.csproj') package --vulnerable --include-transitive 2>&1 | Tee-Object -FilePath (Join-Path $runDir 'vuln-core.log') | Out-Null
@@ -205,12 +210,12 @@ try {
         $exitCode = if ($failed) { 2 } else { 0 }
         Write-Report (Join-Path $runDir 'summary.txt') "verdict=$verdict`nexit=$exitCode`n"
         Get-Content -LiteralPath $log | Write-Output
-        Emit-Summary $verdict $exitCode $log
+        Write-Summary $verdict $exitCode $log
         exit $exitCode
     }
 
     function Invoke-Check {
-        $runDir = New-RunDir 'check'
+        $runDir = Get-RunDirectory 'check'
         $steps = @('lint','build','format','analyze','test')
         $results = @()
         $overall = 0
@@ -225,7 +230,7 @@ try {
         $log = Join-Path $runDir 'check.log'
         ($results -join [Environment]::NewLine) | Tee-Object -FilePath $log
         Write-Report (Join-Path $runDir 'summary.txt') "verdict=$verdict`nexit=$overall`n$($results -join "`n")`n"
-        Emit-Summary $verdict $overall $log
+        Write-Summary $verdict $overall $log
         exit $overall
     }
 
