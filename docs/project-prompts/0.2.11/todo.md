@@ -19,9 +19,9 @@
 - [x] Add/update tests proving no primary cell-metric drift (unitsPerEm/hhea/OS2/post.isFixedPitch/M advance).
 
 ## T3 - Symbols full
-- [ ] Define "symbols full" range/ownership (qE table; prefer unmodified full Symbols Nerd Font Mono for PUA/SMP PUA; base owns box/block/braille/symbol ranges as decided).
-- [ ] Generate/wire full symbols lazy pack(s) (unmodified full Symbols Nerd Font Mono retained).
-- [ ] Add/update tests for representative symbol glyph resolution (no OS fallback).
+- [x] Define "symbols full" range/ownership (qE table; prefer unmodified full Symbols Nerd Font Mono for PUA/SMP PUA; base owns box/block/braille/symbol ranges as decided).
+- [x] Generate/wire full symbols lazy pack(s) (unmodified full Symbols Nerd Font Mono retained).
+- [x] Add/update tests for representative symbol glyph resolution (no OS fallback).
 
 ## T4 - CJK subset/dedupe
 - [ ] Generate subsetted/deduped Noto Sans Mono CJK JP pack (keep JP variant, keep CFF/GSUB).
