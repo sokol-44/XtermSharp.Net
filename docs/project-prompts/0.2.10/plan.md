@@ -81,9 +81,12 @@ Move terminal font rendering from Avalonia-coupled Skia drawing to a framework-n
 
 ## Status / notes
 
-- T1-T4 implemented: Skia renderer package + Fonts.Universal base pack (DejaVu Sans Mono) + Avalonia wired as thin glue.
+- T1-T5 implemented: Skia renderer package + Fonts.Universal bundled packs (DejaVu Sans Mono base; Symbols Nerd Font Mono; Noto Sans Thai/Cherokee/Mongolian; Noto Sans Mono CJK JP Sans2.004; Noto Color Emoji v2.034 CBDT) + Avalonia wired as thin glue.
 - Bundled runtime font assets removed from Avalonia; default comes from XtermSharp.Net.Fonts.Universal.
-- Lazy packs (Symbols/Noto scripts/CJK/emoji) are declared in manifest but not bundled yet (font binaries not present in workspace during this session); renderer/pack API supports adding them.
+- All selected 0.2.10 packs bundled with licenses/SHA-256 manifest; manifest verification passes.
+- Gate 3 deterministic smoke: representative Thai/Cherokee/Mongolian/Hiragana/Katakana/Hangul/CJK/emoji codepoints resolve to bundled fallback packs (Skia test). Full manual ink-cropped perceptual diff not automated in this session.
+- Known limitation: renderer draws per-rune via SKFont (no SKShaper/Harfbuzz shaping path), so Arabic/Hebrew/complex combining shaping is not implemented; Arabic/Hebrew fonts not bundled (not in selected 0.2.10 pack set).
+- 0.2.10 lightweight tag exists on 17cf9a2 (pushed, protected); cannot be moved to later commits due to GitHub tag-protection rule. Latest verified code is on main.
 - Fixedsys Excelsior remains test-only (not bundled).
 
 ## Outcome
