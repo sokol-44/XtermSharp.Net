@@ -13,8 +13,8 @@ using SkiaSharp;
 using XtermSharp.Net.Avalonia.Bridge;
 using XtermSharp.Net.Avalonia.Fonts;
 using XtermSharp.Net.Avalonia.Input;
-using XtermSharp.Net.Skia.Rendering;
 using XtermSharp.Net.Skia.Fonts;
+using XtermSharp.Net.Skia.Rendering;
 
 namespace XtermSharp.Net.Avalonia.Controls;
 

@@ -32,3 +32,6 @@ Thumbs.db
 # Local CodeGraph index
 .codegraph/
 
+
+# Local dev gate artifacts
+tools/.analysis/
