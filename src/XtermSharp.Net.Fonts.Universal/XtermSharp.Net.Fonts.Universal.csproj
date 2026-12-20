@@ -33,6 +33,11 @@
   <ItemGroup>
     <EmbeddedResource Include="Assets/DejaVuSansMono.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.DejaVuSansMono.ttf" />
     <EmbeddedResource Include="Assets/SymbolsNerdFontMono-Regular.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.SymbolsNerdFontMono-Regular.ttf" />
+    <EmbeddedResource Include="Assets/NotoSansThai-Regular.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.NotoSansThai-Regular.ttf" />
+    <EmbeddedResource Include="Assets/NotoSansCherokee-Regular.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.NotoSansCherokee-Regular.ttf" />
+    <EmbeddedResource Include="Assets/NotoSansMongolian-Regular.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.NotoSansMongolian-Regular.ttf" />
+    <EmbeddedResource Include="Assets/NotoSansMonoCJKjp-Regular.otf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.NotoSansMonoCJKjp-Regular.otf" />
+    <EmbeddedResource Include="Assets/NotoColorEmoji.ttf" LogicalName="XtermSharp.Net.Fonts.Universal.Assets.NotoColorEmoji.ttf" />
   </ItemGroup>
 
   <ItemGroup>

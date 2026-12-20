@@ -27,9 +27,41 @@ fonts are shipped unless explicitly noted.
 - License: MIT (Nerd Fonts project; upstream glyph sets may carry their own licenses per Nerd Fonts documentation)
 - License file: Licenses/NerdFontsSymbolsOnly-LICENSE.txt
 - Modified: no
+## Noto Sans Thai / Cherokee / Mongolian (scripts pack, lazy)
+
+- Source: https://github.com/notofonts/notofonts.github.io (hinted TTF static instances)
+- Versions: notofonts.github.io snapshot downloaded 2026-12-20
+- Files / SHA-256:
+  - Assets/NotoSansThai-Regular.ttf = 61cf814eec46b294d6ea4401ac295d0cecd5207bd2331dcc5a15e7301d30ee44
+  - Assets/NotoSansCherokee-Regular.ttf = c052352137ae8d283840a0e2991a675d47859d8fdbae5726d373d4f0d97a8c87
+  - Assets/NotoSansMongolian-Regular.ttf = 10f9066fe5cedcaa41c17d471bcadc7fb22880ce81ff2c06578671768ff44fbb
+- License: SIL Open Font License 1.1 (Licenses/NotoSansThai-OFL.txt, NotoSansCherokee-OFL.txt, NotoSansMongolian-OFL.txt)
+- Modified: no
+
+## Noto Sans Mono CJK JP (CJK pack, lazy)
+
+- Source: https://github.com/notofonts/noto-cjk/releases/tag/Sans2.004
+- Asset: 11_NotoSansMonoCJKjp.zip / NotoSansMonoCJKjp-Regular.otf
+- Version: Sans2.004 (JP variant; regional Han glyph style = Japanese)
+- File: Assets/NotoSansMonoCJKjp-Regular.otf
+- SHA-256: 4d01725be822d144cf9a56ade981e6fb920cd7a610b8fc24cc601a920beea5b9
+- License: SIL Open Font License 1.1 (Licenses/NotoSansMonoCJKjp-LICENSE.txt)
+- Modified: no (unmodified upstream)
+
+## Noto Color Emoji (emoji pack, lazy)
+
+- Source: https://github.com/googlefonts/noto-emoji (tag v2.034)
+- File source URL: https://github.com/googlefonts/noto-emoji/raw/v2.034/fonts/NotoColorEmoji.ttf
+- Version: v2.034 (Unicode 14.0, CBDT/bitmap)
+- File: Assets/NotoColorEmoji.ttf
+- SHA-256: f2a8506b80614ba190a34c7b037af1269a7d614fe9f3b613cc15cdeec6f814b
+- License: SIL Open Font License 1.1 (Licenses/NotoColorEmoji-LICENSE.txt)
+- Modified: no
+
 ## Notes
 
-- Remaining planned lazy packs (scripts/CJK/emoji: Noto Sans Thai/Cherokee/Mongolian, Noto Sans Mono CJK JP, Noto Color Emoji CBDT/bitmap) are declared in ont-manifest.json but not all bundled yet in this workspace session. Additional lazy packs
+
+- All selected 0.2.10 packs are now bundled (base + symbols + scripts + CJK JP + emoji).
   plan but may be added in follow-up commits with their own license texts,
   source versions, and SHA-256 entries in `font-manifest.json`.
 - No Reserved Font Name (RFN) applies to the unmodified DejaVu Sans Mono file.

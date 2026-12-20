@@ -92,6 +92,26 @@ public class SkiaTerminalRendererTests
         });
     }
 
+    [Fact]
+    public void DefaultPacks_ResolveRepresentativeScriptsCjkAndEmoji()
+    {
+        using var renderer = new SkiaTerminalRenderer(UniversalTerminalFonts.CreateDefaultConfiguration(useOsFallback: false), 14);
+
+        // Thai, Cherokee, Mongolian
+        Assert.NotSame(renderer.PrimaryTypeface, renderer.ResolveTypeface(0x0E01)); // Thai Ko Kai
+        Assert.NotSame(renderer.PrimaryTypeface, renderer.ResolveTypeface(0x13A0)); // Cherokee A
+        Assert.NotSame(renderer.PrimaryTypeface, renderer.ResolveTypeface(0x1820)); // Mongolian A
+
+        // CJK/Hiragana/Katakana/Hangul from JP pack
+        Assert.NotSame(renderer.PrimaryTypeface, renderer.ResolveTypeface(0x3042)); // Hiragana A
+        Assert.NotSame(renderer.PrimaryTypeface, renderer.ResolveTypeface(0x30A2)); // Katakana A
+        Assert.NotSame(renderer.PrimaryTypeface, renderer.ResolveTypeface(0x6F22)); // CJK Han
+        Assert.NotSame(renderer.PrimaryTypeface, renderer.ResolveTypeface(0xAC00)); // Hangul Syllable Ga
+
+        // Emoji
+        Assert.NotSame(renderer.PrimaryTypeface, renderer.ResolveTypeface(0x1F600)); // 😀
+    }
+
     private static Stream OpenUniversalPrimary()
     {
         var asm = typeof(UniversalTerminalFonts).Assembly;

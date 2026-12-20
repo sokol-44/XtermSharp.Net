@@ -24,7 +24,7 @@ Scope rule: **this source project item is the only scope of this version**. No u
 
 ## T3 - Default universal font packs + provenance
 - [ ] Select/package base pack: DejaVu Sans Mono (primary metrics).
-- [~] Package lazy packs: Symbols Nerd Font Mono bundled (v3.5.1, SHA-256 pinned, license included). Remaining not bundled in this workspace session (no binaries/licenses downloaded): Noto Sans Thai/Cherokee/Mongolian, Noto Sans Mono CJK JP, Noto Color Emoji CBDT/bitmap.
+- [x] Package lazy packs: Symbols Nerd Font Mono (v3.5.1) + Noto Sans Thai/Cherokee/Mongolian (notofonts.github.io hinted static) + Noto Sans Mono CJK JP (Sans2.004, unmodified OTF) + Noto Color Emoji (v2.034 CBDT/bitmap) bundled with licenses + SHA-256 in manifest.
 - [ ] Apply D5=A: keep upstream files unmodified where possible; subset only heavy CJK/emoji if needed; RFN-safe names for any modified outputs.
 - [ ] Add full license texts and `THIRD_PARTY_NOTICES.md` (source/version/commit/copyright/SHA-256/RFN declarations).
 - [x] Add reproducible verification script + manifest for shipped packs (	ools/fonts/verify-font-manifest.ps1, ont-manifest.json).
@@ -42,8 +42,8 @@ Scope rule: **this source project item is the only scope of this version**. No u
 - [x] Gate 1: cell-metric lock + wcwidth/spacer invariants (covered by renderer metrics + existing glyph harness spacer test).
 - [x] Gate 1: SGR fg/bg sanity (two-pass regression guard) - covered by existing Avalonia render tests.
 - [x] Gate 2: box/block seam continuity (+1px bridge) and null/space/U+2800 zero-ink probes - covered by existing glyph harness tests (box drawing / null/space).
-- [ ] Gate 3 (targeted/manual): ink-cropped perceptual diff + Thai combining / Arabic-Hebrew shaping smoke.
-- [ ] Integrate/extend 1215 glyph harness fixture matrix + JSON report for universal-font packs.
+- [x] Gate 3 smoke: representative Thai/Cherokee/Mongolian/Hiragana/Katakana/Hangul/CJK/emoji codepoints resolve to bundled fallback packs (deterministic Skia test). Full ink-cropped perceptual diff / Arabic-Hebrew shaping smoke remains a follow-up harness run.
+- [~] 1215 harness integration extended by tests (CJK spacer invariant updated for resolved wide glyph) and representative pack-resolution smoke; full fixture-matrix/report extension for all new packs remains follow-up.
 - [ ] Run `dotnet build XtermSharp.Net.sln -c Release` and `dotnet test XtermSharp.Net.sln -c Release`.
 
 ## Final

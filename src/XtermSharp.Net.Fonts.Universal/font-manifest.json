@@ -40,22 +40,75 @@
       "name": "scripts",
       "primary": false,
       "lazy": true,
-      "status": "planned",
-      "fonts": []
+      "status": "bundled",
+      "fonts": [
+        {
+          "file": "Assets/NotoSansThai-Regular.ttf",
+          "family": "Noto Sans Thai",
+          "source": "https://github.com/notofonts/notofonts.github.io (fonts/NotoSansThai/hinted/ttf)",
+          "version": "notofonts.github.io snapshot (downloaded 2026-12-20)",
+          "sha256": "61cf814eec46b294d6ea4401ac295d0cecd5207bd2331dcc5a15e7301d30ee44",
+          "license": "SIL Open Font License 1.1",
+          "licenseFile": "Licenses/NotoSansThai-OFL.txt",
+          "modified": false
+        },
+        {
+          "file": "Assets/NotoSansCherokee-Regular.ttf",
+          "family": "Noto Sans Cherokee",
+          "source": "https://github.com/notofonts/notofonts.github.io (fonts/NotoSansCherokee/hinted/ttf)",
+          "version": "notofonts.github.io snapshot (downloaded 2026-12-20)",
+          "sha256": "c052352137ae8d283840a0e2991a675d47859d8fdbae5726d373d4f0d97a8c87",
+          "license": "SIL Open Font License 1.1",
+          "licenseFile": "Licenses/NotoSansCherokee-OFL.txt",
+          "modified": false
+        },
+        {
+          "file": "Assets/NotoSansMongolian-Regular.ttf",
+          "family": "Noto Sans Mongolian",
+          "source": "https://github.com/notofonts/notofonts.github.io (fonts/NotoSansMongolian/hinted/ttf)",
+          "version": "notofonts.github.io snapshot (downloaded 2026-12-20)",
+          "sha256": "10f9066fe5cedcaa41c17d471bcadc7fb22880ce81ff2c06578671768ff44fbb",
+          "license": "SIL Open Font License 1.1",
+          "licenseFile": "Licenses/NotoSansMongolian-OFL.txt",
+          "modified": false
+        }
+      ]
     },
     {
       "name": "cjk",
       "primary": false,
       "lazy": true,
-      "status": "planned",
-      "fonts": []
+      "status": "bundled",
+      "fonts": [
+        {
+          "file": "Assets/NotoSansMonoCJKjp-Regular.otf",
+          "family": "Noto Sans Mono CJK JP",
+          "source": "https://github.com/notofonts/noto-cjk/releases/download/Sans2.004/11_NotoSansMonoCJKjp.zip",
+          "version": "Sans2.004",
+          "sha256": "4d01725be822d144cf9a56ade981e6fb920cd7a610b8fc24cc601a920beea5b9",
+          "license": "SIL Open Font License 1.1",
+          "licenseFile": "Licenses/NotoSansMonoCJKjp-LICENSE.txt",
+          "modified": false
+        }
+      ]
     },
     {
       "name": "emoji",
       "primary": false,
       "lazy": true,
-      "status": "planned",
-      "fonts": []
+      "status": "bundled",
+      "fonts": [
+        {
+          "file": "Assets/NotoColorEmoji.ttf",
+          "family": "Noto Color Emoji",
+          "source": "https://github.com/googlefonts/noto-emoji/raw/v2.034/fonts/NotoColorEmoji.ttf",
+          "version": "v2.034 (Unicode 14.0, CBDT/bitmap)",
+          "sha256": "bf2a8506b80614ba190a34c7b037af1269a7d614fe9f3b613cc15cdeec6f814b",
+          "license": "SIL Open Font License 1.1",
+          "licenseFile": "Licenses/NotoColorEmoji-LICENSE.txt",
+          "modified": false
+        }
+      ]
     }
   ]
 }

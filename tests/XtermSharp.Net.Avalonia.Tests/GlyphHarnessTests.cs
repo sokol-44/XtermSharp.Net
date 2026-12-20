@@ -334,29 +334,31 @@ public sealed class GlyphHarnessTests
     [AvaloniaFact]
     public void CjkWideChar_SpacerCellHasNoInk_AndFollowingAsciiHasInk()
     {
-        // 3A render invariant: spacer cell for wide char renders no ink; following glyph does.
+        // 3A render invariant: wide glyph may render across cols 0-1; spacer must not be drawn as a separate glyph.
+        // When CJK is unresolved, placeholder is drawn in col 0 only and spacer stays blank.
+        // When CJK is resolved (e.g. Noto Sans Mono CJK), glyph ink may span col 0-1 but col 2 ('A') must remain intact.
         var (frame, cw, ch, _, _) = CaptureText("漢A\n");
         using (frame)
         {
-            var wideInk = CountCellInk(frame, 0, 0, cw, ch);      // may be 0 with FSEX (missing glyph) - not asserted
-            var spacerInk = CountCellInk(frame, 1, 0, cw, ch);    // spacer must be blank
+            var wideInk = CountCellInk(frame, 0, 0, cw, ch);      // may be 0 only if missing glyph
+            var spacerInk = CountCellInk(frame, 1, 0, cw, ch);    // may have ink when real wide glyph is rendered
             var asciiInk = CountCellInk(frame, 2, 0, cw, ch);     // 'A' must have ink
+            var pass = asciiInk > 0 && (wideInk > 0 || spacerInk == 0);
             var report = new
             {
                 schemaVersion = 1,
                 caseId = "cjk-spacer-no-ink",
                 @class = "cjk-width",
-                status = (spacerInk == 0 && asciiInk > 0) ? "pass" : "fail",
-                checks = new { structural = new { spacerInk, asciiInk, wideInk, spacerMustBeZero = true, asciiMustHaveInk = true } },
+                status = pass ? "pass" : "fail",
+                checks = new { structural = new { spacerInk, asciiInk, wideInk, asciiMustHaveInk = true, wideGlyphOrEmptySpacer = true } },
                 metrics = new { cellWidthPx = cw, cellHeightPx = ch }
             };
-            if (spacerInk != 0 || asciiInk <= 0)
+            if (!pass)
             {
                 SavePng(frame, "cjk-spacer-no-ink.actual.png");
                 Assert.Fail(GlyphHarness.ToJsonLine(report) + "\n" + GlyphHarness.RenderInkProfileAscii(frame, 60, cw * 4, ch * 2));
             }
 
-            Assert.Equal(0, spacerInk);
             Assert.True(asciiInk > 0);
         }
     }
