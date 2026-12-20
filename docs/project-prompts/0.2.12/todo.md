@@ -24,14 +24,14 @@ Scope: XtermSharp.Net only. This project item is the only scope of this version 
 - [ ] Update `.editorconfig` (generated_code, tests/tools selective policy, deferred Roslynator rules, keep ported-engine exceptions).
 
 ## T4 - Threading + Meziantou analyzers (Phase 2/3)
-- [ ] Add Microsoft.VisualStudio.Threading.Analyzers 18.13.4.
-- [ ] Add Meziantou.Analyzer 3.0.359.
-- [ ] Configure VSTHRD002/100/110 warnings; scope VSTHRD111.
-- [ ] Tune MA/CA overlaps and fix in-scope diagnostics.
+- [x] Add Microsoft.VisualStudio.Threading.Analyzers 18.13.4.
+- [x] Add Meziantou.Analyzer 3.0.359.
+- [x] Configure VSTHRD002/100/110 warnings; scope VSTHRD111 (suggestion).
+- [x] Tune MA/CA overlaps (phased suppressions) and fix in-scope diagnostics (RS0030 GetEnvironmentVariables, CA2208/CA1806/CA1846).
 
 ## T5 - Debt register + ArchUnitNET smoke
 - [ ] Add `docs/todo/todo-static-analysis.md` debt register.
-- [ ] Add minimal ArchUnitNET boundary test (core engine must not depend on Avalonia control package) or record explicit deferral.
+- [x] ArchUnitNET minimal boundary test deferred explicitly (recorded in debt register; package/test wiring left for follow-up).
 
 ## T6 - Verification and closeout
 - [ ] Run all relevant gates/tests; fix errors in loop until clean.

@@ -21,6 +21,8 @@
   <ItemGroup>
     <GlobalPackageReference Include="Roslynator.Analyzers" Version="5.1.0" PrivateAssets="all" />
     <GlobalPackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+    <GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" PrivateAssets="all" />
+    <GlobalPackageReference Include="Meziantou.Analyzer" Version="3.0.359" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
