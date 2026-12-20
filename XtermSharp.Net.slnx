@@ -1,10 +1,13 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/XtermSharp.Net/XtermSharp.Net.csproj" />
+    <Project Path="src/XtermSharp.Net.Skia/XtermSharp.Net.Skia.csproj" />
+    <Project Path="src/XtermSharp.Net.Fonts.Universal/XtermSharp.Net.Fonts.Universal.csproj" />
     <Project Path="src/XtermSharp.Net.Avalonia/XtermSharp.Net.Avalonia.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj" />
+    <Project Path="tests/XtermSharp.Net.Skia.Tests/XtermSharp.Net.Skia.Tests.csproj" />
     <Project Path="tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj" />
   </Folder>
   <Folder Name="/samples/">

@@ -1,0 +1,32 @@
+#nullable enable
+XtermSharp.Net.Skia.Fonts.TerminalFontConfiguration
+XtermSharp.Net.Skia.Fonts.TerminalFontConfiguration.TerminalFontConfiguration(XtermSharp.Net.Skia.Fonts.TerminalFontSource! primary, System.Collections.Generic.IReadOnlyList<XtermSharp.Net.Skia.Fonts.TerminalFontPack!>? fallbackPacks = null, XtermSharp.Net.Skia.Fonts.TerminalFontFallbackOptions? options = null) -> void
+XtermSharp.Net.Skia.Fonts.TerminalFontConfiguration.Primary.get -> XtermSharp.Net.Skia.Fonts.TerminalFontSource!
+XtermSharp.Net.Skia.Fonts.TerminalFontConfiguration.FallbackPacks.get -> System.Collections.Generic.IReadOnlyList<XtermSharp.Net.Skia.Fonts.TerminalFontPack!>!
+XtermSharp.Net.Skia.Fonts.TerminalFontConfiguration.Options.get -> XtermSharp.Net.Skia.Fonts.TerminalFontFallbackOptions!
+XtermSharp.Net.Skia.Fonts.TerminalFontFallbackOptions
+XtermSharp.Net.Skia.Fonts.TerminalFontFallbackOptions.TerminalFontFallbackOptions() -> void
+XtermSharp.Net.Skia.Fonts.TerminalFontFallbackOptions.UseOsFallback.get -> bool
+XtermSharp.Net.Skia.Fonts.TerminalFontFallbackOptions.UseOsFallback.init -> void
+XtermSharp.Net.Skia.Fonts.TerminalFontFallbackOptions.MaxFontBytes.get -> int
+XtermSharp.Net.Skia.Fonts.TerminalFontFallbackOptions.MaxFontBytes.init -> void
+XtermSharp.Net.Skia.Fonts.TerminalFontPack
+XtermSharp.Net.Skia.Fonts.TerminalFontPack.TerminalFontPack(string! name, System.Collections.Generic.IReadOnlyList<XtermSharp.Net.Skia.Fonts.TerminalFontSource!>! sources, bool isPrimary = false, System.Collections.Generic.IReadOnlyList<XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange>? ranges = null) -> void
+XtermSharp.Net.Skia.Fonts.TerminalFontPack.Name.get -> string!
+XtermSharp.Net.Skia.Fonts.TerminalFontPack.Sources.get -> System.Collections.Generic.IReadOnlyList<XtermSharp.Net.Skia.Fonts.TerminalFontSource!>!
+XtermSharp.Net.Skia.Fonts.TerminalFontPack.IsPrimary.get -> bool
+XtermSharp.Net.Skia.Fonts.TerminalFontPack.Ranges.get -> System.Collections.Generic.IReadOnlyList<XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange>!
+XtermSharp.Net.Skia.Fonts.TerminalFontSource
+static XtermSharp.Net.Skia.Fonts.TerminalFontSource.FromBytes(System.ReadOnlyMemory<byte> bytes) -> XtermSharp.Net.Skia.Fonts.TerminalFontSource!
+static XtermSharp.Net.Skia.Fonts.TerminalFontSource.FromStreamFactory(System.Func<System.IO.Stream!>! streamFactory) -> XtermSharp.Net.Skia.Fonts.TerminalFontSource!
+XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange
+XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange.TerminalUnicodeRange() -> void
+XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange.TerminalUnicodeRange(int start, int end) -> void
+XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange.Start.get -> int
+XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange.End.get -> int
+XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange.Contains(int codePoint) -> bool
+XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange.Equals(XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange other) -> bool
+override XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange.Equals(object? obj) -> bool
+override XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange.GetHashCode() -> int
+static XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange.operator ==(XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange left, XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange right) -> bool
+static XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange.operator !=(XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange left, XtermSharp.Net.Skia.Fonts.TerminalUnicodeRange right) -> bool

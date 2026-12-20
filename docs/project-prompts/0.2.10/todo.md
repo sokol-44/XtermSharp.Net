@@ -6,12 +6,12 @@ Decisions: `../../../../docs/projects/20261219-1123-replace-bundled-fonts-with-u
 Scope rule: **this source project item is the only scope of this version**. No unrelated fixes/features.
 
 ## T1 - Package/project scaffolding + API skeleton
-- [ ] Add `XtermSharp.Net.Skia` project (no Avalonia dependency, no disk/asset IO).
-- [ ] Add `XtermSharp.Net.Fonts.Universal` project (embedded pack bytes + manifest/accessor, no-IO).
-- [ ] Wire solution/project references (one-way deps: core <- Skia <- Avalonia; fonts package consumable by host/glue).
-- [ ] Define public renderer font-source API accepting only `ReadOnlyMemory<byte>` / `Func<Stream>`.
-- [ ] Enforce safety rules: validate inputs, cap max size, copy before parse, fail closed (no partial state).
-- [ ] Add API-surface guardrail tests (no public raw path / `SKTypeface` / `SKData` input).
+- [x] Add `XtermSharp.Net.Skia` project (no Avalonia dependency, no disk/asset IO).
+- [x] Add `XtermSharp.Net.Fonts.Universal` project (embedded pack bytes + manifest/accessor, no-IO).
+- [x] Wire solution/project references (one-way deps: core <- Skia <- Avalonia; fonts package consumable by host/glue).
+- [x] Define public renderer font-source API accepting only `ReadOnlyMemory<byte>` / `Func<Stream>`.
+- [x] Enforce safety rules: validate inputs, cap max size, copy before parse, fail closed (no partial state).
+- [x] Add API-surface guardrail tests (no public raw path / `SKTypeface` / `SKData` input).
 
 ## T2 - Skia renderer extraction (no-IO, deterministic metrics)
 - [ ] Extract font resolve/measure/render path from `XtermSharp.Net.Avalonia/Controls/TerminalControl.cs` into `XtermSharp.Net.Skia`.

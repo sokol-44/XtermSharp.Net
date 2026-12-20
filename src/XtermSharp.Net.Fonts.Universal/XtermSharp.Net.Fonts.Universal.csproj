@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    XtermSharp.Net.Fonts.Universal - default embedded terminal font packs.
+
+    Provides font bytes and no-IO accessors/manifests for the default universal
+    terminal font set. No disk access, no Avalonia dependency.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <RootNamespace>XtermSharp.Net.Fonts.Universal</RootNamespace>
+    <AssemblyName>XtermSharp.Net.Fonts.Universal</AssemblyName>
+    <Nullable>enable</Nullable>
+
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+
+    <PackageId>XtermSharp.Net.Fonts.Universal</PackageId>
+    <Title>XtermSharp.Net.Fonts.Universal</Title>
+    <Description>Default embedded universal terminal font packs (bytes/manifests, no IO) for XtermSharp.Net.</Description>
+    <PackageTags>terminal;xterm;fonts;unicode;monospace;embedded</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!-- New package: no published baseline yet. Enable validation after first release. -->
+    <EnablePackageValidation>false</EnablePackageValidation>
+    <PackageValidationBaselineVersion></PackageValidationBaselineVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\XtermSharp.Net.Skia\XtermSharp.Net.Skia.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="XtermSharp.Net.Skia.Tests" />
+  </ItemGroup>
+
+</Project>

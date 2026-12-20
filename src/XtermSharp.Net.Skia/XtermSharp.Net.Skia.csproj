@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    XtermSharp.Net.Skia - framework-neutral Skia terminal renderer for XtermSharp.Net.
+
+    Owns font loading (from bytes/streams only, no disk/asset IO), deterministic
+    fallback resolution, cell-metric calculation, and glyph/background rendering.
+    Depends on SkiaSharp only; no Avalonia dependency.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <RootNamespace>XtermSharp.Net.Skia</RootNamespace>
+    <AssemblyName>XtermSharp.Net.Skia</AssemblyName>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+
+    <PackageId>XtermSharp.Net.Skia</PackageId>
+    <Title>XtermSharp.Net.Skia</Title>
+    <Description>Framework-neutral SkiaSharp renderer, font fallback, and cell-metric engine for XtermSharp.Net.</Description>
+    <PackageTags>terminal;xterm;skia;skiasharp;renderer;font;fallback;emulator</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!-- New package: no published baseline yet. Enable validation after first release. -->
+    <EnablePackageValidation>false</EnablePackageValidation>
+    <PackageValidationBaselineVersion></PackageValidationBaselineVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\XtermSharp.Net\XtermSharp.Net.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="XtermSharp.Net.Skia.Tests" />
+    <InternalsVisibleTo Include="XtermSharp.Net.Avalonia" />
+  </ItemGroup>
+
+</Project>
