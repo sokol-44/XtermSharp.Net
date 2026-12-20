@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "packs": [
+    {
+      "name": "base",
+      "primary": true,
+      "lazy": false,
+      "fonts": [
+        {
+          "file": "Assets/DejaVuSansMono.ttf",
+          "family": "DejaVu Sans Mono",
+          "source": "https://github.com/dejavu-fonts/dejavu-fonts",
+          "version": "2.37",
+          "sha256": "b4a6c3e4faab8773f4ff761d56451646409f29abedd68f05d38c2df667d3c582",
+          "license": "DejaVu Fonts License",
+          "licenseFile": "Licenses/DejaVu-LICENSE.txt",
+          "modified": false
+        }
+      ]
+    },
+    {
+      "name": "symbols",
+      "primary": false,
+      "lazy": true,
+      "status": "planned",
+      "fonts": []
+    },
+    {
+      "name": "scripts",
+      "primary": false,
+      "lazy": true,
+      "status": "planned",
+      "fonts": []
+    },
+    {
+      "name": "cjk",
+      "primary": false,
+      "lazy": true,
+      "status": "planned",
+      "fonts": []
+    },
+    {
+      "name": "emoji",
+      "primary": false,
+      "lazy": true,
+      "status": "planned",
+      "fonts": []
+    }
+  ]
+}

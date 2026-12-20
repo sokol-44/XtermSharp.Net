@@ -36,6 +36,8 @@
 
   <ItemGroup>
     <None Include="Licenses/*.txt" Pack="true" PackagePath="licenses/" Visible="true" />
+    <None Include="THIRD_PARTY_NOTICES.md" Pack="true" PackagePath="/" Visible="true" />
+    <None Include="font-manifest.json" Pack="true" PackagePath="/" Visible="true" />
   </ItemGroup>
 
   <ItemGroup>

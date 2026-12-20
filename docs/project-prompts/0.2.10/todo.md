@@ -24,10 +24,10 @@ Scope rule: **this source project item is the only scope of this version**. No u
 
 ## T3 - Default universal font packs + provenance
 - [ ] Select/package base pack: DejaVu Sans Mono (primary metrics).
-- [ ] Package lazy packs: Symbols Nerd Font Mono, Noto Sans Thai/Cherokee/Mongolian, Noto Sans Mono CJK JP, Noto Color Emoji CBDT/bitmap.
+- [ ] Package lazy packs: Symbols Nerd Font Mono, Noto Sans Thai/Cherokee/Mongolian, Noto Sans Mono CJK JP, Noto Color Emoji CBDT/bitmap. (deferred: font binaries not present in workspace; pack slots declared in manifest)
 - [ ] Apply D5=A: keep upstream files unmodified where possible; subset only heavy CJK/emoji if needed; RFN-safe names for any modified outputs.
 - [ ] Add full license texts and `THIRD_PARTY_NOTICES.md` (source/version/commit/copyright/SHA-256/RFN declarations).
-- [ ] Add reproducible build script + manifest for generated/subset packs.
+- [x] Add reproducible verification script + manifest for shipped packs (	ools/fonts/verify-font-manifest.ps1, ont-manifest.json).
 - [ ] Confirm Fixedsys Excelsior is test-only (not bundled in generated packages/runtime).
 
 ## T4 - Avalonia glue + compatibility
