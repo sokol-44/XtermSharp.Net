@@ -1687,18 +1687,16 @@ namespace XtermSharp.Net
 							// since an empty cell is only set by fullwidth chars
 							if (buffer.X >= 2)
 							{
-								var chMinusTwo = bufferRow[buffer.X - 2];
-
-								chMinusTwo.Code += ch;
-								chMinusTwo.Rune = (uint)code;
-								bufferRow[buffer.X - 2] = chMinusTwo; // must be set explicitly now
+								// Combining mark after a wide char: keep base cell intact.
+								// Single-Rune cell model cannot store grapheme clusters; do not
+								// corrupt the base codepoint by adding the combining scalar.
 							}
 						}
 						else
 						{
-							chMinusOne.Code += ch;
-							chMinusOne.Rune = (uint)code;
-							bufferRow[buffer.X - 1] = chMinusOne; // must be set explicitly now
+							// Combining mark: keep base cell intact.
+							// Single-Rune cell model cannot store grapheme clusters; do not
+							// corrupt the base codepoint by adding the combining scalar.
 						}
 					}
 					continue;

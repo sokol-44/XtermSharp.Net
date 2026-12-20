@@ -14,16 +14,18 @@ Plan: `plan.md`. Context: `research-context.md`.
 
 ## T2 - F09/F12/F17/F18 structural/grid assertions
 
-- [ ] F09 CJK wide char: width=2 + spacer + deterministic grid chars.
-- [ ] F12 Cherokee: deterministic codepoint cell presence/width policy (no corruption).
-- [ ] F17 combining/wcwidth: deterministic advance/width/content (no overlap/leak).
-- [ ] F18 fallback policy: explicit deterministic missing/fallback behavior (no corruption).
+- [x] F09 CJK wide char: width=2 + spacer + deterministic grid chars (`SelectedGlyphFixtureTests.F09_CjkWideChar_OccupiesTwoCells_AndAdvancesCursorByTwo`).
+- [x] F12 Cherokee: deterministic codepoint cell presence/width policy (no corruption) (`F12_Cherokee_PreservesCodepointAndWidth`).
+- [x] F17 combining/wcwidth: deterministic advance/width/content (no overlap/leak) (`F17_CombiningMark_DoesNotCorruptBaseOrLeakIntoNextCell`). Fixed engine bug: combining marks no longer corrupt base codepoint by numeric addition (`InputHandler.cs`).
+- [x] F18 fallback policy: explicit deterministic missing/fallback behavior (no corruption) (`F18_FallbackPolicy_CodepointPreservedInBuffer_NoCorruption`).
+- [x] F10 Thai: structural/policy assertion (no crash; deterministic cell sequence/width policy; no pixel shaping golden) (`F10_ThaiCombining_DoesNotCorruptBaseChar_AndDoesNotAdvanceCursor`). (Implemented together with F17 fix.)
+- [x] F11 Mongolian: structural/policy assertion (no crash; deterministic width/cell policy) (`F11_Mongolian_PreservesCodepointAndWidth`). (Implemented together with selected fixture tests.)
+  - Verification: `dotnet test ... --filter "FullyQualifiedName~SelectedGlyphFixtureTests"` PASS (net8.0 + net10.0, 6/6).
 
-## T3 - F10/F11 policy assertions + verification
+## T3 - Verification + finalize
 
-- [ ] F10 Thai: structural/policy assertion (no crash; deterministic cell sequence/width policy; no pixel shaping golden).
-- [ ] F11 Mongolian: structural/policy assertion (no crash; deterministic width/cell policy).
-- [ ] `dotnet build XtermSharp.Net.slnx -c Debug` PASS.
-- [ ] `dotnet test tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj -c Debug --filter "FullyQualifiedName~GlyphHarnessTests"` PASS.
-- [ ] `dotnet test XtermSharp.Net.slnx -c Debug` PASS (or record exception).
-- [ ] Update plan/todo outcomes + final verification note.
+- [x] `dotnet build XtermSharp.Net.slnx -c Debug` PASS.
+- [x] `dotnet test tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj -c Debug --filter "FullyQualifiedName~GlyphHarnessTests"` PASS (net8.0 + net10.0, 11/11).
+- [x] `dotnet test tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj -c Debug --filter "FullyQualifiedName~GridExportTests|FullyQualifiedName~SelectedGlyphFixtureTests"` PASS (net8.0 + net10.0, 1+6 / 1+6).
+- [x] `dotnet test XtermSharp.Net.slnx -c Debug` PASS (net8.0+net10.0: XtermSharp.Net.Skia.Tests 14/14, XtermSharp.Net.Avalonia.Tests 122/122; total 136/136 per framework, 272/272 overall).
+- [x] Update plan/todo outcomes + final verification note.
