@@ -1,0 +1,39 @@
+# 0.2.12 TODO - Static analysis and code-quality gates (XtermSharp.Net)
+
+Source project: `docs/projects/20261213-1208-static-analysis-and-code-quality-automation/`
+Scope: XtermSharp.Net only. This project item is the only scope of this version (no unrelated fixes/features).
+
+## T1 - Version prompt + baseline capture
+- [x] Create `docs/project-prompts/0.2.12-static-analysis-quality-gates.md`.
+- [x] Create `docs/project-prompts/0.2.12/plan.md`.
+- [x] Create `docs/project-prompts/0.2.12/todo.md`.
+
+## T2 - Tooling scaffold (dev.ps1 + tool manifest)
+- [ ] Add `.config/dotnet-tools.json` (roslynator.dotnet.cli 1.0.2).
+- [ ] Add minimal `tools/dev.ps1` + `tools/dev-lib/*`.
+- [ ] Implement commands: `build`, `test`, `format`, `analyze`, `lint`, `audit`, `check`.
+- [ ] Run-scoped reports under `tools/.analysis/<command>/<timestamp>/`.
+- [ ] Emit `VERDICT/EXIT/ARTIFACT` for gate commands.
+- [ ] `lint` uses PSScriptAnalyzer for PowerShell scripts; safe no-op/clear verdict when no scripts.
+- [ ] `analyze` parses warning/error diagnostics (not exit-code-only) and has no stale hardcoded debt text.
+
+## T3 - Analyzer package/config baseline (Phase 1)
+- [ ] Add Roslynator.Analyzers 5.1.0 and Microsoft.CodeAnalysis.BannedApiAnalyzers 5.6.0 via CPM GlobalPackageReference (`PrivateAssets=all`).
+- [ ] Set explicit analysis/NuGetAudit props in `Directory.Build.props`.
+- [ ] Add `BannedSymbols.txt` (narrow, repo-appropriate).
+- [ ] Update `.editorconfig` (generated_code, tests/tools selective policy, deferred Roslynator rules, keep ported-engine exceptions).
+
+## T4 - Threading + Meziantou analyzers (Phase 2/3)
+- [ ] Add Microsoft.VisualStudio.Threading.Analyzers 18.13.4.
+- [ ] Add Meziantou.Analyzer 3.0.359.
+- [ ] Configure VSTHRD002/100/110 warnings; scope VSTHRD111.
+- [ ] Tune MA/CA overlaps and fix in-scope diagnostics.
+
+## T5 - Debt register + ArchUnitNET smoke
+- [ ] Add `docs/todo/todo-static-analysis.md` debt register.
+- [ ] Add minimal ArchUnitNET boundary test (core engine must not depend on Avalonia control package) or record explicit deferral.
+
+## T6 - Verification and closeout
+- [ ] Run all relevant gates/tests; fix errors in loop until clean.
+- [ ] Record verification outcomes.
+- [ ] Commit per Tx; tag final commit as `v0.2.12` (lightweight).
