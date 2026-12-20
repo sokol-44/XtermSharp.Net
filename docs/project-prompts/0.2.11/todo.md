@@ -24,10 +24,10 @@
 - [x] Add/update tests for representative symbol glyph resolution (no OS fallback).
 
 ## T4 - CJK subset/dedupe
-- [ ] Generate subsetted/deduped Noto Sans Mono CJK JP pack (keep JP variant, keep CFF/GSUB).
-- [ ] Remove base-overlap codepoints from CJK subset where safe (`base_cps` exclusion).
-- [ ] Apply RFN-safe rename for modified CJK output (name table + CFF names).
-- [ ] Add/update tests for representative CJK/Hiragana/Katakana/Hangul/fullwidth glyph resolution and width behavior.
+- [x] Generate subsetted/deduped Noto Sans Mono CJK JP pack (keep JP variant, keep CFF/GSUB).
+- [x] Remove base-overlap codepoints from CJK subset where safe (`base_cps` exclusion).
+- [x] Apply RFN-safe rename for modified CJK output (name table + CFF names).
+- [x] Add/update tests for representative CJK/Hiragana/Katakana/Hangul/fullwidth glyph resolution and width behavior.
 
 ## T5 - Emoji subset
 - [ ] Generate subsetted Noto Color Emoji CBDT/bitmap pack for required ranges (keep CBDT/CBLC/cmap12/GSUB intact).
