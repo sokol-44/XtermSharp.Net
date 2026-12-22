@@ -17,8 +17,7 @@
   commit is part of completing the task. Do not leave finished `Tx` work
   uncommitted and do not wait for a separate user request to commit. Only an
   explicit user directive may defer or batch the commit.
-- Non-task commits (docs-only prep, version tags, wrap-up) keep the same style,
-  e.g. `docs(0.2.8): ...` or `Milestone 0.2.8 - T4 tag v0.2.8 final state`.
+- Documentation changes required by a `Tx` (code-adjacent docs, version plan/todo/evidence updates, README/CHANGELOG updates done as part of that task) belong in that task's commit; do not split them into a separate docs-only commit. Non-task commits (docs-only prep outside any `Tx`, version tags, wrap-up) keep the same style, e.g. `docs(0.2.8): ...` or `Milestone 0.2.8 - T4 tag v0.2.8 final state`.
 - ALWAYS create the release tag at the end of a version's work: once the last
   `Tx` is committed and final verification is green, tag that last task commit
   with a lightweight `v<Version>` tag (e.g. `v0.2.8`). Tagging is part of
