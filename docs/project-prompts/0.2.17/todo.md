@@ -27,3 +27,4 @@ This work item is the only scope of this version (no unrelated fixes/features).
 
 - No unrelated fixes/features.
 - `GitCommitShort` is 8 chars (from `SourceRevisionId`/commit metadata or informational version `+...` suffix; empty when unavailable).
+- T4 format note: `dotnet format` initially reported ENDOFLINE on 3 Avalonia test files; normalizing to LF on disk resolved the check and produced no git diff (files already LF in repo / checkout EOL artifact). Final full `dotnet format --verify-no-changes` passes.
