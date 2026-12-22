@@ -233,7 +233,7 @@ SSH/PTY) lives in `samples/XtermSharp.Net.Avalonia.Demo`:
 
 ### Skia renderer / fonts
 
-`ash
+``ash
 dotnet add package XtermSharp.Net.Skia
 dotnet add package XtermSharp.Net.Fonts.Universal
 `
