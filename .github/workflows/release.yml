@@ -47,8 +47,8 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           pkgs=(artifacts/packages/*.nupkg)
-          if [ ${#pkgs[@]} -ne 2 ]; then
-            echo "Expected exactly 2 .nupkg files, found ${#pkgs[@]}" >&2
+          if [ ${#pkgs[@]} -ne 4 ]; then
+            echo "Expected exactly 4 .nupkg files, found ${#pkgs[@]}" >&2
             ls -la artifacts/packages >&2 || true
             exit 1
           fi
