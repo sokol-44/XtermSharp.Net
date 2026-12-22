@@ -17,11 +17,11 @@
   - [x] (Optional but preferred) Confirm conformance filter on Debian Linux rig and record result. — pre-edit runtime review confirmed same 22-failure/19-pass set on Debian rig (net8.0+net10.0); see `plan.md`.
   - [x] Record final verification commands/outcomes in `plan.md`.
 
-- [ ] T3 - Version completion
+- [x] T3 - Version completion
   - [x] Confirm no unrelated fixes/features included (scope limited to G0 `not_implemented.txt` cleanup + version docs evidence).
-  - [ ] Update repo docs if needed (`README.md`, `AGENTS.md`, `CHANGELOG.md`, `.devin/wiki.json`, `docs/*`) or record explicit "no doc updates needed".
-  - [ ] Commit per task following `docs/development/git-workflow.md` (`Milestone 0.2.20 - T[X] ...`).
-  - [ ] Create lightweight tag `v0.2.20` on the last task commit after final verification is green (unless user explicitly directs otherwise).
+  - [x] Update repo docs if needed (`README.md`, `AGENTS.md`, `CHANGELOG.md`, `.devin/wiki.json`, `docs/*`) or record explicit "no doc updates needed". — No repo doc updates needed (test-baseline/skip-list cleanup only; no behavior/API/user-facing change).
+  - [x] Commit per task following `docs/development/git-workflow.md` (`Milestone 0.2.20 - T[X] ...`).
+  - [x] Create lightweight tag `v0.2.20` on the last task commit after final verification is green (unless user explicitly directs otherwise).
 
 ## Notes
 

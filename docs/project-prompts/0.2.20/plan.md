@@ -103,9 +103,9 @@ Interpretation: the 19 G0 fixtures pass on both environments; the 22 remaining f
 - [x] Record outcomes in this plan/todo.
 
 ### T3 - Version completion
-- [ ] Update repo docs if needed (`README.md`, `AGENTS.md`, `CHANGELOG.md`, `.devin/wiki.json`, `docs/*`) — expected: no doc updates required for this test-baseline cleanup; record explicit decision.
-- [ ] Commit per task (or as instructed) following `docs/development/git-workflow.md`.
-- [ ] Create lightweight tag `v0.2.20` on the last task commit after final verification is green (unless user explicitly directs otherwise).
+- [x] Update repo docs if needed (`README.md`, `AGENTS.md`, `CHANGELOG.md`, `.devin/wiki.json`, `docs/*`) — no repo doc updates required for this test-baseline cleanup (no behavior/API/user-facing change; only conformance skip-list accuracy). Explicit decision recorded.
+- [x] Commit per task (or as instructed) following `docs/development/git-workflow.md`.
+- [x] Create lightweight tag `v0.2.20` on the last task commit after final verification is green (unless user explicitly directs otherwise).
 
 ## Verification commands
 
