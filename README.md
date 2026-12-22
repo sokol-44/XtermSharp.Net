@@ -3,7 +3,9 @@
 [![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-2088FF?logo=readthedocs&logoColor=white)](https://deepwiki.com/sokol-44/XtermSharp.Net)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![NuGet XtermSharp.Net](https://img.shields.io/nuget/v/XtermSharp.Net.svg?label=XtermSharp.Net)](https://www.nuget.org/packages/XtermSharp.Net)
+[![NuGet XtermSharp.Net.Skia](https://img.shields.io/nuget/v/XtermSharp.Net.Skia.svg?label=XtermSharp.Net.Skia)](https://www.nuget.org/packages/XtermSharp.Net.Skia)
 [![NuGet XtermSharp.Net.Avalonia](https://img.shields.io/nuget/v/XtermSharp.Net.Avalonia.svg?label=XtermSharp.Net.Avalonia)](https://www.nuget.org/packages/XtermSharp.Net.Avalonia)
+[![NuGet XtermSharp.Net.Fonts.Universal](https://img.shields.io/nuget/v/XtermSharp.Net.Fonts.Universal.svg?label=XtermSharp.Net.Fonts.Universal)](https://www.nuget.org/packages/XtermSharp.Net.Fonts.Universal)
 
 ## Overview
 
@@ -13,17 +15,24 @@ derived from [`migueldeicaza/XtermSharp`](https://github.com/migueldeicaza/Xterm
 It turns a stream of VT100/VT220/xterm bytes into a screen grid, cursor state,
 colour state and host-facing events — with no UI dependency in the engine.
 
-The repository ships two packages:
+The repository ships four packages:
 
-- **`XtermSharp.Net`** — the headless terminal engine: escape-sequence parser,
+- **XtermSharp.Net** — the headless terminal engine: escape-sequence parser,
   screen/scrollback buffers, reflow, search, selection, colour and mode state.
   Suitable for SSH clients, PTY hosts, multiplexers, log replayers and tests.
-- **`XtermSharp.Net.Avalonia`** — the Avalonia 12.1.6 control layer:
-  `TerminalControl` (Skia-rendered), `TerminalBridge` (feed/serialize/search
-  plumbing), `KeyMapper` (keyboard/mouse → VT bytes) and bundled fonts.
+- **XtermSharp.Net.Skia** — framework-neutral SkiaSharp renderer: font loading
+  (bytes/streams, no disk IO), deterministic fallback resolution, cell metrics,
+  and glyph/background rendering.
+- **XtermSharp.Net.Avalonia** — the Avalonia 12.1.6 control layer:
+  TerminalControl (Skia-rendered), TerminalBridge (feed/serialize/search
+  plumbing), KeyMapper (keyboard/mouse → VT bytes), and font catalog.
+- **XtermSharp.Net.Fonts.Universal** — default embedded universal terminal
+  font packs (bytes/manifests, no IO) for use with the Skia renderer.
 
-Both target `net8.0` and `net10.0`, build with warnings-as-errors and pass
-package validation. The engine is marked trimmable and AOT-compatible.
+All target 
+et8.0 and 
+et10.0, build with warnings-as-errors and pass
+package validation. The core and font/renderer libraries are marked trimmable and AOT-compatible.
 
 ## Features
 
@@ -77,31 +86,38 @@ package validation. The engine is marked trimmable and AOT-compatible.
 
 ## Architecture & Repository Layout
 
-```text
-src/XtermSharp.Net/            headless engine (no Avalonia, no SkiaSharp)
-  Terminal.cs                  public terminal state, Feed, resize, reports
-  TerminalOptions.cs           configuration (grid, scrollback, gates)
-  ITerminalDelegate.cs         host callbacks (send, title, size, window)
-  EscapeSequenceParser.cs      VT state machine (internal)
-  InputHandlers/               CSI/OSC/DCS/ESC command dispatch (internal)
-  BufferSet.cs / Buffer.cs     primary + alternate screen grids
-  BufferLine.cs / Line.cs      line storage and cell runs
-  CharData.cs                  packed cell (rune + attribute + hyperlink)
-  Utils/CircularList.cs        scrollback ring buffer
-  Reflow*.cs                   resize reflow strategies
-  SearchService.cs             snapshot search over screen + scrollback
-  SelectionService.cs          selection model and normalisation
-src/XtermSharp.Net.Avalonia/   Avalonia control layer
-  Controls/TerminalControl.cs  Skia-drawn control, input, selection, scrolling
-  Bridge/TerminalBridge.cs     locked feed, dirty flag, DSR/DA routing, search
-  Input/KeyMapper.cs           keyboard → VT/xterm byte sequences
-  Fonts/                       bundled fonts (Inconsolata, JetBrains Mono,
-                               Source Code Pro, Fixedsys Excelsior)
-tests/                         engine + Avalonia (headless Skia) test suites
-samples/                       minimal consumer demos
-tools/                         fuzz harness and developer tooling
-docs/                          architecture, compatibility matrix, import history
-```
+`	ext
+src/XtermSharp.Net/                 headless engine (no Avalonia, no SkiaSharp)
+  Terminal.cs                       public terminal state, Feed, resize, reports
+  TerminalOptions.cs                configuration (grid, scrollback, gates)
+  ITerminalDelegate.cs              host callbacks (send, title, size, window)
+  EscapeSequenceParser.cs           VT state machine (internal)
+  InputHandlers/                    CSI/OSC/DCS/ESC command dispatch (internal)
+  BufferSet.cs / Buffer.cs          primary + alternate screen grids
+  BufferLine.cs / Line.cs           line storage and cell runs
+  CharData.cs                       packed cell (rune + attribute + hyperlink)
+  Utils/CircularList.cs             scrollback ring buffer
+  Reflow*.cs                        resize reflow strategies
+  SearchService.cs                  snapshot search over screen + scrollback
+  SelectionService.cs               selection model and normalisation
+src/XtermSharp.Net.Skia/            framework-neutral Skia renderer
+  Fonts/                            font config/source/pack/fallback resolver
+  Rendering/                        SkiaTerminalRenderer, render snapshot/context
+src/XtermSharp.Net.Avalonia/        Avalonia control layer
+  Controls/TerminalControl.cs       Skia-drawn control, input, selection, scrolling
+  Bridge/TerminalBridge.cs          locked feed, dirty flag, DSR/DA routing, search
+  Input/KeyMapper.cs                keyboard -> VT/xterm byte sequences
+  Fonts/FontCatalog.cs              font configuration/catalog helpers
+src/XtermSharp.Net.Fonts.Universal/ default embedded font packs (no IO)
+  Fonts/UniversalTerminalFonts.cs   primary/fallback packs + default config
+  Assets/                           embedded font files
+  Licenses/                         font license texts
+  font-manifest.json                provenance/metadata manifest
+tests/                              engine + Skia + Avalonia (headless) test suites
+samples/                            minimal consumer demos
+tools/                              fuzz harness and developer tooling
+docs/                               architecture, compatibility matrix, import history
+`
 
 Data flow:
 
@@ -215,12 +231,42 @@ A runnable end-to-end host (window + control + an in-process echo transport, no
 SSH/PTY) lives in `samples/XtermSharp.Net.Avalonia.Demo`:
 `dotnet run --project samples/XtermSharp.Net.Avalonia.Demo`.
 
+### Skia renderer / fonts
+
+`ash
+dotnet add package XtermSharp.Net.Skia
+dotnet add package XtermSharp.Net.Fonts.Universal
+`
+
+`csharp
+using XtermSharp.Net;
+using XtermSharp.Net.Fonts.Universal;
+using XtermSharp.Net.Skia.Rendering;
+
+var terminal = new Terminal(new TerminalOptions { Cols = 80, Rows = 24 });
+var config = UniversalTerminalFonts.CreateDefaultConfiguration(useOsFallback: false);
+using var renderer = new SkiaTerminalRenderer(config, fontSize: 14f);
+// renderer.Render(skiaCanvas, terminal, snapshot);
+`
+
+See [docs/library-usage.md](docs/library-usage.md) for the full external API reference (all packages, including LibraryInfo).
+
 ## Compatibility
 
 | Package | Target frameworks | Dependencies | Platforms |
 | --- | --- | --- | --- |
-| `XtermSharp.Net` | `net8.0`, `net10.0` | `NStack.Core` 0.12.0 | Any (headless, trimmable, AOT-compatible) |
-| `XtermSharp.Net.Avalonia` | `net8.0`, `net10.0` | `XtermSharp.Net`, `Avalonia` 12.1.6, `Avalonia.Skia` 12.1.6 | Windows, Linux, macOS (whatever Avalonia supports) |
+| XtermSharp.Net | 
+et8.0, 
+et10.0 | NStack.Core 0.12.0 | Any (headless, trimmable, AOT-compatible) |
+| XtermSharp.Net.Skia | 
+et8.0, 
+et10.0 | XtermSharp.Net, SkiaSharp 3.119.2 | Any platform supported by SkiaSharp (trimmable, AOT-compatible) |
+| XtermSharp.Net.Avalonia | 
+et8.0, 
+et10.0 | XtermSharp.Net, XtermSharp.Net.Skia, XtermSharp.Net.Fonts.Universal, Avalonia 12.1.6, Avalonia.Skia 12.1.6 | Windows, Linux, macOS (whatever Avalonia supports) |
+| XtermSharp.Net.Fonts.Universal | 
+et8.0, 
+et10.0 | XtermSharp.Net.Skia | Any (embedded font assets, no IO, trimmable, AOT-compatible) |
 
 Emulation targets VT100/VT220 and `xterm`/`xterm-256color`, including the
 sequences listed under [Features](#features). The supported/unsupported matrix
