@@ -1,2 +1,18 @@
 #nullable enable
 static XtermSharp.Net.Avalonia.Fonts.FontCatalog.ResolveConfiguration(string? family, bool useOsFallback) -> (XtermSharp.Net.Skia.Fonts.TerminalFontConfiguration! Configuration, string! SourceDescription)
+XtermSharp.Net.Avalonia.LibraryInfo
+XtermSharp.Net.Avalonia.LibraryInfo.AssemblyVersion.get -> string!
+XtermSharp.Net.Avalonia.LibraryInfo.Authors.get -> string!
+XtermSharp.Net.Avalonia.LibraryInfo.Copyright.get -> string!
+XtermSharp.Net.Avalonia.LibraryInfo.Description.get -> string!
+XtermSharp.Net.Avalonia.LibraryInfo.FrameworkDescription.get -> string!
+static XtermSharp.Net.Avalonia.LibraryInfo.Get() -> XtermSharp.Net.Avalonia.LibraryInfo!
+XtermSharp.Net.Avalonia.LibraryInfo.InformationalVersion.get -> string!
+XtermSharp.Net.Avalonia.LibraryInfo.License.get -> string!
+XtermSharp.Net.Avalonia.LibraryInfo.PackageId.get -> string!
+XtermSharp.Net.Avalonia.LibraryInfo.RepositoryUrl.get -> string!
+XtermSharp.Net.Avalonia.LibraryInfo.ToJson(bool indented = false) -> string!
+override XtermSharp.Net.Avalonia.LibraryInfo.ToString() -> string!
+XtermSharp.Net.Avalonia.LibraryInfo.Url.get -> string!
+XtermSharp.Net.Avalonia.LibraryInfo.Version.get -> string!
+XtermSharp.Net.Avalonia.LibraryInfo.GitCommitShort.get -> string!

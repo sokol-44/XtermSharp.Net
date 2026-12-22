@@ -73,3 +73,19 @@ XtermSharp.Net.Skia.Rendering.TerminalRenderSnapshot.SelectionEnd.init -> void
 XtermSharp.Net.Skia.Rendering.TerminalRenderSnapshot.SelectionStart.get -> (int Row, int Col)
 XtermSharp.Net.Skia.Rendering.TerminalRenderSnapshot.SelectionStart.init -> void
 XtermSharp.Net.Skia.Rendering.TerminalRenderSnapshot.TerminalRenderSnapshot() -> void
+XtermSharp.Net.Skia.LibraryInfo
+XtermSharp.Net.Skia.LibraryInfo.AssemblyVersion.get -> string!
+XtermSharp.Net.Skia.LibraryInfo.Authors.get -> string!
+XtermSharp.Net.Skia.LibraryInfo.Copyright.get -> string!
+XtermSharp.Net.Skia.LibraryInfo.Description.get -> string!
+XtermSharp.Net.Skia.LibraryInfo.FrameworkDescription.get -> string!
+static XtermSharp.Net.Skia.LibraryInfo.Get() -> XtermSharp.Net.Skia.LibraryInfo!
+XtermSharp.Net.Skia.LibraryInfo.InformationalVersion.get -> string!
+XtermSharp.Net.Skia.LibraryInfo.License.get -> string!
+XtermSharp.Net.Skia.LibraryInfo.PackageId.get -> string!
+XtermSharp.Net.Skia.LibraryInfo.RepositoryUrl.get -> string!
+XtermSharp.Net.Skia.LibraryInfo.ToJson(bool indented = false) -> string!
+override XtermSharp.Net.Skia.LibraryInfo.ToString() -> string!
+XtermSharp.Net.Skia.LibraryInfo.Url.get -> string!
+XtermSharp.Net.Skia.LibraryInfo.Version.get -> string!
+XtermSharp.Net.Skia.LibraryInfo.GitCommitShort.get -> string!

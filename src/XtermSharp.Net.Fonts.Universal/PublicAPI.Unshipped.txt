@@ -3,3 +3,50 @@ XtermSharp.Net.Fonts.Universal.UniversalTerminalFonts
 static XtermSharp.Net.Fonts.Universal.UniversalTerminalFonts.CreateDefaultConfiguration(bool useOsFallback = false) -> XtermSharp.Net.Skia.Fonts.TerminalFontConfiguration!
 static XtermSharp.Net.Fonts.Universal.UniversalTerminalFonts.FallbackPacks.get -> System.Collections.Generic.IReadOnlyList<XtermSharp.Net.Skia.Fonts.TerminalFontPack!>!
 static XtermSharp.Net.Fonts.Universal.UniversalTerminalFonts.Primary.get -> XtermSharp.Net.Skia.Fonts.TerminalFontSource!
+override XtermSharp.Net.Fonts.Universal.LibraryInfo.ToString() -> string!
+static XtermSharp.Net.Fonts.Universal.LibraryInfo.Get() -> XtermSharp.Net.Fonts.Universal.LibraryInfo!
+XtermSharp.Net.Fonts.Universal.FontBuildInfo
+XtermSharp.Net.Fonts.Universal.FontBuildInfo.FontBuildInfo(string! sourceDateEpoch, string! tool, string! fontToolsVersion, string! script) -> void
+XtermSharp.Net.Fonts.Universal.FontBuildInfo.FontToolsVersion.get -> string!
+XtermSharp.Net.Fonts.Universal.FontBuildInfo.Script.get -> string!
+XtermSharp.Net.Fonts.Universal.FontBuildInfo.SourceDateEpoch.get -> string!
+XtermSharp.Net.Fonts.Universal.FontBuildInfo.Tool.get -> string!
+XtermSharp.Net.Fonts.Universal.FontFileInfo
+XtermSharp.Net.Fonts.Universal.FontFileInfo.Family.get -> string!
+XtermSharp.Net.Fonts.Universal.FontFileInfo.File.get -> string!
+XtermSharp.Net.Fonts.Universal.FontFileInfo.FontFileInfo(string! file, string! family, string! source, string! version, string! sha256, string! license, string! licenseFile, bool modified, string! rfnSafeNote, string! sourceFile, string! sourceSha256) -> void
+XtermSharp.Net.Fonts.Universal.FontFileInfo.License.get -> string!
+XtermSharp.Net.Fonts.Universal.FontFileInfo.LicenseFile.get -> string!
+XtermSharp.Net.Fonts.Universal.FontFileInfo.Modified.get -> bool
+XtermSharp.Net.Fonts.Universal.FontFileInfo.RfnSafeNote.get -> string!
+XtermSharp.Net.Fonts.Universal.FontFileInfo.Sha256.get -> string!
+XtermSharp.Net.Fonts.Universal.FontFileInfo.Source.get -> string!
+XtermSharp.Net.Fonts.Universal.FontFileInfo.SourceFile.get -> string!
+XtermSharp.Net.Fonts.Universal.FontFileInfo.SourceSha256.get -> string!
+XtermSharp.Net.Fonts.Universal.FontFileInfo.Version.get -> string!
+XtermSharp.Net.Fonts.Universal.FontPackInfo
+XtermSharp.Net.Fonts.Universal.FontPackInfo.FontPackInfo(string! name, bool primary, bool lazy, string! status, System.Collections.Generic.IReadOnlyList<XtermSharp.Net.Fonts.Universal.FontFileInfo!>! fonts) -> void
+XtermSharp.Net.Fonts.Universal.FontPackInfo.Fonts.get -> System.Collections.Generic.IReadOnlyList<XtermSharp.Net.Fonts.Universal.FontFileInfo!>!
+XtermSharp.Net.Fonts.Universal.FontPackInfo.Lazy.get -> bool
+XtermSharp.Net.Fonts.Universal.FontPackInfo.Name.get -> string!
+XtermSharp.Net.Fonts.Universal.FontPackInfo.Primary.get -> bool
+XtermSharp.Net.Fonts.Universal.FontPackInfo.Status.get -> string!
+XtermSharp.Net.Fonts.Universal.FontsInfo
+XtermSharp.Net.Fonts.Universal.FontsInfo.Build.get -> XtermSharp.Net.Fonts.Universal.FontBuildInfo!
+XtermSharp.Net.Fonts.Universal.FontsInfo.ManifestSchemaVersion.get -> int
+XtermSharp.Net.Fonts.Universal.FontsInfo.Packs.get -> System.Collections.Generic.IReadOnlyList<XtermSharp.Net.Fonts.Universal.FontPackInfo!>!
+XtermSharp.Net.Fonts.Universal.LibraryInfo
+XtermSharp.Net.Fonts.Universal.LibraryInfo.AssemblyVersion.get -> string!
+XtermSharp.Net.Fonts.Universal.LibraryInfo.Authors.get -> string!
+XtermSharp.Net.Fonts.Universal.LibraryInfo.Copyright.get -> string!
+XtermSharp.Net.Fonts.Universal.LibraryInfo.Description.get -> string!
+XtermSharp.Net.Fonts.Universal.LibraryInfo.Fonts.get -> XtermSharp.Net.Fonts.Universal.FontsInfo!
+XtermSharp.Net.Fonts.Universal.LibraryInfo.FrameworkDescription.get -> string!
+XtermSharp.Net.Fonts.Universal.LibraryInfo.InformationalVersion.get -> string!
+XtermSharp.Net.Fonts.Universal.LibraryInfo.License.get -> string!
+XtermSharp.Net.Fonts.Universal.LibraryInfo.PackageId.get -> string!
+XtermSharp.Net.Fonts.Universal.LibraryInfo.RepositoryUrl.get -> string!
+XtermSharp.Net.Fonts.Universal.LibraryInfo.ToJson(bool indented = false) -> string!
+XtermSharp.Net.Fonts.Universal.LibraryInfo.Url.get -> string!
+XtermSharp.Net.Fonts.Universal.LibraryInfo.Version.get -> string!
+XtermSharp.Net.Fonts.Universal.LibraryInfo.GitCommitShort.get -> string!
