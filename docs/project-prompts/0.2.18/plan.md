@@ -24,7 +24,7 @@ This work item is the only scope of this version (no unrelated fixes/features).
 - [ ] T1 - Create version prompt structure (spec/plan/todo) and record assumptions.
 - [ ] T2 - Update README.md (4 packages, badges, layout/compatibility/usage/docs links).
 - [ ] T3 - Update `docs/library-usage.md` with full external API reference for all packages.
-- [ ] T4 - Build/test/format verification; record outcomes and xmldoc answer.
+- [x] T4 - Build/test/format verification; record outcomes and xmldoc answer.
 
 ## Verification
 
@@ -39,4 +39,8 @@ This work item is the only scope of this version (no unrelated fixes/features).
 
 ## Outcome
 
-- Pending.
+- README updated for all 4 packages (badges, package list, layout, compatibility table, Skia/fonts usage).
+- docs/library-usage.md expanded with full public API reference for all 4 packages (from PublicAPI shipped+unshipped).
+- Verification: build PASS (0 warnings/errors), tests PASS (472 passed, 0 failed), format PASS.
+- xmldoc (item 4): compatible with C# XML doc comment syntax (https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/xmldoc/); project generates XML docs (GenerateDocumentationFile=true). CS1591 completeness not enforced as error.
+
