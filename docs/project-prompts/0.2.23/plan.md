@@ -57,6 +57,14 @@ Out of scope:
 ## Outcome / evidence
 
 - Baseline (2026-12-23, G3 fixtures temporarily enabled, before fix): **Failed 3 / Passed 73 / Total 76** (net8.0 + net10.0).
-  - `t0017-SD`: expected `"a"` actual `"                                                  "` — SD (CSI T) implementation is wrong (removes+inserts at scroll bottom instead of scrolling content down / inserting blank at scroll top). SU (CSI S) used by fixture also needs verification.
-  - `t0051-IL`: expected `""` (row0) actual `"ef"` — IL/DL do not move cursor to line home (left margin) per ECMA-48; row/content positioning also affected.
-  - `t0052-DL`: expected `"ijklmnop"` actual `"fijklmnop"` — DL does not move cursor to line home (left margin); cursor column preserved causes overwrite at wrong column.
+  - `t0017-SD`: expected `"a"` actual `"                                                  "` — SD (CSI T) implementation was wrong (removed+inserted at scroll bottom instead of scrolling content down / inserting blank at scroll top). SU (CSI S) used by fixture also needed erase-attr consistency.
+  - `t0051-IL`: expected `""` (row0) actual `"ef"` — IL did not move cursor to line home (left margin) per ECMA-48; row/content positioning also affected.
+  - `t0052-DL`: expected `"ijklmnop"` actual `"fijklmnop"` — DL did not move cursor to line home (left margin); preserved cursor column caused overwrite at wrong column.
+- Fix applied (minimal, G3 scope):
+  - `src/XtermSharp.Net/InputHandlers/InputHandler.cs` — `ScrollDown` (CSI T): remove line at scroll bottom and insert blank at scroll top (scroll content down within region), use `EraseAttr()`.
+  - `ScrollUp` (CSI S): keep scroll-up direction but use `EraseAttr()` for BCE consistency (t0017 uses SU+SD).
+  - `InsertLines` (CSI L) / `DeleteLines` (CSI M): no-op when cursor is outside scroll region; after insert/delete move cursor to line home (`MarginLeft` when margin mode, else 0) per ECMA-48.
+- Promoted (removed from `not_implemented.txt`): `t0017-SD`, `t0051-IL`, `t0052-DL`.
+- Verification (final):
+  - `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"` — **Passed 76 / Failed 0 / Skipped 0** (net8.0 + net10.0).
+  - `dotnet test XtermSharp.Net.slnx -c Debug` — **0 failed** (`XtermSharp.Net.Tests` 105/105 net8.0+net10.0, `XtermSharp.Net.Skia.Tests` 14/14, `XtermSharp.Net.Avalonia.Tests` 122/122).
