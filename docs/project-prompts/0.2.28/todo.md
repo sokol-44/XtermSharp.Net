@@ -1,0 +1,30 @@
+# 0.2.28 - Styled & colored underlines (SGR 4:x, 58/59) (todo)
+
+## Scope
+
+- Source work item: `20261221-1945-terminal-compatibility` (G8, scope extended 2026-12-23).
+- **This source work item is the only scope of this version. No unrelated fixes/features.**
+
+## Tasks
+
+- [x] T1 Record baseline evidence: current `4`/`24`-only behavior; `CSI 4:3 m` discarded by parser; renderer single 1px underline; packed `int` attribute layout. - recorded in `plan.md` (T1 baseline).
+- [ ] T2 Parser subparam support: collect CSI subparameters, expose to dispatch, add compatibility overload so the 45 existing `CsiHandler` registrations are untouched; tests prove `4:3` reaches SGR and non-SGR `:` sequences stay safe.
+- [ ] T3 Attribute model: widen packed attribute to carry underline style + color (record struct size before/after); update all packing/unpacking sites, `CharData.DefaultAttr`, `BufferCell`, `PublicAPI.*.txt`.
+- [ ] T4 SGR handling: `4:0`-`4:5`, bare `4`, `21`, `24`, `58;5;n`, `58;2;r;g;b`, `59`, `0`; truncation guards; colon forms per plan decision 6.
+- [ ] T5 Renderer: single/double/curly/dotted/dashed + underline color in `SkiaTerminalRenderer`.
+- [ ] T6 Tests: `tests/XtermSharp.Net.Tests/StyledUnderlineTests.cs` (parse/attr/round-trip/reset) + Skia renderer assertions (line count, path bounds, color).
+- [ ] T7 Update `CharacterAttribute.ToSGR` / DECRQSS `m` reporting for style + underline color.
+- [ ] T8 Run verification on Windows and record exact outcomes.
+- [ ] T9 Run same verification on Debian Linux rig (`pwshdotnet@192.168.0.12`) and record exact outcomes.
+- [ ] T10 Record evidence in `plan.md`, commit per Tx, tag `v0.2.28` when final verification is green.
+
+## Verification
+
+- [ ] `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"` (Windows)
+- [ ] `dotnet test XtermSharp.Net.slnx -c Debug` (Windows)
+- [ ] Same relevant `dotnet test` verification on Debian Linux rig recorded
+
+## Notes / evidence
+
+- Baseline (2026-12-23): `CharData.Attribute` is `int` (`flags << 18 | fg << 9 | bg`); `InputHandler.CharAttributes` handles only `4`/`24` for underline; `EscapeSequenceParser` maps CSI `:` to `CsiIgnore`; `SkiaTerminalRenderer` draws one underline line; `BufferCell.Attribute` is public `int`.
+- Decisions recorded in `plan.md` (subparam carriage, attribute widening, public API shape, `21` semantics, color model, colon forms, renderer styles).
