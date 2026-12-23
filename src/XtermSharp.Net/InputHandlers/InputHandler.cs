@@ -1245,6 +1245,17 @@ namespace XtermSharp.Net
 				if (buffer.X < 0 || buffer.X >= line.Length)
 					break;
 
+				// IRM: shift cells right before writing (same as Print).
+				if (terminal.InsertMode)
+				{
+					var empty = CharData.Null;
+					empty.Attribute = terminal.CurAttr;
+					line.InsertCells(buffer.X, width, right, empty);
+					var lastCell = line[line.Length - 1];
+					if (lastCell.Width == 2)
+						line[line.Length - 1] = empty;
+				}
+
 				// Use current attributes with the preceding graphic's codepoint (xterm REP semantics).
 				var outCell = new CharData(terminal.CurAttr, cd.Rune, width, cd.Code);
 				line[buffer.X++] = outCell;
