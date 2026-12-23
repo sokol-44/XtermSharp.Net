@@ -16,6 +16,11 @@ namespace XtermSharp.Net
         public int Length => data.Length;
         public bool IsWrapped;
 
+        // OSC 133 shell-integration markers anchored to this line (see ShellIntegrationMarker).
+        public ShellIntegrationMarker Markers;
+        // Exit code reported by the last OSC 133;D on this line; -1 when unknown.
+        public int CommandExitCode = -1;
+
         public BufferLine(int cols, CharData? fillCharData, bool isWrapped = false)
         {
             var fill = fillCharData ?? CharData.Null;
@@ -31,6 +36,8 @@ namespace XtermSharp.Net
             data = new CharData[other.data.Length];
             other.data.CopyTo(data, 0);
             IsWrapped = other.IsWrapped;
+            Markers = other.Markers;
+            CommandExitCode = other.CommandExitCode;
         }
 
         public CharData this[int idx]
@@ -168,6 +175,20 @@ namespace XtermSharp.Net
             line.data.CopyTo(data, 0);
 
             IsWrapped = line.IsWrapped;
+            Markers = line.Markers;
+            CommandExitCode = line.CommandExitCode;
+        }
+
+        /// <summary>
+        /// Merges shell-integration markers from a line that is being removed
+        /// (wider reflow), so markers are never lost or duplicated. The last
+        /// command-end exit code wins.
+        /// </summary>
+        public void MergeShellIntegrationFrom(BufferLine other)
+        {
+            Markers |= other.Markers;
+            if ((other.Markers & ShellIntegrationMarker.CommandEnd) != 0)
+                CommandExitCode = other.CommandExitCode;
         }
 
         public int GetTrimmedLength()
@@ -233,7 +254,7 @@ namespace XtermSharp.Net
 
         bool IBufferLine.IsWrapped => IsWrapped;
 
-        BufferCell IBufferLine.this[int column] => new BufferCell(data[column]);
+        BufferCell IBufferLine.this[int column] => new BufferCell(data[column], Markers, CommandExitCode);
 
         string IBufferLine.TranslateToString(bool trimRight, int startColumn, int endColumn) =>
             TranslateToString(trimRight, startColumn, endColumn).ToString();

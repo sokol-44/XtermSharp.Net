@@ -559,7 +559,11 @@ namespace XtermSharp.Net
 
         IBufferLine ITerminalBuffer.GetLine(int lineIndex) => lines[lineIndex];
 
-        BufferCell ITerminalBuffer.GetCell(int column, int row) => new BufferCell(lines[YDisp + row][column]);
+        BufferCell ITerminalBuffer.GetCell(int column, int row)
+        {
+            var line = lines[YDisp + row];
+            return new BufferCell(line[column], line.Markers, line.CommandExitCode);
+        }
 
         string ITerminalBuffer.TranslateLineToString(int lineIndex, bool trimRight, int startColumn, int endColumn) =>
             lines[lineIndex].TranslateToString(trimRight, startColumn, endColumn).ToString();

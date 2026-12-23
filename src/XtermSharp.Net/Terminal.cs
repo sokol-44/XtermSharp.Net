@@ -1236,6 +1236,32 @@ namespace XtermSharp.Net
         internal void RaiseClipboardQuery(string selection) => ClipboardQuery?.Invoke(this, selection);
 
         /// <summary>
+        /// Raised when a shell-integration marker (OSC 133) is recorded on a normal-buffer
+        /// line. Arguments: terminal, marker, exit code (-1 unless a command end reported one).
+        /// </summary>
+        public event Action<Terminal, ShellIntegrationMarker, int> ShellIntegrationMarked;
+
+        /// <summary>
+        /// Records an OSC 133 marker on the cursor line of the normal buffer and raises
+        /// <see cref="ShellIntegrationMarked"/>. Ignored while the alt buffer is active.
+        /// </summary>
+        internal void MarkShellIntegration(ShellIntegrationMarker marker, int exitCode = -1)
+        {
+            // Shell integration describes prompts/commands of the shell, not of
+            // full-screen applications running on the alternate buffer.
+            if (Buffers.Active != Buffers.Normal)
+                return;
+
+            var buffer = ActiveBuffer;
+            var line = buffer.Lines[buffer.Y + buffer.YBase];
+            line.Markers |= marker;
+            if ((marker & ShellIntegrationMarker.CommandEnd) != 0)
+                line.CommandExitCode = exitCode;
+
+            ShellIntegrationMarked?.Invoke(this, marker, exitCode);
+        }
+
+        /// <summary>
         /// Implement to change the cursor style, call the base implementation.
         /// </summary>
         /// <param name="style"></param>

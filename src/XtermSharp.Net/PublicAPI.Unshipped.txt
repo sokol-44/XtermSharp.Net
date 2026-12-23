@@ -3,8 +3,17 @@
 ~XtermSharp.Net.Terminal.GetDiagnosticSnapshot(int tailLines = 200) -> XtermSharp.Net.TerminalDiagnosticSnapshot
 ~XtermSharp.Net.Terminal.WriteDiagnosticSnapshot(string path, int tailLines = 200) -> void
 XtermSharp.Net.Terminal.SynchronizedOutput.get -> bool
+XtermSharp.Net.BufferCell.CommandExitCode.get -> int
+XtermSharp.Net.BufferCell.Markers.get -> XtermSharp.Net.ShellIntegrationMarker
 XtermSharp.Net.BufferCell.UnderlineColorIndex.get -> int
 XtermSharp.Net.BufferCell.UnderlineStyle.get -> XtermSharp.Net.UnderlineStyle
+XtermSharp.Net.ShellIntegrationMarker
+XtermSharp.Net.ShellIntegrationMarker.CommandEnd = 8 -> XtermSharp.Net.ShellIntegrationMarker
+XtermSharp.Net.ShellIntegrationMarker.CommandStart = 2 -> XtermSharp.Net.ShellIntegrationMarker
+XtermSharp.Net.ShellIntegrationMarker.None = 0 -> XtermSharp.Net.ShellIntegrationMarker
+XtermSharp.Net.ShellIntegrationMarker.OutputStart = 4 -> XtermSharp.Net.ShellIntegrationMarker
+XtermSharp.Net.ShellIntegrationMarker.PromptStart = 1 -> XtermSharp.Net.ShellIntegrationMarker
+XtermSharp.Net.Terminal.ShellIntegrationMarked -> System.Action<XtermSharp.Net.Terminal, XtermSharp.Net.ShellIntegrationMarker, int>
 *REMOVED*XtermSharp.Net.Terminal.CurAttr -> int
 XtermSharp.Net.Terminal.CurAttr -> long
 XtermSharp.Net.UnderlineStyle

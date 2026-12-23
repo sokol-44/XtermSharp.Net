@@ -23,12 +23,27 @@ public readonly struct BufferCell : IEquatable<BufferCell>
     /// Initializes a cell from the engine's internal representation.
     /// </summary>
     /// <param name="cell">Engine cell to project.</param>
-    internal BufferCell(CharData cell)
+    /// <param name="markers">Shell-integration markers of the owning line.</param>
+    /// <param name="commandExitCode">Exit code of the last command end on the owning line, or -1.</param>
+    internal BufferCell(CharData cell, ShellIntegrationMarker markers = ShellIntegrationMarker.None, int commandExitCode = -1)
     {
         _attribute = cell.Attribute;
         Code = cell.Code;
         Width = cell.Width;
+        Markers = markers;
+        CommandExitCode = commandExitCode;
     }
+
+    /// <summary>
+    /// Gets the shell-integration markers (OSC 133) recorded on the cell's line.
+    /// </summary>
+    public ShellIntegrationMarker Markers { get; }
+
+    /// <summary>
+    /// Gets the exit code reported by the last <c>OSC 133;D</c> on the cell's line,
+    /// or <c>-1</c> when unknown.
+    /// </summary>
+    public int CommandExitCode { get; }
 
     /// <summary>
     /// Gets the legacy packed SGR attribute:
@@ -106,13 +121,14 @@ public readonly struct BufferCell : IEquatable<BufferCell>
 
     /// <inheritdoc/>
     public bool Equals(BufferCell other) =>
-        _attribute == other._attribute && Code == other.Code && Width == other.Width;
+        _attribute == other._attribute && Code == other.Code && Width == other.Width
+        && Markers == other.Markers && CommandExitCode == other.CommandExitCode;
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is BufferCell other && Equals(other);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(_attribute, Code, Width);
+    public override int GetHashCode() => HashCode.Combine(_attribute, Code, Width, Markers, CommandExitCode);
 
     /// <summary>
     /// Compares two cells for equality.
