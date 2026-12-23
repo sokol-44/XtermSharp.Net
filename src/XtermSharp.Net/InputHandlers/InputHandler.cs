@@ -1469,21 +1469,14 @@ namespace XtermSharp.Net
 
 		// 
 		// CSI Ps F
-		// Cursor Preceding Line Ps Times (default = 1) (CNL).
+		// Cursor Preceding Line Ps Times (default = 1) (CPL).
 		// reuse CSI Ps A ?
 		// 
 		void CursorPrecedingLine(int[] pars)
 		{
 			int param = Math.Max(pars.Length > 0 ? pars[0] : 1, 1);
-			var buffer = terminal.ActiveBuffer;
-
-			buffer.Y -= param;
-			var newY = buffer.Y - param;
-			if (newY < 0)
-				buffer.Y = 0;
-			else
-				buffer.Y = newY;
-			buffer.X = 0;
+			terminal.CursorUp(param);
+			terminal.ActiveBuffer.X = 0;
 		}
 
 		// 
