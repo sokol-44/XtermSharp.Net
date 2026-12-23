@@ -1,0 +1,63 @@
+# 0.2.30 - CI formatting fix (InputHandler.cs) (plan)
+
+## Overview
+
+The GitHub Actions CI run for the `v0.2.29` push failed only on the Linux formatting gate (`dotnet format whitespace --verify-no-changes`). The offending code is two execute-handler lambdas in `InputHandler.cs` whose opening braces sit on the lambda line instead of the repo's Allman style. Fix is whitespace-only; this version exists so the fix is tracked, verified and tagged per repo discipline.
+
+## Source work item
+
+- CI run `51423963459` (`XtermSharp.Net`, push `db91c2c`, 2026-12-23): `Build & Test (ubuntu-latest)` and `(ubuntu-24.04-arm)` failed at "Verify formatting (Linux only)"; `Build & Test (windows-latest)` passed.
+- Follow-up to `20261221-1945-terminal-compatibility` (G9).
+
+## Scope
+
+**This source work item is the only scope of this version. No unrelated fixes/features.**
+
+In scope:
+
+- Format the two lambdas (`SetExecuteHandler(11, ...)` / `SetExecuteHandler(12, ...)`) in `src/XtermSharp.Net/InputHandlers/InputHandler.cs`.
+- Verify formatting gate + full suite on Windows and Debian Linux rig.
+
+Out of scope:
+
+- Logic/test changes, other files, other CI jobs, G-slice features.
+
+## Architecture / current behavior
+
+- `.gitattributes`: `* text=auto eol=lf` (repo is LF).
+- Formatting gate is Linux-only in CI; `dotnet build`/tests do not enforce it, which is why the regression (introduced in 0.2.25) only surfaced on the next push.
+- Local reproduction: `dotnet format whitespace XtermSharp.Net.slnx --verify-no-changes` reports `InputHandler.cs`.
+
+## Design decisions
+
+1. **Scoped formatter run** - apply the formatter only to `InputHandler.cs` (`--include`), never a repo-wide pass.
+   Comment/Reason: avoids unrelated whitespace churn in a fix-only version.
+2. **No test changes** - the fix is whitespace only; existing suite is the regression guard.
+   Comment/Reason: `git diff -w` empty proves no behavior change.
+
+## Phased tasks
+
+1. Record baseline (CI failure + local reproduction).
+2. Apply the Allman-brace fix to the two lambdas.
+3. Verify: `dotnet format whitespace --verify-no-changes`, full suite on Windows.
+4. Verify on Debian Linux rig.
+5. Record evidence, commit per Tx, tag `v0.2.30`.
+
+## Verification commands
+
+- `dotnet format whitespace XtermSharp.Net.slnx --verify-no-changes`
+- `dotnet test XtermSharp.Net.slnx -c Debug`
+- Debian rig (`pwshdotnet@192.168.0.12`): same relevant verification.
+
+## Risks
+
+- None functional. Residual risk: other latent formatting drift in files not touched since the last push - the full `--verify-no-changes` run covers the whole solution, so it would surface here.
+
+## Dependencies / handoff
+
+- Depends on `v0.2.29` (already on `main`/`origin`).
+- After the fix: push to `origin/main` so the CI reruns (the user's push workflow).
+
+## Outcome / evidence
+
+- (pending execution)
