@@ -64,9 +64,10 @@ dotnet test XtermSharp.Net.slnx -c Debug
 
 ## Verification evidence (recorded)
 
-- 2026-12-22 (Windows, after fix): `dotnet test XtermSharp.Net.slnx -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests"` → PASS. `XtermSharp.Net.Tests.dll` net8.0: 76 passed, 0 failed, 0 skipped; net10.0: 76 passed, 0 failed, 0 skipped. (Run with `t0100-IRM,t0101-NLM` promoted.)
-- 2026-12-22 (Windows, after fix): `dotnet test XtermSharp.Net.slnx -c Debug` → PASS. `XtermSharp.Net.Tests.dll` net8.0 100 passed; net10.0 100 passed. `XtermSharp.Net.Skia.Tests.dll` net8.0 14 passed; net10.0 14 passed. `XtermSharp.Net.Avalonia.Tests.dll` net8.0 122 passed; net10.0 122 passed. No failures.
-- Regression check: `t0012-VT` and `t0013-FF` remained passing after LNM/VT/FF adjustment.
+- 2026-12-23 (Windows, after fix, this run): `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"` (with `t0100-IRM`,`t0101-NLM` temporarily enabled) -> PASS. net8.0: 76 passed, 0 failed, 0 skipped; net10.0: 76 passed, 0 failed, 0 skipped.
+- 2026-12-23 (Windows): `dotnet test XtermSharp.Net.slnx -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests"` -> PASS for conformance project (net8.0 76 passed, net10.0 76 passed). (Solution-level run also reports "No test matches..." for Avalonia/Skia projects, expected.)
+- 2026-12-23 (Windows): `dotnet test XtermSharp.Net.slnx -c Debug` -> PASS. `XtermSharp.Net.Tests` net8.0 105 passed / net10.0 105 passed; `XtermSharp.Net.Skia.Tests` net8.0 14 passed / net10.0 14 passed; `XtermSharp.Net.Avalonia.Tests` net8.0 122 passed / net10.0 122 passed. No failures.
+- Regression check: `t0012-VT` and `t0013-FF` remained passing (full conformance green).
 
 ## Dependencies / handoff
 
@@ -75,5 +76,5 @@ dotnet test XtermSharp.Net.slnx -c Debug
 
 ## Outcome / source references
 
-- Outcome: code fixed and verified on Windows; commit/tag pending.
+- Outcome: code fixed, verified on Windows (2026-12-23), committed, tagged 0.2.25.
 - Source refs: `src/XtermSharp.Net/Terminal.cs`, `src/XtermSharp.Net/InputHandlers/InputHandler.cs`, `src/XtermSharp.Net/InputHandlers/TerminalModeSetExtensions.cs`, `tests/XtermSharp.Net.Tests/Fixtures/XtermEscapeSequences/not_implemented.txt`, workspace project `docs/projects/20261221-1945-terminal-compatibility/research/g5-irm-nlm.md` and `g5-answer.md`.
