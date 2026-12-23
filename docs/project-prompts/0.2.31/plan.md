@@ -66,3 +66,22 @@ Out of scope:
 - Release workflow `51427769456` (`v0.2.30`): Pack step failed with `error CP0002: Member 'int XtermSharp.Net.Terminal.CurAttr' exists on [Baseline] lib/net10.0/XtermSharp.Net.dll but not on lib/net10.0/XtermSharp.Net.dll` (same for net8.0). Caused by the 0.2.28 widening `Terminal.CurAttr` `int` -> `long`.
 - Local reproduction: `dotnet pack src/XtermSharp.Net/XtermSharp.Net.csproj -c Release -o <temp>` -> same CP0002 for net8.0 + net10.0; no other API breaks reported. Baseline package `XtermSharp.Net 0.2.0` present in the local NuGet cache.
 - No `CompatibilitySuppressions.xml` existed.
+
+### T2 fix
+
+- Added `src/XtermSharp.Net/CompatibilitySuppressions.xml` with two targeted CP0002 entries (`F:XtermSharp.Net.Terminal.CurAttr`, net8.0 + net10.0) and a justification comment.
+- `dotnet pack src/XtermSharp.Net/XtermSharp.Net.csproj -c Release`: **exit 0** (suppression effective; no other API breaks).
+
+### T3 verification (Windows, 2026-12-23)
+
+- `dotnet test XtermSharp.Net.slnx -c Debug`: **Tests 153/153, Skia 16/16, Avalonia 122/122, Failed 0** (net8.0 + net10.0).
+
+### T4 verification (Debian Linux rig, 2026-12-23)
+
+- Rig `pwshdotnet@192.168.0.12` (Debian 13, .NET SDK 10.0.404), code at `b616ff5` via git bundle, rig restored afterwards.
+- `dotnet pack src/XtermSharp.Net/XtermSharp.Net.csproj -c Release`: **PACK_OK** (exit 0).
+- `dotnet test XtermSharp.Net.slnx -c Debug`: **Tests 153/153, Skia 16/16, Avalonia 122/122, Failed 0** (net8.0 + net10.0).
+
+### Completion
+
+- T1-T4 done; pack + tests green on Windows and Debian Linux rig. Lightweight tag `v0.2.31` created on the final verified commit.
