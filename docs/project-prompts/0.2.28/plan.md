@@ -116,3 +116,17 @@ Out of scope:
 - `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"`: **Passed 76/76, Failed 0** (net8.0 + net10.0).
 - `dotnet test XtermSharp.Net.slnx -c Debug`: **XtermSharp.Net.Tests Passed 136/136** (117 prior + 19 styled-underline/parser-subparam tests), **Skia 16/16**, **Avalonia 122/122**, Failed 0 (net8.0 + net10.0 each).
 - One pre-existing Avalonia assertion needed adaptation to the new layout (`TerminalBridgeTests` asserted `Attribute >> 18 == 0`; masked to `& 0xff` because underline color now lives above bit 31) - test-only change, same behavior asserted.
+- Re-run after committing the `DefaultAttr` underline-color sentinel (2026-12-23, clean tree): same results - conformance **76/76**, Tests **136/136**, Skia **16/16**, Avalonia **122/122**, 0 failed (net8.0 + net10.0).
+
+### T9 verification (Debian Linux rig, 2026-12-23)
+
+- Rig: `pwshdotnet@192.168.0.12` (Debian 13, .NET SDK 10.0.404), SSH via Windows OpenSSH agent; code transferred as git bundle and checked out as rig branch `verify-0.2.28` (rig restored to its prior detached HEAD `3920d67`, temp branch/bundle removed afterwards).
+- First rig run (at `907bef0`) exposed a real gap: the `DefaultAttr` underline-color sentinel fix was still uncommitted locally, so the rig ran without it - `Sgr0_ResetsStyleAndColor` and `UnderlineStyles_DrawDistinctInk` failed (underline color resolved to `0` = palette black instead of "unset"). Diagnosed by rendering a cell on the rig and logging the resolved underline color (`style=Single color=#ff000000`).
+- Fix committed (`2941e0d`): `CharData.DefaultAttr`/`InvertedAttr` include `DefaultUnderlineColor` at the underline-color field.
+- Final rig run at `2941e0d`:
+  - `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"`: **Passed 76/76, Failed 0** (net8.0 + net10.0).
+  - `dotnet test XtermSharp.Net.slnx -c Debug`: **Tests Passed 136/136**, **Skia 16/16**, **Avalonia 122/122**, Failed 0 (net8.0 + net10.0 each).
+
+### Completion
+
+- T1-T9 done; Windows + Debian Linux rig verification green. Lightweight tag `v0.2.28` created on the final verified commit.

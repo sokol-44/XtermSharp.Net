@@ -19,8 +19,12 @@ namespace XtermSharp.Net
         // The low 32 bits are the legacy layout (see BufferCell.Attribute); underline
         // style/color live above them so existing consumers of the int portion are stable.
 
-        public const long DefaultAttr = (long)Renderer.DefaultColor << 9 | (256 << 0);
-        public const long InvertedAttr = (long)Renderer.InvertedDefaultColor << 9 | (256 << 0) | Renderer.InvertedDefaultColor;
+        public const long DefaultAttr =
+            (long)Renderer.DefaultColor << 9 | (256 << 0)
+            | ((long)CharacterAttribute.DefaultUnderlineColor << CharacterAttribute.UnderlineColorShift);
+        public const long InvertedAttr =
+            (long)Renderer.InvertedDefaultColor << 9 | (256 << 0) | Renderer.InvertedDefaultColor
+            | ((long)CharacterAttribute.DefaultUnderlineColor << CharacterAttribute.UnderlineColorShift);
 
         public static CharData Null = new CharData(DefaultAttr, '\u0200', 1, 0);
         public static CharData WhiteSpace = new CharData(DefaultAttr, ' ', 1, 32);
