@@ -26,6 +26,14 @@ namespace XtermSharp.Net
 		readonly ReadingBuffer readingBuffer;
 		readonly Terminal terminal;
 		readonly EscapeSequenceParser parser;
+		CharData _lastGraphicChar;
+		bool _hasLastGraphicChar;
+
+		void ClearLastGraphicChar()
+		{
+			_hasLastGraphicChar = false;
+			_lastGraphicChar = default;
+		}
 
 		public InputHandler(Terminal terminal)
 		{
@@ -56,15 +64,15 @@ namespace XtermSharp.Net
 
 			// CSI handler
 			parser.SetCsiHandler('@', (pars, collect) => InsertChars(pars));
-			parser.SetCsiHandler('A', (pars, collect) => terminal.csiCUU(pars));
-			parser.SetCsiHandler('B', (pars, collect) => terminal.csiCUD(pars));
-			parser.SetCsiHandler('C', (pars, collect) => terminal.csiCUF(pars));
-			parser.SetCsiHandler('D', (pars, collect) => terminal.csiCUB(pars));
-			parser.SetCsiHandler('E', (pars, collect) => CursorNextLine(pars));
-			parser.SetCsiHandler('F', (pars, collect) => CursorPrecedingLine(pars));
-			parser.SetCsiHandler('G', (pars, collect) => terminal.csiCHA(pars));
-			parser.SetCsiHandler('H', (pars, collect) => terminal.csiCUP(pars));
-			parser.SetCsiHandler('I', (pars, collect) => CursorForwardTab(pars));
+			parser.SetCsiHandler('A', (pars, collect) => { ClearLastGraphicChar(); terminal.csiCUU(pars); });
+			parser.SetCsiHandler('B', (pars, collect) => { ClearLastGraphicChar(); terminal.csiCUD(pars); });
+			parser.SetCsiHandler('C', (pars, collect) => { ClearLastGraphicChar(); terminal.csiCUF(pars); });
+			parser.SetCsiHandler('D', (pars, collect) => { ClearLastGraphicChar(); terminal.csiCUB(pars); });
+			parser.SetCsiHandler('E', (pars, collect) => { ClearLastGraphicChar(); CursorNextLine(pars); });
+			parser.SetCsiHandler('F', (pars, collect) => { ClearLastGraphicChar(); CursorPrecedingLine(pars); });
+			parser.SetCsiHandler('G', (pars, collect) => { ClearLastGraphicChar(); terminal.csiCHA(pars); });
+			parser.SetCsiHandler('H', (pars, collect) => { ClearLastGraphicChar(); terminal.csiCUP(pars); });
+			parser.SetCsiHandler('I', (pars, collect) => { ClearLastGraphicChar(); CursorForwardTab(pars); });
 			parser.SetCsiHandler('J', (pars, collect) => EraseInDisplay(pars));
 			parser.SetCsiHandler('K', (pars, collect) => EraseInLine(pars));
 			parser.SetCsiHandler('L', (pars, collect) => InsertLines(pars));
@@ -73,14 +81,14 @@ namespace XtermSharp.Net
 			parser.SetCsiHandler('S', (pars, collect) => ScrollUp(pars));
 			parser.SetCsiHandler('T', (pars, collect) => ScrollDown(pars));
 			parser.SetCsiHandler('X', (pars, collect) => EraseChars(pars));
-			parser.SetCsiHandler('Z', (pars, collect) => terminal.csiCBT(pars));
-			parser.SetCsiHandler('`', (pars, collect) => CharPosAbsolute(pars));
-			parser.SetCsiHandler('a', (pars, collect) => HPositionRelative(pars));
+			parser.SetCsiHandler('Z', (pars, collect) => { ClearLastGraphicChar(); terminal.csiCBT(pars); });
+			parser.SetCsiHandler('`', (pars, collect) => { ClearLastGraphicChar(); CharPosAbsolute(pars); });
+			parser.SetCsiHandler('a', (pars, collect) => { ClearLastGraphicChar(); HPositionRelative(pars); });
 			parser.SetCsiHandler('b', (pars, collect) => RepeatPrecedingCharacter(pars));
-			parser.SetCsiHandler('c', (pars, collect) => terminal.csiDA1(pars, collect));
-			parser.SetCsiHandler('d', (pars, collect) => LinePosAbsolute(pars));
-			parser.SetCsiHandler('e', (pars, collect) => VPositionRelative(pars));
-			parser.SetCsiHandler('f', (pars, collect) => HVPosition(pars));
+			parser.SetCsiHandler('c', (pars, collect) => { ClearLastGraphicChar(); terminal.csiDA1(pars, collect); });
+			parser.SetCsiHandler('d', (pars, collect) => { ClearLastGraphicChar(); LinePosAbsolute(pars); });
+			parser.SetCsiHandler('e', (pars, collect) => { ClearLastGraphicChar(); VPositionRelative(pars); });
+			parser.SetCsiHandler('f', (pars, collect) => { ClearLastGraphicChar(); HVPosition(pars); });
 			parser.SetCsiHandler('g', (pars, collect) => TabClear(pars));
 			parser.SetCsiHandler('h', (pars, collect) => SetMode(pars, collect));
 			parser.SetCsiHandler('l', (pars, collect) => ResetMode(pars, collect));
@@ -213,12 +221,12 @@ namespace XtermSharp.Net
 					terminal.SendResponse(terminal.Answerback);
 				}
 			});
-			parser.SetExecuteHandler(10, terminal.LineFeed);
-			parser.SetExecuteHandler(11, terminal.LineFeedBasic);   // VT Vertical Tab - ignores auto-new-line behavior in ConvertEOL
-			parser.SetExecuteHandler(12, terminal.LineFeedBasic);
-			parser.SetExecuteHandler(13, terminal.CarriageReturn);
-			parser.SetExecuteHandler(8, terminal.Backspace);
-			parser.SetExecuteHandler(9, Tab);
+			parser.SetExecuteHandler(10, () => { ClearLastGraphicChar(); terminal.LineFeed(); });
+			parser.SetExecuteHandler(11, () => { ClearLastGraphicChar(); terminal.LineFeedBasic(); });   // VT Vertical Tab - ignores auto-new-line behavior in ConvertEOL
+			parser.SetExecuteHandler(12, () => { ClearLastGraphicChar(); terminal.LineFeedBasic(); });
+			parser.SetExecuteHandler(13, () => { ClearLastGraphicChar(); terminal.CarriageReturn(); });
+			parser.SetExecuteHandler(8, () => { ClearLastGraphicChar(); terminal.Backspace(); });
+			parser.SetExecuteHandler(9, () => { ClearLastGraphicChar(); Tab(); });
 			parser.SetExecuteHandler(14, ShiftOut);
 			parser.SetExecuteHandler(15, ShiftIn);
 			// Comment in original FIXME:   What do to with missing? Old code just added those to print.
@@ -1113,66 +1121,40 @@ namespace XtermSharp.Net
 		//
 		void RepeatPrecedingCharacter(int[] pars)
 		{
-			var p = Math.Max(pars.Length == 0 ? 1 : pars[0], 1);
+			if (!_hasLastGraphicChar)
+				return;
 
+			var p = Math.Max(pars.Length == 0 ? 1 : pars[0], 1);
 			var buffer = terminal.ActiveBuffer;
-			var row = buffer.YBase + buffer.Y;
+
 			// CsSshClient vendor edit (0.1.27 fuzz crash-ee53a748...): hostile
 			// scroll-region state must not drive the row index out of range; the
 			// repeat no-ops instead of letting the parser index throw.
+			var row = buffer.YBase + buffer.Y;
 			if (row < 0 || row >= buffer.Lines.Length)
 				return;
 			var line = buffer.Lines[row];
-
-			// CsSshClient vendor edit: upstream never advanced the cursor after
-			// REP, so ncurses cursor-addressed writes (htop bars) landed one cell
-			// left of where the app expected. Repeats must go through the same
-			// wrap logic as Print — htop REPs past the right margin.
-
-			// No preceding cell on this row → nothing to repeat (xterm no-op).
-			if (buffer.X <= 0 || buffer.X >= terminal.Cols)
-				return;
 			if (line == null)
 				return;
 
-			// Cursor sits behind a wide glyph's zero-width spacer: the glyph to
-			// repeat is one cell further left (same lookup as combining chars).
-			var prev = buffer.X - 1;
-			// CsSshClient vendor edit (0.1.27 fuzz crash-ee53a748...): hostile
-			// wrap/margin state can park X past the row end -> line[prev] OOB.
-			// No exception may escape the parser; nothing to repeat is the no-op.
-			if (prev < 0 || prev >= line.Length)
+			var cd = _lastGraphicChar;
+			if (cd.Width <= 0)
 				return;
-			if (line[prev].Width == 0 && prev > 0)
-				prev--;
-			var cd = line[prev];
 
-			if (cd.Width > 0)
+			var width = Math.Max(cd.Width, 1);
+			var right = terminal.MarginMode ? buffer.MarginRight : terminal.Cols - 1;
+			// CsSshClient vendor edit (0.1.5 fuzz finding slow-unit-86493672):
+			// clamp to one screenful of cells.
+			p = Math.Min(p, Math.Max(terminal.Rows * terminal.Cols, 1));
+
+			while (p-- != 0)
 			{
-				var width = Math.Max(cd.Width, 1);
-				var right = terminal.MarginMode ? buffer.MarginRight : terminal.Cols - 1;
-				// CsSshClient vendor edit (0.1.5 fuzz finding slow-unit-86493672):
-				// clamp to one screenful of cells. With wrap ON a hostile count
-				// (CSI 880260040 b from 8 bytes) wrote ~1e8 cells + per-row
-				// scrolls — amplification DoS. After a full region of repeats
-				// every visible row holds the same glyph, so extra iterations
-				// only churn scrollback; legit senders (htop bars) stay ≤ one row.
-				p = Math.Min(p, Math.Max(terminal.Rows * terminal.Cols, 1));
-				while (p-- != 0)
+				// Resolve deferred/pending wrap like Print() (0.2.21 deferred-wrap, normal pending wrap).
+				if (buffer.DeferredWrap)
 				{
-					// autowrap (DECAWM), mirroring Print's overflow handling
-					if (buffer.X + width - 1 > right)
+					buffer.DeferredWrap = false;
+					if (terminal.Wraparound)
 					{
-						if (!terminal.Wraparound)
-						{
-							// CsSshClient vendor edit (0.1.5 fuzz finding):
-							// with wrap off the cursor pins at the margin and
-							// further repeats overwrite the same cell — stop
-							// instead of spinning p (up to 2^31) iterations.
-							buffer.X = right;
-							break;
-						}
-
 						buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
 						if (buffer.Y >= buffer.ScrollBottom)
 						{
@@ -1180,44 +1162,73 @@ namespace XtermSharp.Net
 						}
 						else
 						{
-							buffer.Y++;
-							// CsSshClient vendor edit (0.1.27 fuzz crash-ee53a748...):
-							// guard the unwrapped-row index; hostile Y must not throw.
-							if (buffer.Y >= 0 && buffer.Y < buffer.Lines.Length)
-								buffer.Lines[buffer.Y].IsWrapped = true;
+							buffer.Lines[++buffer.Y].IsWrapped = true;
 						}
-
-						var nextRow = buffer.YBase + buffer.Y;
-						if (nextRow < 0 || nextRow >= buffer.Lines.Length)
+						row = buffer.YBase + buffer.Y;
+						if (row < 0 || row >= buffer.Lines.Length)
 							break;
-						line = buffer.Lines[nextRow];
+						line = buffer.Lines[row];
+						if (line == null)
+							break;
+					}
+					else
+					{
+						buffer.X = line.Length > 0 ? line.Length - 1 : 0;
+					}
+				}
+
+				if (buffer.X + width - 1 > right)
+				{
+					if (!terminal.Wraparound)
+					{
+						buffer.X = right;
+						break;
 					}
 
-					// CsSshClient vendor edit (0.1.18 fuzz crash-03e8c9879):
-					// REP wrote line[buffer.X++] without re-checking the cell was
-					// in range; hostile wrap/margin state can park X past the line.
-					// No exception may escape the parser; stop the repeat instead.
+					buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
+					if (buffer.Y >= buffer.ScrollBottom)
+					{
+						terminal.Scroll(isWrapped: true);
+					}
+					else
+					{
+						buffer.Y++;
+						if (buffer.Y >= 0 && buffer.Y < buffer.Lines.Length)
+							buffer.Lines[buffer.Y].IsWrapped = true;
+					}
+
+					row = buffer.YBase + buffer.Y;
+					if (row < 0 || row >= buffer.Lines.Length)
+						break;
+					line = buffer.Lines[row];
+					if (line == null)
+						break;
+				}
+
+				if (buffer.X < 0 || buffer.X >= line.Length)
+					break;
+
+				// Use current attributes with the preceding graphic's codepoint (xterm REP semantics).
+				var outCell = new CharData(terminal.CurAttr, cd.Rune, width, cd.Code);
+				line[buffer.X++] = outCell;
+				for (var w = width; --w != 0;)
+				{
+					var spacer = outCell;
+					spacer.Width = 0;
 					if (buffer.X < 0 || buffer.X >= line.Length)
 						break;
+					line[buffer.X++] = spacer;
+				}
 
-					line[buffer.X++] = cd;
-					// wide glyph: zero-width spacer, same convention as Print
-					for (var w = width; --w != 0;)
-					{
-						var spacer = cd;
-						spacer.Width = 0;
-						// CsSshClient vendor edit (0.1.27 fuzz crash-ee53a748...): the
-						// main-cell guard above did not cover the wide-glyph spacer write;
-						// after writing the last cell X sits at line.Length -> OOB. No
-						// exception may escape the parser; stop the repeat instead.
-						if (buffer.X < 0 || buffer.X >= line.Length)
-							break;
-						line[buffer.X++] = spacer;
-					}
+				// Set pending wrap when the cursor reaches past the right margin on the last column,
+				// matching normal print behavior so a following REP/print wraps correctly.
+				if (buffer.X > right)
+				{
+					buffer.X = right;
+					buffer.DeferredWrap = true;
 				}
 			}
 
-			// REP dirties the row exactly like a normal print (upstream FIXME).
 			terminal.UpdateRange(buffer.Y);
 		}
 
@@ -1820,11 +1831,13 @@ namespace XtermSharp.Net
 				if (buffer.X < 0 || buffer.X >= bufferRow.Length)
 				{
 					// CsSshClient vendor edit (0.1.7 fuzz finding crash-1423cf8f):
-					// defensive guard — X must already be clamped above, but a
+					// defensive guard - X must already be clamped above, but a
 					// hostile InsertCells/Resize can still desync mid-loop.
 					continue;
 				}
 				bufferRow[buffer.X++] = charData;
+				_lastGraphicChar = charData;
+				_hasLastGraphicChar = true;
 
 				// fullwidth char - also set next cell to placeholder stub and advance cursor
 				// for graphemes bigger than fullwidth we can simply loop to zero
