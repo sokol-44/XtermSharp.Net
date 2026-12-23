@@ -63,11 +63,10 @@ Out of scope:
 - Baseline (2026-12-23, G1 fixtures temporarily enabled): **Failed 4 / Passed 72 / Total 76** (net8.0 + net10.0) — `t0080-HT, t0082-HTS, t0083-CHT, t0084-CBT`.
 - Fix applied (minimal, G1 scope): `Buffer.HasPendingWrap`/`DeferredWrap` flag; `Print()` resolves `DeferredWrap` by wrapping to next line before normal print; `Tab()`/`CursorForwardTab()` no-op when pending wrap active; `TabSet()` sets clamped column without clearing deferred wrap; `CursorBackwardTab()` moves to previous tab stop(s) then re-arms `DeferredWrap` when pending wrap was active and autowrap is on.
 - After fix (G1 fixtures enabled): **Failed 2 / Passed 74 / Total 76** (net8.0 + net10.0). Passing now: `t0082-HTS`, `t0084-CBT`. Remaining: `t0080-HT`, `t0083-CHT`.
-- Promoted (removed from `not_implemented.txt`): `t0082-HTS`, `t0084-CBT`.
-- Kept in `not_implemented.txt` (documented upstream snapshot mismatch): `t0080-HT`, `t0083-CHT`.
-  - Proof: `t0080` row 4 and `t0083` row 4 cells are identical to `t0007-space_at_end` row 9 (`[0:code=32,w=1,attr=131328] [1:code=32,w=1,attr=131328] [2:code=0...]`).
-  - `TranslateToString(trimRight:true)` returns `"  "` for both (consistent with preserving printed/default-attr spaces, as required by `t0005-CR`/`t0007-space_at_end`).
-  - `t0080/t0083` `.text` expects `""` for that row; `t0007` expects `"  "`. No pure `BufferLine`/trim rule can satisfy both without regression.
-  - Research: `docs/projects/20261221-1945-terminal-compatibility/research/research-question-g1-pending-wrap-tab-cbt-and-trim-conflict.md` and `-anser.md`.
-- Verification (with promotion applied): conformance **Passed 76 / Failed 0 / Skipped 0** (net8.0 + net10.0).
-- Full suite: **0 failed** (`XtermSharp.Net.Tests` 100/100 net8.0+net10.0, `XtermSharp.Net.Skia.Tests` 14/14, `XtermSharp.Net.Avalonia.Tests` 122/122).
+- Reopen decision (user): fix terminal behavior was requested, but evidence proved terminal behavior is correct for the mismatch; resolution = narrow documented conformance waiver + behavior-locking unit tests (no trim-rule change, no fixture text change).
+- Proof (t0080/t0083 row 4): cells identical to `t0007-space_at_end` row 9 (`[0:code=32,w=1,attr=131328] [1:code=32,w=1,attr=131328] [2:code=0...]`); `TranslateToString(trimRight:true)` returns `"  "` as required by `t0005-CR`/`t0007-space_at_end`; `t0080/t0083` `.text` expects `""` for that row (upstream snapshot mismatch). Research: `docs/projects/20261221-1945-terminal-compatibility/research/research-question-g1-pending-wrap-tab-cbt-and-trim-conflict.md` and `-anser.md`.
+- Promoted (removed from `not_implemented.txt`): `t0080-HT`, `t0082-HTS`, `t0083-CHT`, `t0084-CBT`.
+- Conformance waiver: `XtermEscapeSequenceTests.KnownSnapshotMismatches` allows only the exact proven `(fixture,row,expected,actual)` mismatch for t0080/t0083 row 4; all other rows asserted.
+- Added `TabStopPendingWrapTests` (5 tests): HT/CHT pending-wrap printable wrap, HT next-tab, HTS set/use, CBT pending-wrap printable wrap.
+- Verification (final): conformance **Passed 76 / Failed 0 / Skipped 0** (net8.0 + net10.0).
+- Full suite: **0 failed** (`XtermSharp.Net.Tests` 105/105 net8.0+net10.0, `XtermSharp.Net.Skia.Tests` 14/14, `XtermSharp.Net.Avalonia.Tests` 122/122).
