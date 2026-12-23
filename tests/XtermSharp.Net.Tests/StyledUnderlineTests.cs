@@ -110,6 +110,17 @@ public class StyledUnderlineTests
     }
 
     [Fact]
+    public void Decrqss_ReportsUnderlineStyleAndColor()
+    {
+        var h = new TerminalHarness();
+        h.Feed("\x1b[4:3;58;5;68m");
+        h.Feed("\x1bP$qm\x1b\\"); // DECRQSS: request SGR
+
+        Assert.Contains("4:3", h.Responses);
+        Assert.Contains("58;5;68", h.Responses);
+    }
+
+    [Fact]
     public void Truncated58_StopsParsingRemainingParams()
     {
         // "58" without a color spec: the rest of this SGR is ignored (xterm behavior).
