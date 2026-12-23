@@ -30,6 +30,12 @@ dotnet_sort_system_directives_first = true
 csharp_style_namespace_declarations = file_scoped:suggestion
 dotnet_diagnostic.CA1707.severity = none
 
+# Formatting as a build diagnostic: CI enforces `dotnet format --verify-no-changes`
+# on Linux only, so without this a formatting slip passes local builds and fails
+# the next push. EnforceCodeStyleInBuild=true turns IDE0055 into a build warning,
+# and TreatWarningsAsErrors makes it fail the build locally on every OS.
+dotnet_diagnostic.IDE0055.severity = warning
+
 # Roslynator/analyzer baseline (0.2.12). Phased rollout: default suggestion, promote selected rules explicitly.
 # Ported engine has legacy-noise volume; see docs/todo/todo-static-analysis.md.
 dotnet_analyzer_diagnostic.category-roslynator.severity = suggestion
