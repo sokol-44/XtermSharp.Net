@@ -716,14 +716,18 @@ namespace XtermSharp.Net
             // Pending-wrap (X == right+1) must be resolved to a real column before
             // vertical movement; otherwise the next Print() double-wraps (t0006-IND).
             buffer.ClampPendingWrap();
-            var newY = buffer.Y + 1;
-            if (newY > buffer.ScrollBottom)
+            var by = buffer.Y;
+            if (by == buffer.ScrollBottom)
             {
                 Scroll();
             }
+            else if (by == buffer.Rows - 1)
+            {
+                // At the bottom of the screen (outside scroll region), do not move.
+            }
             else
             {
-                buffer.Y = newY;
+                buffer.Y = by + 1;
             }
         }
 
@@ -1591,15 +1595,23 @@ namespace XtermSharp.Net
         public void InsertColumn(int columns)
         {
             var buffer = ActiveBuffer;
+
+            if (buffer.Y < buffer.ScrollTop || buffer.Y > buffer.ScrollBottom)
+                return;
+            var left = MarginMode ? buffer.MarginLeft : 0;
+            var right = MarginMode ? buffer.MarginRight : buffer.Cols - 1;
+            if (buffer.X < left || buffer.X > right)
+                return;
+
             // CsSshClient vendor edit (0.1.7 fuzz hardening): clamp X to the
-            // current line width — after a DECCOLM shrink it can exceed the row.
+            // current line width - after a DECCOLM shrink it can exceed the row.
             var x = Math.Min(buffer.X, buffer.Cols - 1);
 
-            for (int row = buffer.ScrollTop; row < buffer.ScrollBottom; row++)
+            var eraseAttr = EraseAttr();
+            for (int row = buffer.ScrollTop; row <= buffer.ScrollBottom; row++)
             {
                 var line = buffer.Lines[row + buffer.YBase];
-                // TODO:is this the right filldata?
-                line.InsertCells(x, columns, MarginMode ? buffer.MarginRight : buffer.Cols - 1, CharData.WhiteSpace);
+                line.InsertCells(x, columns, right, new CharData(eraseAttr));
                 line.IsWrapped = false;
             }
 
@@ -1614,17 +1626,72 @@ namespace XtermSharp.Net
         {
             var buffer = ActiveBuffer;
 
-            if (buffer.Y > buffer.ScrollBottom || buffer.Y < buffer.ScrollTop)
+            if (buffer.Y < buffer.ScrollTop || buffer.Y > buffer.ScrollBottom)
+                return;
+            var left = MarginMode ? buffer.MarginLeft : 0;
+            var right = MarginMode ? buffer.MarginRight : buffer.Cols - 1;
+            if (buffer.X < left || buffer.X > right)
                 return;
 
             // CsSshClient vendor edit (0.1.7 fuzz hardening): clamp X to the
-            // current line width — after a DECCOLM shrink it can exceed the row.
+            // current line width - after a DECCOLM shrink it can exceed the row.
             var x = Math.Min(buffer.X, buffer.Cols - 1);
 
-            for (int row = buffer.ScrollTop; row < buffer.ScrollBottom; row++)
+            var eraseAttr = EraseAttr();
+            for (int row = buffer.ScrollTop; row <= buffer.ScrollBottom; row++)
             {
                 var line = buffer.Lines[row + buffer.YBase];
-                line.DeleteCells(x, columns, MarginMode ? buffer.MarginRight : buffer.Cols - 1, CharData.Null);
+                line.DeleteCells(x, columns, right, new CharData(eraseAttr));
+                line.IsWrapped = false;
+            }
+
+            UpdateRange(buffer.ScrollTop);
+            UpdateRange(buffer.ScrollBottom);
+        }
+
+        /// <summary>
+        /// Scrolls content left within the scroll region margins (SL).
+        /// </summary>
+        internal void ScrollLeft(int columns)
+        {
+            var buffer = ActiveBuffer;
+            if (buffer.Y < buffer.ScrollTop || buffer.Y > buffer.ScrollBottom)
+                return;
+            var left = MarginMode ? buffer.MarginLeft : 0;
+            var right = MarginMode ? buffer.MarginRight : buffer.Cols - 1;
+            if (buffer.X < left || buffer.X > right)
+                return;
+
+            var eraseAttr = EraseAttr();
+            for (int row = buffer.ScrollTop; row <= buffer.ScrollBottom; row++)
+            {
+                var line = buffer.Lines[row + buffer.YBase];
+                line.DeleteCells(left, columns, right, new CharData(eraseAttr));
+                line.IsWrapped = false;
+            }
+
+            UpdateRange(buffer.ScrollTop);
+            UpdateRange(buffer.ScrollBottom);
+        }
+
+        /// <summary>
+        /// Scrolls content right within the scroll region margins (SR).
+        /// </summary>
+        internal void ScrollRight(int columns)
+        {
+            var buffer = ActiveBuffer;
+            if (buffer.Y < buffer.ScrollTop || buffer.Y > buffer.ScrollBottom)
+                return;
+            var left = MarginMode ? buffer.MarginLeft : 0;
+            var right = MarginMode ? buffer.MarginRight : buffer.Cols - 1;
+            if (buffer.X < left || buffer.X > right)
+                return;
+
+            var eraseAttr = EraseAttr();
+            for (int row = buffer.ScrollTop; row <= buffer.ScrollBottom; row++)
+            {
+                var line = buffer.Lines[row + buffer.YBase];
+                line.InsertCells(left, columns, right, new CharData(eraseAttr));
                 line.IsWrapped = false;
             }
 

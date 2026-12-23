@@ -63,8 +63,31 @@ namespace XtermSharp.Net
 			parser.PrintStateReset = PrintStateReset;
 
 			// CSI handler
-			parser.SetCsiHandler('@', (pars, collect) => InsertChars(pars));
-			parser.SetCsiHandler('A', (pars, collect) => { ClearLastGraphicChar(); terminal.csiCUU(pars); });
+			parser.SetCsiHandler('@', (pars, collect) =>
+			{
+				if (collect == " ")
+				{
+					ClearLastGraphicChar();
+					terminal.csiSL(pars);
+				}
+				else
+				{
+					InsertChars(pars);
+				}
+			});
+			parser.SetCsiHandler('A', (pars, collect) =>
+			{
+				if (collect == " ")
+				{
+					ClearLastGraphicChar();
+					terminal.csiSR(pars);
+				}
+				else
+				{
+					ClearLastGraphicChar();
+					terminal.csiCUU(pars);
+				}
+			});
 			parser.SetCsiHandler('B', (pars, collect) => { ClearLastGraphicChar(); terminal.csiCUD(pars); });
 			parser.SetCsiHandler('C', (pars, collect) => { ClearLastGraphicChar(); terminal.csiCUF(pars); });
 			parser.SetCsiHandler('D', (pars, collect) => { ClearLastGraphicChar(); terminal.csiCUB(pars); });
@@ -1162,9 +1185,13 @@ namespace XtermSharp.Net
 					if (terminal.Wraparound)
 					{
 						buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
-						if (buffer.Y >= buffer.ScrollBottom)
+						if (buffer.Y == buffer.ScrollBottom)
 						{
 							terminal.Scroll(isWrapped: true);
+						}
+						else if (buffer.Y >= buffer.Rows - 1)
+						{
+							// At screen bottom outside scroll region: keep Y.
 						}
 						else
 						{
@@ -1192,9 +1219,13 @@ namespace XtermSharp.Net
 					}
 
 					buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
-					if (buffer.Y >= buffer.ScrollBottom)
+					if (buffer.Y == buffer.ScrollBottom)
 					{
 						terminal.Scroll(isWrapped: true);
+					}
+					else if (buffer.Y >= buffer.Rows - 1)
+					{
+						// At screen bottom outside scroll region: keep Y.
 					}
 					else
 					{
@@ -1501,7 +1532,8 @@ namespace XtermSharp.Net
 		{
 			int param = Math.Max(pars.Length > 0 ? pars[0] : 1, 1);
 			terminal.CursorUp(param);
-			terminal.ActiveBuffer.X = 0;
+			var buffer = terminal.ActiveBuffer;
+			buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
 		}
 
 		// 
@@ -1512,16 +1544,9 @@ namespace XtermSharp.Net
 		void CursorNextLine(int[] pars)
 		{
 			int param = Math.Max(pars.Length > 0 ? pars[0] : 1, 1);
+			terminal.CursorDown(param);
 			var buffer = terminal.ActiveBuffer;
-
-			var newY = buffer.Y + param;
-
-			if (newY >= terminal.Rows)
-				buffer.Y = terminal.Rows - 1;
-			else
-				buffer.Y = newY;
-
-			buffer.X = 0;
+			buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
 		}
 
 		//
@@ -1584,9 +1609,13 @@ namespace XtermSharp.Net
 				if (wrapAroundMode)
 				{
 					buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
-					if (buffer.Y >= buffer.ScrollBottom)
+					if (buffer.Y == buffer.ScrollBottom)
 					{
 						terminal.Scroll(isWrapped: true);
+					}
+					else if (buffer.Y >= buffer.Rows - 1)
+					{
+						// At screen bottom outside scroll region: keep Y.
 					}
 					else
 					{
@@ -1788,9 +1817,13 @@ namespace XtermSharp.Net
 					{
 						buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
 
-						if (buffer.Y >= buffer.ScrollBottom)
+						if (buffer.Y == buffer.ScrollBottom)
 						{
 							terminal.Scroll(isWrapped: true);
+						}
+						else if (buffer.Y >= buffer.Rows - 1)
+						{
+							// At screen bottom outside scroll region: keep Y.
 						}
 						else
 						{

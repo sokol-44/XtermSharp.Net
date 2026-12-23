@@ -160,6 +160,24 @@ namespace XtermSharp.Net.CommandExtensions
 		}
 
 		/// <summary>
+		/// CSI Ps SP @  Scroll left Ps columns (default = 1) (SL), ECMA-48.
+		/// </summary>
+		public static void csiSL(this Terminal terminal, int[] pars)
+		{
+			var n = pars.Length > 0 ? Math.Max(pars[0], 1) : 1;
+			terminal.ScrollLeft(n);
+		}
+
+		/// <summary>
+		/// CSI Ps SP A  Scroll right Ps columns (default = 1) (SR), ECMA-48.
+		/// </summary>
+		public static void csiSR(this Terminal terminal, int[] pars)
+		{
+			var n = pars.Length > 0 ? Math.Max(pars[0], 1) : 1;
+			terminal.ScrollRight(n);
+		}
+
+		/// <summary>
 		/// CSI Ps ; Ps ; Ps t - Various window manipulations and reports (xterm)
 		/// See https://invisible-island.net/xterm/ctlseqs/ctlseqs.html for a full
 		/// list of commans for this escape sequence
