@@ -115,7 +115,7 @@ namespace XtermSharp.Net
 			parser.SetCsiHandler('g', (pars, collect) => TabClear(pars));
 			parser.SetCsiHandler('h', (pars, collect) => SetMode(pars, collect));
 			parser.SetCsiHandler('l', (pars, collect) => ResetMode(pars, collect));
-			parser.SetCsiHandler('m', (pars, collect) => CharAttributes(pars));
+			parser.SetCsiHandlerEx('m', (pars, subs, collect) => CharAttributes(pars, subs));
 			parser.SetCsiHandler('n', (pars, collect) => terminal.csiDSR(pars, collect));
 			parser.SetCsiHandler('p', (pars, collect) =>
 			{
@@ -842,10 +842,10 @@ namespace XtermSharp.Net
 		//     Ps = 4 8  ; 5  ; Ps -> Set background color to the second
 		//     Ps.
 		// 
-		void CharAttributes(int[] pars)
+		void CharAttributes(int[] pars, int[][] subs = null)
 		{
 			// Optimize a single SGR0.
-			if (pars.Length == 1 && pars[0] == 0)
+			if (pars.Length == 1 && pars[0] == 0 && (subs == null || subs[0] == null))
 			{
 				terminal.CurAttr = CharData.DefaultAttr;
 				return;
@@ -855,6 +855,8 @@ namespace XtermSharp.Net
 			var flags = (FLAGS)((terminal.CurAttr >> 18) & 0xff);
 			var fg = (int)((terminal.CurAttr >> 9) & 0x1ff);
 			var bg = (int)(terminal.CurAttr & 0x1ff);
+			var underlineStyle = CharacterAttribute.GetUnderlineStyle(terminal.CurAttr);
+			var underlineColor = CharacterAttribute.GetUnderlineColorIndex(terminal.CurAttr);
 			var def = CharData.DefaultAttr;
 
 			for (var i = 0; i < l; i++)
@@ -889,9 +891,8 @@ namespace XtermSharp.Net
 					flags = (FLAGS)((def >> 18) & 0xff);
 					fg = (int)((def >> 9) & 0x1ff);
 					bg = (int)(def & 0x1ff);
-					// flags = 0;
-					// fg = 0x1ff;
-					// bg = 0x1ff;
+					underlineStyle = CharacterAttribute.GetUnderlineStyle(def);
+					underlineColor = CharacterAttribute.GetUnderlineColorIndex(def);
 				}
 				else if (p == 1)
 				{
@@ -905,7 +906,30 @@ namespace XtermSharp.Net
 				}
 				else if (p == 4)
 				{
-					// underlined text
+					// underlined text; SGR 4:x selects the style (0 off .. 5 dashed)
+					var sub = subs != null && i < subs.Length ? subs[i] : null;
+					if (sub != null && sub.Length > 0)
+					{
+						var style = sub[0];
+						if (style >= 0 && style <= (int)UnderlineStyle.Dashed)
+						{
+							underlineStyle = (UnderlineStyle)style;
+							if (underlineStyle == UnderlineStyle.None)
+								flags &= ~FLAGS.UNDERLINE;
+							else
+								flags |= FLAGS.UNDERLINE;
+						}
+					}
+					else
+					{
+						underlineStyle = UnderlineStyle.Single;
+						flags |= FLAGS.UNDERLINE;
+					}
+				}
+				else if (p == 21)
+				{
+					// doubly underlined (ECMA-48/xterm); distinct from 24 (off)
+					underlineStyle = UnderlineStyle.Double;
 					flags |= FLAGS.UNDERLINE;
 				}
 				else if (p == 5)
@@ -942,8 +966,9 @@ namespace XtermSharp.Net
 				}
 				else if (p == 24)
 				{
-					// not underlined
+					// not underlined (underline color is kept until 59 / 0)
 					flags &= ~FLAGS.UNDERLINE;
+					underlineStyle = UnderlineStyle.None;
 				}
 				else if (p == 25)
 				{
@@ -972,59 +997,33 @@ namespace XtermSharp.Net
 				}
 				else if (p == 38)
 				{
-					// fg color 256 / truecolor
+					// fg color 256 / truecolor (semicolon or ':' form)
 					// CsSshClient vendor edit (0.1.5 fuzz finding crash-a90b27f3):
 					// truncated extended-color sequences (e.g. "CSI 38 m",
 					// "CSI 38;2;1;14 m") must not index past pars. xterm consumes
 					// what is present and ignores the incomplete tail.
-					if (i + 1 < l && pars[i + 1] == 2 && i + 4 < l)
-					{
-						i += 2;
-						fg = terminal.MatchColor(
-							pars[i] & 0xff,
-							pars[i + 1] & 0xff,
-							pars[i + 2] & 0xff);
-						if (fg == -1)
-							fg = 0x1ff;
-						i += 2;
-					}
-					else if (i + 1 < l && pars[i + 1] == 5 && i + 2 < l)
-					{
-						i += 2;
-						p = pars[i] & 0xff;
-						fg = p;
-					}
-					else
-					{
-						// Truncated: stop parsing — remaining params belong to
-						// the incomplete color spec, not to new attributes.
+					if (!TryReadExtendedColor(pars, subs, ref i, l, out var fgColor))
 						break;
-					}
+					fg = fgColor;
 				}
 				else if (p == 48)
 				{
-					// bg color 256 / truecolor — same truncation guard as 38.
-					if (i + 1 < l && pars[i + 1] == 2 && i + 4 < l)
-					{
-						i += 2;
-						bg = terminal.MatchColor(
-							pars[i] & 0xff,
-							pars[i + 1] & 0xff,
-							pars[i + 2] & 0xff);
-						if (bg == -1)
-							bg = 0x1ff;
-						i += 2;
-					}
-					else if (i + 1 < l && pars[i + 1] == 5 && i + 2 < l)
-					{
-						i += 2;
-						p = pars[i] & 0xff;
-						bg = p;
-					}
-					else
-					{
+					// bg color 256 / truecolor - same truncation guard as 38.
+					if (!TryReadExtendedColor(pars, subs, ref i, l, out var bgColor))
 						break;
-					}
+					bg = bgColor;
+				}
+				else if (p == 58)
+				{
+					// underline color 256 / truecolor - same truncation guard as 38.
+					if (!TryReadExtendedColor(pars, subs, ref i, l, out var underline))
+						break;
+					underlineColor = underline;
+				}
+				else if (p == 59)
+				{
+					// default underline color
+					underlineColor = CharacterAttribute.DefaultUnderlineColor;
 				}
 				else if (p == 100)
 				{
@@ -1037,7 +1036,75 @@ namespace XtermSharp.Net
 					terminal.Error("Unknown SGR attribute: %d.", p);
 				}
 			}
-			terminal.CurAttr = ((long)flags << 18) | ((long)fg << 9) | (long)bg;
+			var attribute = ((long)flags << 18) | ((long)fg << 9) | (long)bg;
+			attribute = CharacterAttribute.WithUnderlineStyle(attribute, underlineStyle);
+			terminal.CurAttr = CharacterAttribute.WithUnderlineColorIndex(attribute, underlineColor);
+		}
+
+		// Reads one extended color spec (38/48/58), in either the semicolon form
+		// (38;5;n / 38;2;r;g;b) or the ':' subparameter form (38:5:n / 38:2:r:g:b /
+		// 38:2::r:g:b). Returns false for a truncated spec, which makes the SGR loop
+		// stop: the remaining parameters belong to the incomplete color, not to new
+		// attributes (xterm behavior, kept from the 0.1.5 fuzz fix).
+		bool TryReadExtendedColor(int[] pars, int[][] subs, ref int i, int count, out int color)
+		{
+			color = 0;
+			var sub = subs != null && i < subs.Length ? subs[i] : null;
+			if (sub != null && sub.Length > 0)
+			{
+				switch (sub[0])
+				{
+					case 5: // palette
+						if (sub.Length < 2)
+							return false;
+						color = sub[1] & 0xff;
+						return true;
+					case 2: // truecolor (optional color-space slot)
+						int r, g, b;
+						if (sub.Length >= 5)
+						{
+							r = sub[2];
+							g = sub[3];
+							b = sub[4];
+						}
+						else if (sub.Length == 4)
+						{
+							r = sub[1];
+							g = sub[2];
+							b = sub[3];
+						}
+						else
+						{
+							return false;
+						}
+						color = terminal.MatchColor(r & 0xff, g & 0xff, b & 0xff);
+						if (color == -1)
+							color = 0x1ff;
+						return true;
+					default:
+						return false;
+				}
+			}
+
+			if (i + 1 < count && pars[i + 1] == 2 && i + 4 < count)
+			{
+				i += 2;
+				color = terminal.MatchColor(
+					pars[i] & 0xff,
+					pars[i + 1] & 0xff,
+					pars[i + 2] & 0xff);
+				if (color == -1)
+					color = 0x1ff;
+				i += 2;
+				return true;
+			}
+			if (i + 1 < count && pars[i + 1] == 5 && i + 2 < count)
+			{
+				i += 2;
+				color = pars[i] & 0xff;
+				return true;
+			}
+			return false;
 		}
 
 		void ResetMode(int[] pars, string collect)
