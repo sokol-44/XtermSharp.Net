@@ -60,6 +60,10 @@ namespace XtermSharp.Net
         int gLevel;
         int refreshStart = Int32.MaxValue;
         int refreshEnd = -1;
+        // DEC 2026: rows dirtied while synchronized output is enabled. Published
+        // as one update range when the mode is reset (see SetSynchronizedOutput).
+        int pendingRefreshStart = Int32.MaxValue;
+        int pendingRefreshEnd = -1;
         bool userScrolling;
 
         // CsSshClient vendor edit (0.1.7): per-session color state for the
@@ -303,6 +307,13 @@ namespace XtermSharp.Net
         /// <c>CSI 200 ~</c> / <c>CSI 201 ~</c> (bracketed paste mode, 2004).
         /// </summary>
         public bool BracketedPasteMode { get; internal set; }
+
+        /// <summary>
+        /// Gets a value indicating whether synchronized output (DEC 2026,
+        /// <c>CSI ? 2026 h</c>) is active. While active, dirty rows are deferred and
+        /// published as one update range when the mode is reset.
+        /// </summary>
+        public bool SynchronizedOutput { get; private set; }
 
         /// <summary>Gets the options the terminal was constructed with.</summary>
         public TerminalOptions Options { get; private set; }
@@ -636,10 +647,47 @@ namespace XtermSharp.Net
             if (y < 0)
                 throw new ArgumentOutOfRangeException(nameof(y));
 
+            if (SynchronizedOutput)
+            {
+                if (y < pendingRefreshStart)
+                    pendingRefreshStart = y;
+                if (y > pendingRefreshEnd)
+                    pendingRefreshEnd = y;
+                return;
+            }
+
             if (y < refreshStart)
                 refreshStart = y;
             if (y > refreshEnd)
                 refreshEnd = y;
+        }
+
+        /// <summary>
+        /// Enables or disables synchronized output (DEC 2026). Disabling publishes
+        /// every row dirtied during the synchronized period as one update range.
+        /// </summary>
+        internal void SetSynchronizedOutput(bool value)
+        {
+            if (SynchronizedOutput == value)
+                return;
+
+            SynchronizedOutput = value;
+            if (!value)
+                FlushPendingUpdateRange();
+        }
+
+        void FlushPendingUpdateRange()
+        {
+            if (pendingRefreshEnd < 0)
+                return;
+
+            if (pendingRefreshStart < refreshStart)
+                refreshStart = pendingRefreshStart;
+            if (pendingRefreshEnd > refreshEnd)
+                refreshEnd = pendingRefreshEnd;
+
+            pendingRefreshStart = Int32.MaxValue;
+            pendingRefreshEnd = -1;
         }
 
         /// <summary>
@@ -656,6 +704,8 @@ namespace XtermSharp.Net
         /// <summary>Resets the dirty-row range after the host has redrawn.</summary>
         public void ClearUpdateRange()
         {
+            // Rows pending from a synchronized-output period are intentionally kept:
+            // they are published when DEC 2026 is reset.
             refreshStart = Int32.MaxValue;
             refreshEnd = -1;
         }
@@ -1740,6 +1790,7 @@ namespace XtermSharp.Net
             InsertMode = false;
             NewLineMode = false;
             OriginMode = false;
+            SetSynchronizedOutput(false);
 
             Wraparound = true;  // defaults: xterm - true, vt100 - false
             ReverseWraparound = false;
@@ -1803,6 +1854,7 @@ namespace XtermSharp.Net
             MarginMode = false;
             InsertMode = false;
             NewLineMode = false;
+            SetSynchronizedOutput(false);
             Wraparound = true;
             bracketedPasteMode = false;
 

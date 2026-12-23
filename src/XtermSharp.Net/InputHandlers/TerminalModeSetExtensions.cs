@@ -234,6 +234,9 @@ namespace XtermSharp.Net.CommandExtensions
 					case 2004: // bracketed paste mode (https://cirw.in/blog/bracketed-paste)
 						terminal.BracketedPasteMode = true;
 						break;
+					case 2026: // synchronized output (DEC 2026)
+						terminal.SetSynchronizedOutput(true);
+						break;
 				}
 			}
 		}
@@ -437,6 +440,9 @@ namespace XtermSharp.Net.CommandExtensions
 						break;
 					case 2004: // bracketed paste mode (https://cirw.in/blog/bracketed-paste)
 						terminal.BracketedPasteMode = false;
+						break;
+					case 2026: // synchronized output (DEC 2026)
+						terminal.SetSynchronizedOutput(false);
 						break;
 				}
 			}

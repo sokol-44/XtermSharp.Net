@@ -2,6 +2,7 @@
 ~XtermSharp.Net.Terminal.Diagnostics.get -> XtermSharp.Net.TerminalDiagnostics
 ~XtermSharp.Net.Terminal.GetDiagnosticSnapshot(int tailLines = 200) -> XtermSharp.Net.TerminalDiagnosticSnapshot
 ~XtermSharp.Net.Terminal.WriteDiagnosticSnapshot(string path, int tailLines = 200) -> void
+XtermSharp.Net.Terminal.SynchronizedOutput.get -> bool
 XtermSharp.Net.TerminalDiagnostics
 XtermSharp.Net.TerminalDiagnostics.EraseInDisplayCount.get -> long
 XtermSharp.Net.TerminalDiagnostics.EraseInLineCount.get -> long
