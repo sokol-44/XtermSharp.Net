@@ -12,14 +12,14 @@
 - [x] T3 OSC 133 parsing in `ShellIntegrationOscExtensions.cs` (`A/B/C/D/P`, extra params, exit code rules) + normal-buffer-only guard. - `OscShellIntegration` registered as OSC 133; 4096-char payload cap; `D[;exit]` with invariant parsing; alt-screen guard in `Terminal.MarkShellIntegration`.
 - [x] T4 Reflow/resize survival semantics (marker stays on first split segment, never duplicated; scrollback trim keeps markers with lines). - narrower reflow keeps markers on the original line objects (new split segments blank, no duplication); wider reflow merges removed fragments' markers into the surviving first line (`BufferLine.MergeShellIntegrationFrom`); scrollback trim drops markers with their lines.
 - [x] T5 Tests `tests/XtermSharp.Net.Tests/Osc133ShellIntegrationTests.cs`: each marker, co-located A/B, D with/without/invalid exit code, malformed payloads (`OSC 133`, empty, unknown letter, huge), alt-screen ignore, reflow/scroll survival, event payload. - 17 tests passing (net8.0+net10.0).
-- [ ] T6 Run verification on Windows and record exact outcomes.
+- [x] T6 Run verification on Windows and record exact outcomes. - conformance 76/76; full solution Tests 153/153, Skia 16/16, Avalonia 122/122, 0 failed (net8.0+net10.0).
 - [ ] T7 Run same verification on Debian Linux rig (`pwshdotnet@192.168.0.12`) and record exact outcomes.
 - [ ] T8 Record evidence in `plan.md`, commit per Tx, tag `v0.2.29` when final verification is green.
 
 ## Verification
 
-- [ ] `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"` (Windows)
-- [ ] `dotnet test XtermSharp.Net.slnx -c Debug` (Windows)
+- [x] `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"` (Windows) - 76/76 net8.0+net10.0
+- [x] `dotnet test XtermSharp.Net.slnx -c Debug` (Windows) - Tests 153/153, Skia 16/16, Avalonia 122/122 per TF, 0 failed
 - [ ] Same relevant `dotnet test` verification on Debian Linux rig recorded
 
 ## Notes / evidence

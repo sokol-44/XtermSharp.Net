@@ -94,3 +94,8 @@ Out of scope:
 - Reflow: `ReflowNarrower` moves existing `BufferLine` objects and creates blank lines for splits; `ReflowWider` copies wrapped content into earlier lines and removes the tail rows (`ApplyNewLayout`).
 - Alt screen: `BufferSet.Normal/Alt/Active` (public properties) swapped by `?1049` etc.
 - No OSC 133 fixture in `Fixtures/XtermEscapeSequences`; conformance 76/76 passing before the change.
+
+### T6 verification (Windows, 2026-12-23)
+
+- `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"`: **Passed 76/76, Failed 0** (net8.0 + net10.0).
+- `dotnet test XtermSharp.Net.slnx -c Debug`: **XtermSharp.Net.Tests Passed 153/153** (136 prior + 17 shell-integration tests), **Skia 16/16**, **Avalonia 122/122**, Failed 0 (net8.0 + net10.0 each).
