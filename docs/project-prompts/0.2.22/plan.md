@@ -54,4 +54,13 @@ Out of scope:
 
 ## Outcome / evidence
 
-- (pending execution)
+- Baseline (2026-12-23, G2 fixtures temporarily enabled, before fix): **Failed 2 / Passed 74 / Total 76** (net8.0 + net10.0).
+  - `t0027-CPL`: expected `"replacement"` actual `"line twoent"` (double-subtracted Y in `CursorPrecedingLine`).
+  - `t0040-REP`: expected `"abcdefg"` actual `"abcddfg"` (REP read spatial buffer cell instead of last printed graphic char; also did not handle pending-wrap like Print).
+- Fix applied (minimal, G2 scope):
+  - CPL: `CursorPrecedingLine` uses `terminal.CursorUp(param)` + `buffer.X = 0` (removes double-subtract; aligns with CUU/CNL semantics).
+  - REP: track last printed graphic char in `InputHandler` (`_lastGraphicChar`), cleared on cursor-movement/control dispatch (CUB/CUF/CUU/CUD/CUP/CNL/CPL/CHA/HPA/VPA/Tab/CR/LF/BS etc.); REP is no-op when no preceding graphic char (matches xterm.js), repeats preceding codepoint through normal-print-like wrap/pending-wrap handling with current attrs.
+- Promoted (removed from `not_implemented.txt`): `t0027-CPL`, `t0040-REP`.
+- Verification (final):
+  - `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"` — **Passed 76 / Failed 0 / Skipped 0** (net8.0 + net10.0).
+  - `dotnet test XtermSharp.Net.slnx -c Debug` — **0 failed** (`XtermSharp.Net.Tests` 105/105 net8.0+net10.0, `XtermSharp.Net.Skia.Tests` 14/14, `XtermSharp.Net.Avalonia.Tests` 122/122).

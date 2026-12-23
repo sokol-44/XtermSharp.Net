@@ -8,15 +8,15 @@
 ## Tasks
 
 - [x] T1 Confirm baseline failure for G2 fixtures (`t0027-CPL`, `t0040-REP`).
-- [ ] T2 Implement/fix CPL behavior required by `t0027-CPL`.
-- [ ] T3 Implement/fix REP behavior required by `t0040-REP`.
-- [ ] T4 Promote G2 fixtures: remove 2 names from `tests/XtermSharp.Net.Tests/Fixtures/XtermEscapeSequences/not_implemented.txt` when passing.
-- [ ] T5 Run verification and record evidence in `plan.md`.
+- [x] T2 Implement/fix CPL behavior required by `t0027-CPL`.
+- [x] T3 Implement/fix REP behavior required by `t0040-REP`.
+- [x] T4 Promote G2 fixtures: remove 2 names from `tests/XtermSharp.Net.Tests/Fixtures/XtermEscapeSequences/not_implemented.txt` when passing.
+- [x] T5 Run verification and record evidence in `plan.md`.
 
 ## Verification
 
-- [ ] `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"`
-- [ ] `dotnet test XtermSharp.Net.slnx -c Debug`
+- [x] `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"` — PASS (76 passed, 0 failed, net8.0+net10.0; includes promoted t0027/t0040).
+- [x] `dotnet test XtermSharp.Net.slnx -c Debug` — PASS (XtermSharp.Net.Tests 105/105, Skia 14/14, Avalonia 122/122 per target framework).
 
 ## Notes / evidence
 
