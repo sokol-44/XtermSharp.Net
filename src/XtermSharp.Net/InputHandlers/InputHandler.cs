@@ -245,13 +245,15 @@ namespace XtermSharp.Net
 				}
 			});
 			parser.SetExecuteHandler(10, () => { ClearLastGraphicChar(); terminal.LineFeed(); });
-			parser.SetExecuteHandler(11, () => {
+			parser.SetExecuteHandler(11, () =>
+			{
 				ClearLastGraphicChar();
 				if (terminal.NewLineMode)
 					terminal.ActiveBuffer.X = terminal.MarginMode ? terminal.ActiveBuffer.MarginLeft : 0;
 				terminal.LineFeedBasic();
 			});   // VT - CR only when LNM is set
-			parser.SetExecuteHandler(12, () => {
+			parser.SetExecuteHandler(12, () =>
+			{
 				ClearLastGraphicChar();
 				if (terminal.NewLineMode)
 					terminal.ActiveBuffer.X = terminal.MarginMode ? terminal.ActiveBuffer.MarginLeft : 0;

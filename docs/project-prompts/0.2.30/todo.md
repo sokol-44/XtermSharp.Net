@@ -7,8 +7,8 @@
 
 ## Tasks
 
-- [ ] T1 Record baseline: CI failure annotations + local `dotnet format whitespace --verify-no-changes` reproduction.
-- [ ] T2 Fix formatting: Allman braces for `SetExecuteHandler(11, ...)` / `SetExecuteHandler(12, ...)` lambdas in `InputHandler.cs` (scoped formatter run only).
+- [x] T1 Record baseline: CI failure annotations + local `dotnet format whitespace --verify-no-changes` reproduction. - recorded in `plan.md` (blame: 4-line Allman-brace diff from 0.2.25 lambdas).
+- [x] T2 Fix formatting: Allman braces for `SetExecuteHandler(11, ...)` / `SetExecuteHandler(12, ...)` lambdas in `InputHandler.cs` (scoped formatter run only). - applied via `dotnet format whitespace --include`; `git diff -w` empty (whitespace-only).
 - [ ] T3 Verify on Windows: formatting gate clean + full solution tests green; record outcomes.
 - [ ] T4 Verify on Debian Linux rig (`pwshdotnet@192.168.0.12`); record outcomes.
 - [ ] T5 Record evidence in `plan.md`, commit per Tx, tag `v0.2.30`.
