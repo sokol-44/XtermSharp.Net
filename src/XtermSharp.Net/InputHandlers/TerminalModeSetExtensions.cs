@@ -102,9 +102,8 @@ namespace XtermSharp.Net.CommandExtensions
 						terminal.InsertMode = true;
 						break;
 					case 20:
-						// CsSshClient vendor edit: LNM (automatic newline) was a
-						// no-op stub — vttest menu-6 items 78/79 require LF to also
-						// return the carriage when set. Wire to ConvertEol.
+						// LNM (automatic newline): LF/VT/FF also perform CR.
+						terminal.NewLineMode = true;
 						terminal.Options.ConvertEol = true;
 						break;
 				}
@@ -330,8 +329,8 @@ namespace XtermSharp.Net.CommandExtensions
 						terminal.InsertMode = false;
 						break;
 					case 20:
-						// CsSshClient vendor edit: LNM reset (see SetMode case 20).
-						terminal.Options.ConvertEol = false;
+						// LNM reset: VT/FF stop doing CR; LF still follows ConvertEol.
+						terminal.NewLineMode = false;
 						break;
 				}
 			}

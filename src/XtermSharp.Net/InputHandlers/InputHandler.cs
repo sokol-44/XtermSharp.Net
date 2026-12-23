@@ -245,8 +245,18 @@ namespace XtermSharp.Net
 				}
 			});
 			parser.SetExecuteHandler(10, () => { ClearLastGraphicChar(); terminal.LineFeed(); });
-			parser.SetExecuteHandler(11, () => { ClearLastGraphicChar(); terminal.LineFeedBasic(); });   // VT Vertical Tab - ignores auto-new-line behavior in ConvertEOL
-			parser.SetExecuteHandler(12, () => { ClearLastGraphicChar(); terminal.LineFeedBasic(); });
+			parser.SetExecuteHandler(11, () => {
+				ClearLastGraphicChar();
+				if (terminal.NewLineMode)
+					terminal.ActiveBuffer.X = terminal.MarginMode ? terminal.ActiveBuffer.MarginLeft : 0;
+				terminal.LineFeedBasic();
+			});   // VT - CR only when LNM is set
+			parser.SetExecuteHandler(12, () => {
+				ClearLastGraphicChar();
+				if (terminal.NewLineMode)
+					terminal.ActiveBuffer.X = terminal.MarginMode ? terminal.ActiveBuffer.MarginLeft : 0;
+				terminal.LineFeedBasic();
+			});   // FF - CR only when LNM is set
 			parser.SetExecuteHandler(13, () => { ClearLastGraphicChar(); terminal.CarriageReturn(); });
 			parser.SetExecuteHandler(8, () => { ClearLastGraphicChar(); terminal.Backspace(); });
 			parser.SetExecuteHandler(9, () => { ClearLastGraphicChar(); Tab(); });

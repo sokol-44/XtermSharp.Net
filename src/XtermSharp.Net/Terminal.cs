@@ -315,6 +315,7 @@ namespace XtermSharp.Net
 
         /// <summary>Gets or sets insert mode (IRM): writing shifts the rest of the line right.</summary>
         public bool InsertMode;
+        internal bool NewLineMode;
 
         /// <summary>
         /// Gets or sets the packed SGR attribute applied to newly written characters
@@ -1737,6 +1738,7 @@ namespace XtermSharp.Net
 
             CursorHidden = false;
             InsertMode = false;
+            NewLineMode = false;
             OriginMode = false;
 
             Wraparound = true;  // defaults: xterm - true, vt100 - false
@@ -1800,6 +1802,7 @@ namespace XtermSharp.Net
             OriginMode = false;
             MarginMode = false;
             InsertMode = false;
+            NewLineMode = false;
             Wraparound = true;
             bracketedPasteMode = false;
 
