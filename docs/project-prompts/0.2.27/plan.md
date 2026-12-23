@@ -87,3 +87,8 @@ Out of scope:
 - Update-range API (current contract): `Terminal.UpdateRange(int y)`, `Terminal.Refresh(int startRow, int endRow)`, `Terminal.GetUpdateRange(out int startY, out int endY)`, `Terminal.ClearUpdateRange()`; fields `refreshStart = Int32.MaxValue`, `refreshEnd = -1`.
 - Reset paths: `Terminal.Setup()` (RIS/initial) and `Terminal.SoftReset()` (DECSTR, `CSI ! p` → `InputHandler` line 124) both end with `Refresh(0, Rows - 1)`.
 - Conformance corpus: no DEC 2026 fixture; `not_implemented.txt` empty; 76/76 passing (net8.0+net10.0) on Windows + Debian rig (0.2.26 evidence).
+
+### T4 verification (Windows, 2026-12-23)
+
+- `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"`: **Passed 76/76, Failed 0** (net8.0 + net10.0).
+- `dotnet test XtermSharp.Net.slnx -c Debug`: **XtermSharp.Net.Tests Passed 114/114** (105 prior + 9 new DEC 2026 tests), **Skia 14/14**, **Avalonia 122/122**, Failed 0 (net8.0 + net10.0 each).
