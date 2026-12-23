@@ -621,10 +621,17 @@ namespace XtermSharp.Net
 		//   DEC mnemonic: HTS (https://vt100.net/docs/vt510-rm/HTS.html)
 		//   Sets a horizontal tab stop at the column position indicated by
 		//   the value of the active column when the terminal receives an HTS.
-		// 
+		//
 		void TabSet()
 		{
-			terminal.ActiveBuffer.TabSet(terminal.ActiveBuffer.X);
+			var buffer = terminal.ActiveBuffer;
+			// Set tab stop at current column; preserve deferred-wrap state.
+			int col = buffer.X;
+			int right = terminal.MarginMode ? buffer.MarginRight : (buffer.Cols - 1);
+			if (right > buffer.Cols - 1) right = buffer.Cols - 1;
+			if (col > right) col = right;
+			if (col < 0) col = 0;
+			buffer.TabSet(col);
 		}
 
 		// SI
@@ -646,11 +653,15 @@ namespace XtermSharp.Net
 		//
 		void Tab()
 		{
-			terminal.ActiveBuffer.ClampPendingWrap();
-			var originalX = terminal.ActiveBuffer.X;
-			terminal.ActiveBuffer.X = terminal.ActiveBuffer.NextTabStop();
+			var buffer = terminal.ActiveBuffer;
+			// Preserve deferred-wrap: HT at pending-wrap must not clear wrap state;
+			// the next printable should wrap as normal (xterm conformance t0080).
+			if (buffer.HasPendingWrap)
+				return;
+			var originalX = buffer.X;
+			buffer.X = buffer.NextTabStop();
 			if (terminal.Options.ScreenReaderMode)
-				terminal.EmitA11yTab(terminal.ActiveBuffer.X - originalX);
+				terminal.EmitA11yTab(buffer.X - originalX);
 		}
 
 		// 
@@ -1444,8 +1455,11 @@ namespace XtermSharp.Net
 		void CursorForwardTab(int[] pars)
 		{
 			var buffer = terminal.ActiveBuffer;
+			// Preserve deferred-wrap: CHT at pending-wrap must not clear wrap state.
+			if (buffer.HasPendingWrap)
+				return;
 			// CsSshClient vendor edit (0.1.5 fuzz finding timeout-fb15e58f):
-			// clamp the tab count to the column count — there are at most Cols
+			// clamp the tab count to the column count - there are at most Cols
 			// tab stops, after which NextTabStop pins at the margin; a hostile
 			// CSI 9999999999082953610 I spun the loop ~2e9 times (DoS).
 			int param = Math.Min(Math.Max(pars.Length > 0 ? pars[0] : 1, 1), buffer.Cols);
@@ -1542,6 +1556,35 @@ namespace XtermSharp.Net
 			{
 				bufferRow = buffer.GetBlankLine(CharData.DefaultAttr, true);
 				buffer.Lines[buffer.Y + buffer.YBase] = bufferRow;
+			}
+
+			// Deferred wrap: a prior tab/sequence preserved wrap state while moving X.
+			// Perform the wrap now (next printable) so X/scroll are consistent.
+			if (buffer.DeferredWrap)
+			{
+				buffer.DeferredWrap = false;
+				if (wrapAroundMode)
+				{
+					buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
+					if (buffer.Y >= buffer.ScrollBottom)
+					{
+						terminal.Scroll(isWrapped: true);
+					}
+					else
+					{
+						buffer.Lines[++buffer.Y].IsWrapped = true;
+					}
+					bufferRow = buffer.Lines[buffer.Y + buffer.YBase];
+					if (bufferRow == null)
+					{
+						bufferRow = buffer.GetBlankLine(CharData.DefaultAttr, true);
+						buffer.Lines[buffer.Y + buffer.YBase] = bufferRow;
+					}
+				}
+				else
+				{
+					buffer.X = bufferRow.Length > 0 ? bufferRow.Length - 1 : 0;
+				}
 			}
 
 			// CsSshClient vendor edit (0.1.7 fuzz finding crash-1423cf8f):

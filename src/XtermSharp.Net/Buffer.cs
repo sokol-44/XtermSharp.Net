@@ -200,6 +200,31 @@ namespace XtermSharp.Net
         }
 
         /// <summary>
+        /// True when the cursor is in deferred-wrap/pending-wrap state.
+        /// </summary>
+        internal bool HasPendingWrap
+        {
+            get
+            {
+                if (DeferredWrap)
+                    return true;
+                int right = Terminal.MarginMode ? MarginRight : (Cols - 1);
+                if (right > Cols - 1)
+                    right = Cols - 1;
+                if (right < 0)
+                    right = 0;
+                return X > right;
+            }
+        }
+
+        /// <summary>
+        /// Deferred-wrap flag. When set, the next printable wraps to the next line.
+        /// Kept separate from X so cursor-movement/tab operations can preserve wrap
+        /// state while also updating X (needed by CBT clipping semantics).
+        /// </summary>
+        internal bool DeferredWrap { get; set; }
+
+        /// <summary>
         /// Normalizes a deferred-wrap/pending-wrap cursor (X == right+1) to the real
         /// rightmost column. Non-printing cursor/erase operations must operate on a
         /// real cell; leaving X past the margin causes off-by-one erase/index bugs.
@@ -215,6 +240,7 @@ namespace XtermSharp.Net
                 X = right;
             if (X < 0)
                 X = 0;
+            DeferredWrap = false;
         }
 
         /// <summary>

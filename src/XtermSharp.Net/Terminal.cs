@@ -1340,7 +1340,12 @@ namespace XtermSharp.Net
         public void CursorBackwardTab(int tabs)
         {
             var buffer = ActiveBuffer;
-            buffer.ClampPendingWrap();
+            // Preserve deferred-wrap state but still move X to the previous tab stop.
+            // This satisfies both: printable after CBT wraps (deferred wrap), and
+            // ESC M/IND after CBT uses the moved-back column (clipping cases).
+            bool wasPendingWrap = buffer.HasPendingWrap;
+            if (wasPendingWrap)
+                buffer.ClampPendingWrap();
             // Same clamp as CursorForwardTab (0.1.5 fuzz finding): at most
             // Cols tab stops exist; beyond that PreviousTabStop pins at 0.
             tabs = Math.Min(Math.Max(tabs, 1), buffer.Cols);
@@ -1348,6 +1353,9 @@ namespace XtermSharp.Net
             {
                 buffer.X = buffer.PreviousTabStop();
             }
+            // Re-arm deferred wrap only when autowrap is active (DECAWM).
+            if (wasPendingWrap && Wraparound)
+                buffer.DeferredWrap = true;
         }
 
         /// <summary>
