@@ -17,6 +17,7 @@ In scope:
 
 - Format the two lambdas (`SetExecuteHandler(11, ...)` / `SetExecuteHandler(12, ...)`) in `src/XtermSharp.Net/InputHandlers/InputHandler.cs`.
 - Verify formatting gate + full suite on Windows and Debian Linux rig.
+- Enforce formatting in the normal build rules (`IDE0055` build diagnostic) so the CI-only gate is caught early by `dotnet build` on any OS (user directive 2026-12-23).
 
 Out of scope:
 
@@ -69,3 +70,14 @@ Out of scope:
 
 - `dotnet format whitespace XtermSharp.Net.slnx --verify-no-changes`: **exit 0, no errors**.
 - `dotnet test XtermSharp.Net.slnx -c Debug`: **Tests 153/153, Skia 16/16, Avalonia 122/122, Failed 0** (net8.0 + net10.0 each).
+
+### T4 verification (Debian Linux rig, 2026-12-23)
+
+- Rig: `pwshdotnet@192.168.0.12` (Debian 13, .NET SDK 10.0.404), code at `c9cca02` via git bundle, rig branch `verify-0.2.30`.
+- `dotnet format whitespace XtermSharp.Net.slnx --verify-no-changes`: **FORMAT_OK** (exit 0).
+- `dotnet test XtermSharp.Net.slnx -c Debug`: **Tests 153/153, Skia 16/16, Avalonia 122/122, Failed 0** (net8.0 + net10.0 each).
+
+### T5 build-rule enforcement
+
+- `.editorconfig` (`[*.cs]`): added `dotnet_diagnostic.IDE0055.severity = warning` with rationale. `Directory.Build.props` already sets `EnforceCodeStyleInBuild=true`, `TreatWarningsAsErrors=true`, `CodeAnalysisTreatWarningsAsErrors=true`, so a formatting slip is now a build **error** on every OS.
+- Proof: a probe file with `public void Method() { var x=1; _ = x; }` failed the build with `error IDE0055` (net8.0 + net10.0); probe removed. Clean solution build: **0 warnings, 0 errors**.
