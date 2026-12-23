@@ -60,4 +60,12 @@ Out of scope:
 
 ## Outcome / evidence
 
-- (pending execution)
+### T2 fix
+
+- `dotnet format whitespace XtermSharp.Net.slnx --include src/XtermSharp.Net/InputHandlers/InputHandler.cs` applied exactly 4 lines of change (Allman braces for the `SetExecuteHandler(11/12, ...)` lambdas). `git diff -w` is empty (whitespace-only).
+- Local note: `TabStopPendingWrapTests.cs` had a CRLF working-copy artifact (committed blob is LF); normalized the working copy, no content change (git diff empty).
+
+### T3 verification (Windows, 2026-12-23)
+
+- `dotnet format whitespace XtermSharp.Net.slnx --verify-no-changes`: **exit 0, no errors**.
+- `dotnet test XtermSharp.Net.slnx -c Debug`: **Tests 153/153, Skia 16/16, Avalonia 122/122, Failed 0** (net8.0 + net10.0 each).

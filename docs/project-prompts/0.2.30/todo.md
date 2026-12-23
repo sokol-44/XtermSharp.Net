@@ -9,14 +9,14 @@
 
 - [x] T1 Record baseline: CI failure annotations + local `dotnet format whitespace --verify-no-changes` reproduction. - recorded in `plan.md` (blame: 4-line Allman-brace diff from 0.2.25 lambdas).
 - [x] T2 Fix formatting: Allman braces for `SetExecuteHandler(11, ...)` / `SetExecuteHandler(12, ...)` lambdas in `InputHandler.cs` (scoped formatter run only). - applied via `dotnet format whitespace --include`; `git diff -w` empty (whitespace-only).
-- [ ] T3 Verify on Windows: formatting gate clean + full solution tests green; record outcomes.
+- [x] T3 Verify on Windows: formatting gate clean + full solution tests green; record outcomes. - format exit 0; Tests 153/153, Skia 16/16, Avalonia 122/122, 0 failed (net8.0+net10.0).
 - [ ] T4 Verify on Debian Linux rig (`pwshdotnet@192.168.0.12`); record outcomes.
 - [ ] T5 Record evidence in `plan.md`, commit per Tx, tag `v0.2.30`.
 
 ## Verification
 
-- [ ] `dotnet format whitespace XtermSharp.Net.slnx --verify-no-changes` (clean)
-- [ ] `dotnet test XtermSharp.Net.slnx -c Debug` (Windows)
+- [x] `dotnet format whitespace XtermSharp.Net.slnx --verify-no-changes` (clean) - exit 0
+- [x] `dotnet test XtermSharp.Net.slnx -c Debug` (Windows) - 153/153, 16/16, 122/122, 0 failed
 - [ ] Same relevant verification on Debian Linux rig recorded
 
 ## Notes / evidence
