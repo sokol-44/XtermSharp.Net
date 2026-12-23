@@ -92,4 +92,10 @@ Out of scope:
 
 ### T5 verification (Debian Linux rig)
 
-- **Blocked in this session**: SSH to `pwshdotnet@192.168.0.12` requires interactive/password auth (no key in `D:\Users\msokolowski\.ssh`, BatchMode/publickey denied). Could not run `dotnet test` on the rig without credentials/interactive access. Needs to be run on the rig before tagging/final close.
+- Rig: `pwshdotnet@192.168.0.12` (Debian 13, .NET SDK 10.0.404), SSH via Windows OpenSSH agent (`C:\Windows\System32\OpenSSH\ssh.exe`, ED25519 agent key accepted). Code transferred to the rig as git bundle `xterm-0.2.26.bundle` (delta from `origin/main` 703066c) and checked out as branch `verify-0.2.26` at `567804b` in `~/SharpNet-Terminal-sshClient/XtermSharp.Net` (rig's own `main`/detached HEAD untouched apart from the added verify branch).
+- `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"`: **Passed 76/76, Failed 0** (net8.0 + net10.0) — includes promoted `t0504-vim`.
+- `dotnet test XtermSharp.Net.slnx -c Debug` (full solution): **XtermSharp.Net.Tests Passed 105/105, Skia Passed 14/14, Avalonia Passed 122/122, Failed 0** (net8.0 + net10.0 each); full solution green on Linux.
+
+### Completion
+
+- T1-T5 done. Windows + Debian Linux rig verification green. Lightweight tag `v0.2.26` created on the final verified commit.

@@ -11,13 +11,13 @@
 - [x] T2 Investigate root cause (first divergence / responsible sequence-handler) and record findings.
 - [x] T3 Implement minimal fix required by `t0504-vim`.
 - [x] T4 Promote `t0504-vim`: remove from `tests/XtermSharp.Net.Tests/Fixtures/XtermEscapeSequences/not_implemented.txt` when passing.
-- [ ] T5 Run verification (Windows + Debian Linux rig) and record evidence in `plan.md`. (Windows done; Linux rig blocked on SSH auth in this session)
+- [x] T5 Run verification (Windows + Debian Linux rig) and record evidence in `plan.md`.
 
 ## Verification
 
 - [x] `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"` (Windows) - 76/76 net8.0+net10.0
 - [x] `dotnet test XtermSharp.Net.slnx -c Debug` (Windows) - Tests 105/105, Skia 14/14, Avalonia 122/122 per TF (net8.0+net10.0), 0 failed
-- [ ] Same relevant `dotnet test` verification on Debian Linux rig (`pwshdotnet@192.168.0.12`) recorded - blocked (SSH password/publickey unavailable non-interactively)
+- [x] Same relevant `dotnet test` verification on Debian Linux rig (`pwshdotnet@192.168.0.12`, Debian 13 / .NET SDK 10.0.404, commit 567804b) - conformance 76/76, Tests 105/105, Skia 14/14, Avalonia 122/122 per TF (net8.0+net10.0), 0 failed
 
 ## Notes / evidence
 
