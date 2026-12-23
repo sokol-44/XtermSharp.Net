@@ -9,14 +9,14 @@
 
 - [x] T1 Record baseline: Release workflow CP0002 (net8.0 + net10.0) + local `dotnet pack` reproduction. - recorded in `plan.md`.
 - [x] T2 Add `src/XtermSharp.Net/CompatibilitySuppressions.xml` (targeted CP0002 for `F:XtermSharp.Net.Terminal.CurAttr`, justification comment) and verify `dotnet pack` exit 0. - pack exit 0 (suppression generated with ApiCompatGenerateSuppressionFile and annotated).
-- [ ] T3 Verify on Windows: full solution tests green; record outcomes.
+- [x] T3 Verify on Windows: full solution tests green; record outcomes. - Tests 153/153, Skia 16/16, Avalonia 122/122, 0 failed (net8.0+net10.0).
 - [ ] T4 Verify on Debian Linux rig (`pwshdotnet@192.168.0.12`); record outcomes.
 - [ ] T5 Record evidence in `plan.md`, commit per Tx, tag `v0.2.31`.
 
 ## Verification
 
 - [x] `dotnet pack src/XtermSharp.Net/XtermSharp.Net.csproj -c Release -o <temp>` (exit 0) - verified with the suppression file present
-- [ ] `dotnet test XtermSharp.Net.slnx -c Debug` (Windows)
+- [x] `dotnet test XtermSharp.Net.slnx -c Debug` (Windows) - 153/153, 16/16, 122/122, 0 failed
 - [ ] Same relevant verification on Debian Linux rig recorded
 
 ## Notes / evidence
