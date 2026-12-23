@@ -81,3 +81,12 @@ Out of scope:
 
 - `.editorconfig` (`[*.cs]`): added `dotnet_diagnostic.IDE0055.severity = warning` with rationale. `Directory.Build.props` already sets `EnforceCodeStyleInBuild=true`, `TreatWarningsAsErrors=true`, `CodeAnalysisTreatWarningsAsErrors=true`, so a formatting slip is now a build **error** on every OS.
 - Proof: a probe file with `public void Method() { var x=1; _ = x; }` failed the build with `error IDE0055` (net8.0 + net10.0); probe removed. Clean solution build: **0 warnings, 0 errors**.
+
+### Final re-verification (after T5, commit `3931bd6`)
+
+- Windows: `dotnet format whitespace --verify-no-changes` **exit 0**; full solution **Tests 153/153, Skia 16/16, Avalonia 122/122, Failed 0** (net8.0 + net10.0).
+- Debian Linux rig: format gate **FORMAT_OK**; full solution **Tests 153/153, Skia 16/16, Avalonia 122/122, Failed 0** (net8.0 + net10.0); rig restored to its prior state afterwards.
+
+### Completion
+
+- T1-T5 done; formatting gate enforced at build time and green on Windows + Debian Linux rig. Lightweight tag `v0.2.30` created on the final verified commit.

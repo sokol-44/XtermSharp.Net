@@ -12,14 +12,14 @@
 - [x] T3 Verify on Windows: formatting gate clean + full solution tests green; record outcomes. - format exit 0; Tests 153/153, Skia 16/16, Avalonia 122/122, 0 failed (net8.0+net10.0).
 - [x] T4 Verify on Debian Linux rig (`pwshdotnet@192.168.0.12`); record outcomes. - format gate FORMAT_OK; Tests 153/153, Skia 16/16, Avalonia 122/122, 0 failed (net8.0+net10.0) at `c9cca02`.
 - [x] T5 Enforce formatting in normal build rules so slips are caught early: `IDE0055` as a build diagnostic (`dotnet_diagnostic.IDE0055.severity = warning` in `.editorconfig`; `EnforceCodeStyleInBuild` + `TreatWarningsAsErrors` already on) - proven with a misformatted probe file (build error IDE0055), then removed; clean build stays 0 warnings.
-- [ ] T6 Record evidence in `plan.md`, commit per Tx, tag `v0.2.30`.
+- [x] T6 Record evidence in `plan.md`, commit per Tx, tag `v0.2.30`. - evidence recorded; tag `v0.2.30` created.
 
 ## Verification
 
 - [x] `dotnet format whitespace XtermSharp.Net.slnx --verify-no-changes` (clean) - exit 0
 - [x] `dotnet test XtermSharp.Net.slnx -c Debug` (Windows) - 153/153, 16/16, 122/122, 0 failed
 - [x] Same relevant verification on Debian Linux rig recorded - format FORMAT_OK; 153/153, 16/16, 122/122, 0 failed
-- [ ] Post-`IDE0055` re-verification (Windows + Debian rig) recorded at the final commit
+- [x] Post-`IDE0055` re-verification (Windows + Debian rig) recorded at the final commit - both green (153/153, 16/16, 122/122, 0 failed; format exit 0 / FORMAT_OK)
 
 ## Notes / evidence
 
