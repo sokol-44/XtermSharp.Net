@@ -49,6 +49,11 @@ namespace XtermSharp.Net
 
             Normal.X = Alt.X;
             Normal.Y = Alt.Y;
+            // Scroll region and margins are terminal-level (DECSTBM/DECSLRM) and must
+            // survive alt-screen switches (t0504-vim).
+            Normal.ScrollTop = Alt.ScrollTop;
+            Normal.ScrollBottom = Alt.ScrollBottom;
+            Normal.SetMargins(Alt.MarginLeft, Alt.MarginRight);
 
             // The alt buffer should always be cleared when we switch to the normal
             // buffer. This frees up memory since the alt buffer should always be new
@@ -73,6 +78,11 @@ namespace XtermSharp.Net
                 return;
             Alt.X = Normal.X;
             Alt.Y = Normal.Y;
+            // Scroll region and margins are terminal-level (DECSTBM/DECSLRM) and must
+            // survive alt-screen switches (t0504-vim).
+            Alt.ScrollTop = Normal.ScrollTop;
+            Alt.ScrollBottom = Normal.ScrollBottom;
+            Alt.SetMargins(Normal.MarginLeft, Normal.MarginRight);
             // Since the alt buffer is always cleared when the normal buffer is
             // activated, we want to fill it when switching to it.
 
