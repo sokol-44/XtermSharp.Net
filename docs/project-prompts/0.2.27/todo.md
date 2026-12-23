@@ -12,7 +12,7 @@
 - [x] T3 Add `tests/XtermSharp.Net.Tests/SynchronizedOutputTests.cs`: deferral while enabled; single merged range on end; content still written while synced; repeated set + single reset; reset when never set (no spurious refresh); `ClearUpdateRange` does not lose pending rows; RIS/DECSTR clear. - 9 tests, all passing (net8.0+net10.0).
 - [x] T4 Run verification on Windows and record exact outcomes. - conformance 76/76; full solution Tests 114/114, Skia 14/14, Avalonia 122/122, 0 failed (net8.0+net10.0).
 - [x] T5 Run same verification on Debian Linux rig (`pwshdotnet@192.168.0.12`) and record exact outcomes. - conformance 76/76; full solution Tests 114/114, Skia 14/14, Avalonia 122/122, 0 failed (net8.0+net10.0).
-- [ ] T6 Record evidence in `plan.md`, commit per Tx, tag `v0.2.27` when final verification is green.
+- [x] T6 Record evidence in `plan.md`, commit per Tx, tag `v0.2.27` when final verification is green. - evidence recorded; tag `v0.2.27` created.
 
 ## Verification
 
