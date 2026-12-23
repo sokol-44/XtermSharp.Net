@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using SkiaSharp;
 using XtermSharp.Net;
@@ -112,6 +113,118 @@ public class SkiaTerminalRendererTests
         Assert.NotSame(renderer.PrimaryTypeface, renderer.ResolveTypeface(0x1F600)); // 😀
     }
 
+    [Fact]
+    public void UnderlineStyles_DrawDistinctInk()
+    {
+        var none = MeasureUnderline("");
+        var single = MeasureUnderline("\x1b[4m");
+        var doubled = MeasureUnderline("\x1b[4:2m");
+        var curly = MeasureUnderline("\x1b[4:3m");
+        var dotted = MeasureUnderline("\x1b[4:4m");
+        var dashed = MeasureUnderline("\x1b[4:5m");
+
+        Assert.Equal(0, none.Pixels);
+        Assert.True(single.Pixels > 0);
+        Assert.True(doubled.Rows > single.Rows, $"double rows {doubled.Rows} <= single rows {single.Rows}");
+        Assert.True(curly.MaxY > single.MaxY, "curly underline should oscillate below the single line");
+        Assert.True(dotted.Pixels < single.Pixels);
+        Assert.True(dashed.Pixels < single.Pixels);
+        Assert.True(dashed.Pixels > dotted.Pixels);
+    }
+
+    [Fact]
+    public void UnderlineColor_FromSgr58_IsResolvedFromPalette()
+    {
+        var palette = DefaultPalette();
+        palette[1] = new SKColor(255, 0, 0);
+        var ink = MeasureUnderline("\x1b[4;58;5;1m", palette);
+        Assert.True(ink.Pixels > 0);
+
+        using var renderer = CreateRenderer();
+        using var bitmap = RenderInput(renderer, "\x1b[4;58;5;1m", palette);
+        var bandTop = BandTop(renderer);
+        var maxRed = 0;
+        for (var y = bandTop; y < (int)renderer.CellHeight; y++)
+        {
+            for (var x = 0; x < (int)renderer.CellWidth; x++)
+            {
+                var c = bitmap.GetPixel(x, y);
+                if (c == SKColors.Black)
+                {
+                    continue;
+                }
+                Assert.True(c.Red >= c.Green && c.Red >= c.Blue, $"underline pixel not red: {c}");
+                maxRed = Math.Max(maxRed, c.Red);
+            }
+        }
+        Assert.True(maxRed > 100, $"underline never reached red (max red {maxRed})");
+    }
+
+    private static SkiaTerminalRenderer CreateRenderer() =>
+        new(UniversalTerminalFonts.CreateDefaultConfiguration(useOsFallback: false), 14);
+
+    private static int BandTop(SkiaTerminalRenderer renderer) => (int)renderer.BaselineOffset + 2;
+
+    private static SKColor[] DefaultPalette()
+    {
+        var palette = new SKColor[256];
+        for (var i = 0; i < palette.Length; i++)
+        {
+            palette[i] = SKColors.Gray;
+        }
+        palette[0] = SKColors.Black;
+        palette[7] = new SKColor(0xBB, 0xBB, 0xBB);
+        return palette;
+    }
+
+    private static SKBitmap RenderInput(SkiaTerminalRenderer renderer, string input, SKColor[]? palette = null)
+    {
+        var terminal = new Terminal(null, new TerminalOptions { Cols = 2, Rows = 1, Scrollback = 0 });
+        terminal.Feed("\x1b[?25l" + input + "A"); // hide cursor, then print one cell
+        var bitmap = new SKBitmap((int)(renderer.CellWidth * 2), (int)renderer.CellHeight);
+        using var canvas = new SKCanvas(bitmap);
+        renderer.Render(canvas, terminal, new TerminalRenderSnapshot
+        {
+            Colors = new TerminalColorContext
+            {
+                Palette = palette ?? DefaultPalette(),
+                Foreground = SKColors.White,
+                Background = SKColors.Black,
+                Cursor = SKColors.White,
+                Selection = SKColors.Blue,
+            },
+            BlinkOn = true,
+        });
+        return bitmap;
+    }
+
+    private readonly record struct UnderlineInk(int Pixels, int Rows, int MinY, int MaxY);
+
+    private static UnderlineInk MeasureUnderline(string input, SKColor[]? palette = null)
+    {
+        using var renderer = CreateRenderer();
+        using var bitmap = RenderInput(renderer, input, palette);
+        var rows = new HashSet<int>();
+        var pixels = 0;
+        var minY = int.MaxValue;
+        var maxY = -1;
+        for (var y = BandTop(renderer); y < (int)renderer.CellHeight; y++)
+        {
+            for (var x = 0; x < (int)renderer.CellWidth; x++)
+            {
+                if (bitmap.GetPixel(x, y) == SKColors.Black)
+                {
+                    continue;
+                }
+                pixels++;
+                rows.Add(y);
+                minY = Math.Min(minY, y);
+                maxY = Math.Max(maxY, y);
+            }
+        }
+        return new UnderlineInk(pixels, rows.Count, minY == int.MaxValue ? 0 : minY, maxY);
+    }
+
     private static Stream OpenUniversalPrimary()
     {
         var asm = typeof(UniversalTerminalFonts).Assembly;
@@ -125,3 +238,5 @@ public class SkiaTerminalRendererTests
         return stream;
     }
 }
+
+
