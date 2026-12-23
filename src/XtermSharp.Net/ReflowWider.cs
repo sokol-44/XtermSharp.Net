@@ -138,6 +138,13 @@ namespace XtermSharp.Net
 
                 if (countToRemove > 0)
                 {
+                    // Keep shell-integration markers of rows that are being removed:
+                    // merge them into the surviving first line of the group.
+                    for (int ix = wrappedLines.Count - countToRemove; ix < wrappedLines.Count; ix++)
+                    {
+                        wrappedLines[0].MergeShellIntegrationFrom(wrappedLines[ix]);
+                    }
+
                     toRemove.Add(y + wrappedLines.Count - countToRemove); // index
                     toRemove.Add(countToRemove);
                 }
