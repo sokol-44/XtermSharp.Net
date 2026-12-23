@@ -14,14 +14,14 @@
 - [x] T5 Renderer: single/double/curly/dotted/dashed + underline color in `SkiaTerminalRenderer`. - `DrawUnderline`/`DrawDashedUnderline` in `SkiaTerminalRenderer.cs` (double = 2 lines, curly = sine path, dotted/dashed = dash path effects, color from `SGR 58` else fg). Avalonia control inherits via its `XtermSharp.Net.Skia` reference.
 - [x] T6 Tests: `tests/XtermSharp.Net.Tests/StyledUnderlineTests.cs` (parse/attr/round-trip/reset) + Skia renderer assertions (line count, path bounds, color). - 18 engine tests (styles via `4:x`, `21`, `24`, `58/59`, colon forms, `0` reset, legacy bits, truncation) + 2 Skia tests (style ink signatures incl. double-row/curly oscillation/dotted<dashed<single; `58` color resolution). Passing: Tests 135/135, Skia 16/16 (net8.0+net10.0).
 - [x] T7 Update `CharacterAttribute.ToSGR` / DECRQSS `m` reporting for style + underline color. - `ToSGR(long)` emits `4:<style>` (when > single) and `58;5;<index>`; DECRQSS `m` passes `terminal.CurAttr` unchanged. Locked by `Decrqss_ReportsUnderlineStyleAndColor`.
-- [ ] T8 Run verification on Windows and record exact outcomes.
+- [x] T8 Run verification on Windows and record exact outcomes. - conformance 76/76; full solution Tests 136/136, Skia 16/16, Avalonia 122/122, 0 failed (net8.0+net10.0).
 - [ ] T9 Run same verification on Debian Linux rig (`pwshdotnet@192.168.0.12`) and record exact outcomes.
 - [ ] T10 Record evidence in `plan.md`, commit per Tx, tag `v0.2.28` when final verification is green.
 
 ## Verification
 
-- [ ] `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"` (Windows)
-- [ ] `dotnet test XtermSharp.Net.slnx -c Debug` (Windows)
+- [x] `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"` (Windows) - 76/76 net8.0+net10.0
+- [x] `dotnet test XtermSharp.Net.slnx -c Debug` (Windows) - Tests 136/136, Skia 16/16, Avalonia 122/122 per TF, 0 failed
 - [ ] Same relevant `dotnet test` verification on Debian Linux rig recorded
 
 ## Notes / evidence

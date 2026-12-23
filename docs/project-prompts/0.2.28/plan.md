@@ -103,3 +103,16 @@ Out of scope:
 - `CharacterAttribute.ToSGR(int attribute)` reports only `;4` for underline; used by DECRQSS `m`.
 - `BufferCell.Attribute` is public `int` with documented packing; `PublicAPI.*.txt` enforced (RS0016/RS0017).
 - `EscapeSequenceParser` is `internal` (no public API baseline impact); `InternalsVisibleTo` covers Skia/Avalonia/Tests.
+
+### T3 model outcome
+
+- `CharData.Attribute`, `Terminal.CurAttr`, `Buffer.SavedAttr`, `Terminal.EraseAttr()` and `Buffer.GetBlankLine`/`FillViewportRows` are now `long`. Layout: legacy low 32 bits unchanged (flags 18-25 incl. protected bit 26, fg 9-17, bg 0-8), underline style at bits 32-34, underline color at bits 35-43.
+- `CharacterAttribute.ToSGR(long)` reports `4:<style>` (when not single) and `58;5;<index>`; DECRQSS `m` unchanged (passes `CurAttr`).
+- Public API: `Terminal.CurAttr` type changed `int` -> `long` (RS0017/RS0016 handled: `*REMOVED*...CurAttr -> int` + new `-> long` in Unshipped) - documented breaking change, pre-1.0. `BufferCell.Attribute` stays `int` (legacy) with new `UnderlineStyle`/`UnderlineColorIndex` properties and the new public `UnderlineStyle` enum.
+- Struct sizes: `CharData` 16 -> 24 bytes, `BufferCell` 12 -> 16 bytes.
+
+### T8 verification (Windows, 2026-12-23)
+
+- `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"`: **Passed 76/76, Failed 0** (net8.0 + net10.0).
+- `dotnet test XtermSharp.Net.slnx -c Debug`: **XtermSharp.Net.Tests Passed 136/136** (117 prior + 19 styled-underline/parser-subparam tests), **Skia 16/16**, **Avalonia 122/122**, Failed 0 (net8.0 + net10.0 each).
+- One pre-existing Avalonia assertion needed adaptation to the new layout (`TerminalBridgeTests` asserted `Attribute >> 18 == 0`; masked to `& 0xff` because underline color now lives above bit 31) - test-only change, same behavior asserted.

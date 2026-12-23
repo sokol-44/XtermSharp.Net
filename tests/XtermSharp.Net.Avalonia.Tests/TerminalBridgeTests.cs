@@ -126,7 +126,7 @@ public sealed class TerminalBridgeTests
             Assert.Equal(2, row[5].Width);
             Assert.Equal(' ', (char)row[7].Code);
             Assert.Equal('d', (char)row[8].Code);
-            Assert.Equal(0, row[0].Attribute >> 18); // SGR reset applied (no flags)
+            Assert.Equal(0, (row[0].Attribute >> 18) & 0xff); // SGR reset applied (no flags)
         }
     }
 
