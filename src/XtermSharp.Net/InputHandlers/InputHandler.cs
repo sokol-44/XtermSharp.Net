@@ -395,9 +395,12 @@ namespace XtermSharp.Net
 		private void InsertLines(int[] pars)
 		{
 			var buffer = terminal.ActiveBuffer;
+			if (buffer.Y < buffer.ScrollTop || buffer.Y > buffer.ScrollBottom)
+				return;
+
 			var row = buffer.Y + buffer.YBase;
 			// CsSshClient vendor edit (0.1.5 fuzz finding timeout-b67f6ce6):
-			// clamp to the rows between cursor and scroll bottom — inserting
+			// clamp to the rows between cursor and scroll bottom - inserting
 			// more blanks every line below the cursor is already blank, so a
 			// hostile count (CSI 333333333 L) was a pure DoS splice loop.
 			var p = Math.Min(Math.Max(pars.Length == 0 ? 1 : pars[0], 1),
@@ -415,6 +418,9 @@ namespace XtermSharp.Net
 				var newLine = buffer.GetBlankLine(eraseAttr);
 				buffer.Lines.Splice(row, 0, newLine);
 			}
+
+			// ECMA-48 IL moves active presentation position to line home.
+			buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
 
 			// this.maxRange();
 			terminal.UpdateRange(buffer.Y);
@@ -1285,15 +1291,16 @@ namespace XtermSharp.Net
 			// clamp the count to the scroll-region height. Scrolling >= region
 			// height leaves every line blank regardless of count, so the huge
 			// per-line splice loop (10M+ iterations on hostile CSI ?...S) was
-			// pure waste — a denial-of-service hang, not semantics.
+			// pure waste - a denial-of-service hang, not semantics.
 			var buffer = terminal.ActiveBuffer;
 			var region = buffer.ScrollBottom - buffer.ScrollTop + 1;
 			var p = Math.Min(Math.Max(pars.Length == 0 ? 1 : pars[0], 1), Math.Max(region, 1));
 
+			var eraseAttr = terminal.EraseAttr();
 			while (p-- != 0)
 			{
 				buffer.Lines.Splice(buffer.YBase + buffer.ScrollBottom, 1);
-				buffer.Lines.Splice(buffer.YBase + buffer.ScrollBottom, 0, buffer.GetBlankLine(CharData.DefaultAttr));
+				buffer.Lines.Splice(buffer.YBase + buffer.ScrollTop, 0, buffer.GetBlankLine(eraseAttr));
 			}
 			// this.maxRange();
 			terminal.UpdateRange(buffer.ScrollTop);
@@ -1312,10 +1319,11 @@ namespace XtermSharp.Net
 			var region = buffer.ScrollBottom - buffer.ScrollTop + 1;
 			var p = Math.Min(Math.Max(pars.Length == 0 ? 1 : pars[0], 1), Math.Max(region, 1));
 
+			var eraseAttr = terminal.EraseAttr();
 			while (p-- != 0)
 			{
 				buffer.Lines.Splice(buffer.YBase + buffer.ScrollTop, 1);
-				buffer.Lines.Splice(buffer.YBase + buffer.ScrollBottom, 0, buffer.GetBlankLine(CharData.DefaultAttr));
+				buffer.Lines.Splice(buffer.YBase + buffer.ScrollBottom, 0, buffer.GetBlankLine(eraseAttr));
 			}
 			// this.maxRange();
 			terminal.UpdateRange(buffer.ScrollTop);
@@ -1329,6 +1337,9 @@ namespace XtermSharp.Net
 		void DeleteLines(int[] pars)
 		{
 			var buffer = terminal.ActiveBuffer;
+			if (buffer.Y < buffer.ScrollTop || buffer.Y > buffer.ScrollBottom)
+				return;
+
 			var row = buffer.Y + buffer.YBase;
 			// Same clamp as InsertLines (0.1.5 fuzz finding): deleting more
 			// than the rows below the cursor just blanks them all.
@@ -1345,6 +1356,9 @@ namespace XtermSharp.Net
 				buffer.Lines.Splice(row, 1);
 				buffer.Lines.Splice(j, 0, buffer.GetBlankLine(eraseAttr));
 			}
+
+			// ECMA-48 DL moves active presentation position to line home.
+			buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
 
 			// this.maxRange();
 			terminal.UpdateRange(buffer.Y);
