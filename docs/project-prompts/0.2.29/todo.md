@@ -9,7 +9,7 @@
 
 - [x] T1 Record baseline evidence: no `133` OSC handler; unknown-OSC fallback; no per-line markers; host surface (events + `ITerminalDelegate`); reflow/alt-screen paths. - recorded in `plan.md` (T1 baseline).
 - [x] T2 Marker model + public API: `[Flags]` marker enum (prompt start/command start/output start/command end), `BufferLine` storage + exit code, host-visible projection (prefer `BufferCell` or buffer-level query over adding members to `IBufferLine`), `Terminal` event, `PublicAPI.*.txt` updates. - public `ShellIntegrationMarker` flags enum; `BufferLine.Markers`/`CommandExitCode` (copied by ctor/CopyFrom, merged on wider reflow); `BufferCell.Markers`/`CommandExitCode` (no `IBufferLine` change); `Terminal.ShellIntegrationMarked` event; `PublicAPI.Unshipped.txt` entries.
-- [ ] T3 OSC 133 parsing in `ShellIntegrationOscExtensions.cs` (`A/B/C/D/P`, extra params, exit code rules) + normal-buffer-only guard.
+- [x] T3 OSC 133 parsing in `ShellIntegrationOscExtensions.cs` (`A/B/C/D/P`, extra params, exit code rules) + normal-buffer-only guard. - `OscShellIntegration` registered as OSC 133; 4096-char payload cap; `D[;exit]` with invariant parsing; alt-screen guard in `Terminal.MarkShellIntegration`.
 - [ ] T4 Reflow/resize survival semantics (marker stays on first split segment, never duplicated; scrollback trim keeps markers with lines).
 - [ ] T5 Tests `tests/XtermSharp.Net.Tests/Osc133ShellIntegrationTests.cs`: each marker, co-located A/B, D with/without/invalid exit code, malformed payloads (`OSC 133`, empty, unknown letter, huge), alt-screen ignore, reflow/scroll survival, event payload.
 - [ ] T6 Run verification on Windows and record exact outcomes.
