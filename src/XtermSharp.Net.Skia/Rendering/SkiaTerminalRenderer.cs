@@ -218,7 +218,9 @@ public sealed class SkiaTerminalRenderer : IDisposable
         _textPaint.PathEffect = null;
 
         var baselineY = y + BaselineOffset;
-        var underline = flags.HasFlag(FLAGS.UNDERLINE);
+        var underlineStyle = CharacterAttribute.GetUnderlineStyle(attribute);
+        var underlineColorIndex = CharacterAttribute.GetUnderlineColorIndex(attribute);
+        var underline = flags.HasFlag(FLAGS.UNDERLINE) || underlineStyle != UnderlineStyle.None;
         var crossed = flags.HasFlag(FLAGS.CrossedOut);
         var bold = flags.HasFlag(FLAGS.BOLD);
         var italic = flags.HasFlag(FLAGS.ITALIC);
@@ -284,9 +286,7 @@ public sealed class SkiaTerminalRenderer : IDisposable
 
         if (underline)
         {
-            _textPaint.IsStroke = true;
-            _textPaint.StrokeWidth = 1;
-            canvas.DrawLine(runX, baselineY + 2, runX + runWidth, baselineY + 2, _textPaint);
+            DrawUnderline(canvas, runX, runWidth, baselineY, underlineStyle, underlineColorIndex, fg, colors);
         }
 
         if (crossed)
@@ -298,6 +298,65 @@ public sealed class SkiaTerminalRenderer : IDisposable
 
         _textPaint.IsStroke = false;
         _textPaint.StrokeWidth = 0;
+        _textPaint.PathEffect = null;
+    }
+
+    private void DrawUnderline(SKCanvas canvas, float x, float width, float baselineY,
+        UnderlineStyle style, int underlineColorIndex, SKColor fg, TerminalColorContext colors)
+    {
+        var color = underlineColorIndex == CharacterAttribute.DefaultUnderlineColor
+            ? fg
+            : colors.Resolve(underlineColorIndex, isForeground: true);
+
+        _textPaint.IsStroke = true;
+        _textPaint.Color = color;
+        _textPaint.StrokeWidth = 1;
+        _textPaint.PathEffect = null;
+
+        var y = baselineY + 2;
+        switch (style)
+        {
+            case UnderlineStyle.Double:
+                canvas.DrawLine(x, y, x + width, y, _textPaint);
+                canvas.DrawLine(x, y + 2, x + width, y + 2, _textPaint);
+                break;
+            case UnderlineStyle.Curly:
+                using (var path = new SKPath())
+                {
+                    var amplitude = 1.5f;
+                    var period = MathF.Max(4f, CellWidth / 2f);
+                    path.MoveTo(x, y);
+                    var up = true;
+                    for (var px = x; px < x + width; px += period)
+                    {
+                        var next = MathF.Min(px + period, x + width);
+                        path.QuadTo((px + next) / 2f, y + (up ? -amplitude : amplitude), next, y);
+                        up = !up;
+                    }
+                    canvas.DrawPath(path, _textPaint);
+                }
+                break;
+            case UnderlineStyle.Dotted:
+                DrawDashedUnderline(canvas, x, width, y, new[] { 1f, 2f });
+                break;
+            case UnderlineStyle.Dashed:
+                DrawDashedUnderline(canvas, x, width, y, new[] { 4f, 2f });
+                break;
+            default: // Single (and legacy UNDERLINE flag without a style)
+                canvas.DrawLine(x, y, x + width, y, _textPaint);
+                break;
+        }
+
+        _textPaint.PathEffect = null;
+        _textPaint.IsStroke = false;
+        _textPaint.StrokeWidth = 0;
+    }
+
+    private void DrawDashedUnderline(SKCanvas canvas, float x, float width, float y, float[] intervals)
+    {
+        using var effect = SKPathEffect.CreateDash(intervals, 0f);
+        _textPaint.PathEffect = effect;
+        canvas.DrawLine(x, y, x + width, y, _textPaint);
         _textPaint.PathEffect = null;
     }
 
