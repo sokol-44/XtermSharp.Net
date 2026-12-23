@@ -9,7 +9,7 @@
 
 - [x] T1 Record baseline evidence: no `?2026` handler in `TerminalModeSetExtensions.cs`; current update-range API in `Terminal.cs`. - recorded in `plan.md` (T1 baseline).
 - [x] T2 Implement DEC 2026: `SynchronizedOutput` state on `Terminal`, `?2026h`/`?2026l` handling, pending-range deferral and merge on end, reset on RIS/DECSTR. - `Terminal.cs` (pending range fields, `SetSynchronizedOutput`, `FlushPendingUpdateRange`, Setup/SoftReset clears) + `TerminalModeSetExtensions.cs` (`case 2026` set/reset) + `PublicAPI.Unshipped.txt` entry.
-- [ ] T3 Add `tests/XtermSharp.Net.Tests/SynchronizedOutputTests.cs`: deferral while enabled; single merged range on end; content still written while synced; repeated set + single reset; reset when never set (no spurious refresh); `ClearUpdateRange` does not lose pending rows; RIS/DECSTR clear.
+- [x] T3 Add `tests/XtermSharp.Net.Tests/SynchronizedOutputTests.cs`: deferral while enabled; single merged range on end; content still written while synced; repeated set + single reset; reset when never set (no spurious refresh); `ClearUpdateRange` does not lose pending rows; RIS/DECSTR clear. - 9 tests, all passing (net8.0+net10.0).
 - [ ] T4 Run verification on Windows and record exact outcomes.
 - [ ] T5 Run same verification on Debian Linux rig (`pwshdotnet@192.168.0.12`) and record exact outcomes.
 - [ ] T6 Record evidence in `plan.md`, commit per Tx, tag `v0.2.27` when final verification is green.
