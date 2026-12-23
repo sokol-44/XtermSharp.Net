@@ -78,4 +78,18 @@ Out of scope:
 
 ## Outcome / evidence
 
-- (pending execution)
+### T3/T4 implementation
+
+- Fix: `BufferSet.ActivateAltBuffer` / `ActivateNormalBuffer` now copy `ScrollTop/ScrollBottom` and margins (`SetMargins`) across buffer switches (DECSTBM/DECSLRM are terminal-level; per-buffer values caused post-1049l scroll-region mismatch).
+- Promoted `t0504-vim` by removing it from `tests/XtermSharp.Net.Tests/Fixtures/XtermEscapeSequences/not_implemented.txt`.
+
+### T5 verification (Windows)
+
+- `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"` (with not_implemented cleared during T3 check): **Passed 76/76** (net8.0 + net10.0).
+- `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug`: **Passed 105/105, Failed 0** (net8.0 + net10.0).
+- `dotnet test tests/XtermSharp.Net.Skia.Tests/XtermSharp.Net.Skia.Tests.csproj -c Debug`: **Passed 14/14, Failed 0** (net8.0 + net10.0).
+- `dotnet test XtermSharp.Net.slnx -c Debug` (full solution): Avalonia **Passed 122/122, Failed 0** (net8.0 + net10.0); full solution green.
+
+### T5 verification (Debian Linux rig)
+
+- **Blocked in this session**: SSH to `pwshdotnet@192.168.0.12` requires interactive/password auth (no key in `D:\Users\msokolowski\.ssh`, BatchMode/publickey denied). Could not run `dotnet test` on the rig without credentials/interactive access. Needs to be run on the rig before tagging/final close.
