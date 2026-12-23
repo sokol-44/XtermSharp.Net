@@ -147,12 +147,12 @@ public sealed class SkiaTerminalRenderer : IDisposable
 
             // Pass 2: glyphs.
             var textStart = 0;
-            var runAttr = lineLen > 0 ? line[0].Attribute : 0;
+            var runAttr = lineLen > 0 ? line[0].Attribute : 0L;
             var runChars = new List<RuneCell>(cols);
             for (var col = 0; col <= cols; col++)
             {
                 var cell = col < cols && col < lineLen ? line[col] : default;
-                var attr = col < cols ? cell.Attribute : -1;
+                var attr = col < cols ? cell.Attribute : -1L;
                 var isSpacer = col < cols && cell.Width == 0;
                 var isWide = col < cols && cell.Width == 2;
 
@@ -189,9 +189,9 @@ public sealed class SkiaTerminalRenderer : IDisposable
         DrawCursor(canvas, terminal, buffer, cols, rows, colors, snapshot.BlinkOn);
     }
 
-    private void DrawGlyphRun(SKCanvas canvas, List<RuneCell> chars, int startCol, float y, int attribute, TerminalColorContext colors, bool blinkOn)
+    private void DrawGlyphRun(SKCanvas canvas, List<RuneCell> chars, int startCol, float y, long attribute, TerminalColorContext colors, bool blinkOn)
     {
-        var flags = (FLAGS)(attribute >> 18);
+        var flags = (FLAGS)((attribute >> 18) & 0xff);
         if (flags.HasFlag(FLAGS.INVISIBLE))
         {
             return;
@@ -202,8 +202,8 @@ public sealed class SkiaTerminalRenderer : IDisposable
             return;
         }
 
-        var fgIndex = (attribute >> 9) & 0x1FF;
-        var bgIndex = attribute & 0x1FF;
+        var fgIndex = (int)((attribute >> 9) & 0x1FF);
+        var bgIndex = (int)(attribute & 0x1FF);
         var fg = flags.HasFlag(FLAGS.INVERSE)
             ? colors.Resolve(bgIndex, isForeground: false)
             : colors.Resolve(fgIndex, isForeground: true);
@@ -446,9 +446,9 @@ public sealed class SkiaTerminalRenderer : IDisposable
             return colors.Selection;
         }
 
-        var flags = (FLAGS)(cell.Attribute >> 18);
-        var bg = cell.Attribute & 0x1FF;
-        var fg = (cell.Attribute >> 9) & 0x1FF;
+        var flags = (FLAGS)((cell.Attribute >> 18) & 0xff);
+        var bg = (int)(cell.Attribute & 0x1FF);
+        var fg = (int)((cell.Attribute >> 9) & 0x1FF);
         if (flags.HasFlag(FLAGS.INVERSE))
         {
             return colors.Resolve(fg, isForeground: true);

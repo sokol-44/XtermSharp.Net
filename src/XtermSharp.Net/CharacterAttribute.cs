@@ -19,19 +19,46 @@ namespace XtermSharp.Net
 
     internal static class CharacterAttribute
     {
+        // Extended attribute layout (long): the low 32 bits are the legacy layout
+        // ((flags << 18) | (fg << 9) | bg, plus the protected bit at 26), the
+        // underline style/color live above them.
+        public const int UnderlineStyleShift = 32;
+        public const int UnderlineColorShift = 35;
+
+        public const long UnderlineStyleMask = 0x7L << UnderlineStyleShift;
+        public const long UnderlineColorMask = 0x1ffL << UnderlineColorShift;
+
+        /// <summary>Palette index meaning "no explicit underline color" (renderer default).</summary>
+        public const int DefaultUnderlineColor = 0x1ff;
+
+        public static UnderlineStyle GetUnderlineStyle(long attribute) =>
+            (UnderlineStyle)((attribute >> UnderlineStyleShift) & 0x7);
+
+        public static int GetUnderlineColorIndex(long attribute) =>
+            (int)((attribute >> UnderlineColorShift) & 0x1ff);
+
+        public static long WithUnderlineStyle(long attribute, UnderlineStyle style) =>
+            (attribute & ~UnderlineStyleMask) | ((long)style << UnderlineStyleShift);
+
+        public static long WithUnderlineColorIndex(long attribute, int colorIndex) =>
+            (attribute & ~UnderlineColorMask) | ((long)(colorIndex & 0x1ff) << UnderlineColorShift);
+
         // Temporary, longer term in Attribute we will add a proper encoding
-        public static string ToSGR(int attribute)
+        public static string ToSGR(long attribute)
         {
             var result = "0";
 
-            var ca = (FLAGS)(attribute >> 18);
+            var ca = (FLAGS)((attribute >> 18) & 0xff);
             if (ca.HasFlag(FLAGS.BOLD))
             {
                 result += ";1";
             }
             if (ca.HasFlag(FLAGS.UNDERLINE))
             {
-                result += ";4";
+                var style = GetUnderlineStyle(attribute);
+                result += style == UnderlineStyle.None || style == UnderlineStyle.Single
+                    ? ";4"
+                    : $";4:{(int)style}";
             }
             if (ca.HasFlag(FLAGS.BLINK))
             {
@@ -46,7 +73,7 @@ namespace XtermSharp.Net
                 result += ";8";
             }
 
-            int fg = (attribute >> 9) & 0x1ff;
+            int fg = (int)((attribute >> 9) & 0x1ff);
 
             if (fg != Renderer.DefaultColor)
             {
@@ -67,7 +94,7 @@ namespace XtermSharp.Net
                 }
             }
 
-            int bg = attribute & 0x1ff;
+            int bg = (int)(attribute & 0x1ff);
             if (bg != Renderer.DefaultColor)
             {
                 if (bg > 16)
@@ -85,6 +112,12 @@ namespace XtermSharp.Net
                         result += $";{4}{bg};";
                     }
                 }
+            }
+
+            var underlineColor = GetUnderlineColorIndex(attribute);
+            if (underlineColor != DefaultUnderlineColor)
+            {
+                result += $";58;5;{underlineColor}";
             }
 
             result += "m";

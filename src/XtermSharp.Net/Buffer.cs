@@ -100,7 +100,8 @@ namespace XtermSharp.Net
             }
         }
         BitArray tabStops;
-        public int SavedX, SavedY, SavedAttr = CharData.DefaultAttr;
+        public int SavedX, SavedY;
+        public long SavedAttr = CharData.DefaultAttr;
         public Terminal Terminal { get; private set; }
         bool hasScrollback;
         int cols, rows;
@@ -137,7 +138,7 @@ namespace XtermSharp.Net
             return bufferRow[col];
         }
 
-        public BufferLine GetBlankLine(int attribute, bool isWrapped = false)
+        public BufferLine GetBlankLine(long attribute, bool isWrapped = false)
         {
             var cd = new CharData(attribute);
 
@@ -182,7 +183,7 @@ namespace XtermSharp.Net
         /// <summary>
         /// Saves the cursor position
         /// </summary>
-        public void SaveCursor(int curAttr)
+        public void SaveCursor(long curAttr)
         {
             SavedX = X;
             SavedY = Y;
@@ -192,7 +193,7 @@ namespace XtermSharp.Net
         /// <summary>
         /// Restores the cursor
         /// </summary>
-        public int RestoreCursor()
+        public long RestoreCursor()
         {
             X = SavedX;
             Y = SavedY;
@@ -246,7 +247,7 @@ namespace XtermSharp.Net
         /// <summary>
         /// Fills the buffer's viewport with blank lines.
         /// </summary>
-        public void FillViewportRows(int? attribute = null)
+        public void FillViewportRows(long? attribute = null)
         {
             // TODO: limitation in original, this does not cope with partial fills, it is either zero or nothing
             if (lines.Length != 0)

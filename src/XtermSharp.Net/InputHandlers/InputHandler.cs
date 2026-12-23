@@ -852,9 +852,9 @@ namespace XtermSharp.Net
 			}
 
 			var l = pars.Length;
-			var flags = (FLAGS)(terminal.CurAttr >> 18);
-			var fg = (terminal.CurAttr >> 9) & 0x1ff;
-			var bg = terminal.CurAttr & 0x1ff;
+			var flags = (FLAGS)((terminal.CurAttr >> 18) & 0xff);
+			var fg = (int)((terminal.CurAttr >> 9) & 0x1ff);
+			var bg = (int)(terminal.CurAttr & 0x1ff);
 			var def = CharData.DefaultAttr;
 
 			for (var i = 0; i < l; i++)
@@ -886,9 +886,9 @@ namespace XtermSharp.Net
 				{
 					// default
 
-					flags = (FLAGS)(def >> 18);
-					fg = (def >> 9) & 0x1ff;
-					bg = def & 0x1ff;
+					flags = (FLAGS)((def >> 18) & 0xff);
+					fg = (int)((def >> 9) & 0x1ff);
+					bg = (int)(def & 0x1ff);
 					// flags = 0;
 					// fg = 0x1ff;
 					// bg = 0x1ff;
@@ -963,12 +963,12 @@ namespace XtermSharp.Net
 				else if (p == 39)
 				{
 					// reset fg
-					fg = (CharData.DefaultAttr >> 9) & 0x1ff;
+					fg = (int)((CharData.DefaultAttr >> 9) & 0x1ff);
 				}
 				else if (p == 49)
 				{
 					// reset bg
-					bg = CharData.DefaultAttr & 0x1ff;
+					bg = (int)(CharData.DefaultAttr & 0x1ff);
 				}
 				else if (p == 38)
 				{
@@ -1029,15 +1029,15 @@ namespace XtermSharp.Net
 				else if (p == 100)
 				{
 					// reset fg/bg
-					fg = (def >> 9) & 0x1ff;
-					bg = def & 0x1ff;
+					fg = (int)((def >> 9) & 0x1ff);
+					bg = (int)(def & 0x1ff);
 				}
 				else
 				{
 					terminal.Error("Unknown SGR attribute: %d.", p);
 				}
 			}
-			terminal.CurAttr = ((int)flags << 18) | (fg << 9) | bg;
+			terminal.CurAttr = ((long)flags << 18) | ((long)fg << 9) | (long)bg;
 		}
 
 		void ResetMode(int[] pars, string collect)

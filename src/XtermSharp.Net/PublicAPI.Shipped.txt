@@ -142,7 +142,6 @@ XtermSharp.Net.Terminal.ClipboardQuery -> System.Action<XtermSharp.Net.Terminal,
 XtermSharp.Net.Terminal.ClipboardWrite -> System.Action<XtermSharp.Net.Terminal, string>
 XtermSharp.Net.Terminal.ColorVersion.get -> int
 XtermSharp.Net.Terminal.Cols.get -> int
-XtermSharp.Net.Terminal.CurAttr -> int
 XtermSharp.Net.Terminal.CursorBackward(int cols) -> void
 XtermSharp.Net.Terminal.CursorBackwardTab(int tabs) -> void
 XtermSharp.Net.Terminal.CursorCharAbsolute(int col) -> void

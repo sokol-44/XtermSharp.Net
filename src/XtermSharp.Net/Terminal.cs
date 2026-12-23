@@ -330,9 +330,10 @@ namespace XtermSharp.Net
 
         /// <summary>
         /// Gets or sets the packed SGR attribute applied to newly written characters
-        /// (<c>(flags &lt;&lt; 18) | (foreground &lt;&lt; 9) | background</c>, see <see cref="BufferCell.Attribute"/>).
+        /// (<c>(flags &lt;&lt; 18) | (foreground &lt;&lt; 9) | background</c> in the low 32 bits, plus
+        /// underline style/color above them; see <see cref="BufferCell.Attribute"/>).
         /// </summary>
-        public int CurAttr;
+        public long CurAttr;
         // CsSshClient vendor edit (0.1.8): DECSCA selective-erase protection
         // state applied to subsequently written characters.
         /// <summary>
@@ -956,9 +957,9 @@ namespace XtermSharp.Net
                 Charset = null;
         }
 
-        internal int EraseAttr()
+        internal long EraseAttr()
         {
-            return (CharData.DefaultAttr & ~0x1ff) | CurAttr & 0x1ff;
+            return (CharData.DefaultAttr & ~0x1ffL) | CurAttr & 0x1ff;
         }
 
         internal void EmitScroll(int v)

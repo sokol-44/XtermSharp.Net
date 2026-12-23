@@ -62,7 +62,8 @@ internal static class GridExport
                 var chars = cd.Code == 0 ? "" : char.ConvertFromUtf32(cd.Code);
                 // For wide-char spacer cells (width 0) xterm/headless reports empty chars/width 0.
                 // Keep actual values to preserve fidelity.
-                var attr = cd.Attribute;
+                // Grid export uses the legacy 32-bit portion of the packed attribute.
+                var attr = (int)cd.Attribute;
                 var fgIndex = (attr >> 9) & 0x1ff;
                 var bgIndex = attr & 0x1ff;
                 var (fgMode, fg) = MapColor(fgIndex);

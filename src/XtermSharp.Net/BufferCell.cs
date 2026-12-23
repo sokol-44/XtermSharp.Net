@@ -17,26 +17,47 @@ namespace XtermSharp.Net;
 /// </remarks>
 public readonly struct BufferCell : IEquatable<BufferCell>
 {
+    private readonly long _attribute;
+
     /// <summary>
     /// Initializes a cell from the engine's internal representation.
     /// </summary>
     /// <param name="cell">Engine cell to project.</param>
     internal BufferCell(CharData cell)
     {
-        Attribute = cell.Attribute;
+        _attribute = cell.Attribute;
         Code = cell.Code;
         Width = cell.Width;
     }
 
     /// <summary>
-    /// Gets the packed SGR attribute: <c>(flags &lt;&lt; 18) | (foreground &lt;&lt; 9) | background</c>.
+    /// Gets the legacy packed SGR attribute:
+    /// <c>(flags &lt;&lt; 18) | (foreground &lt;&lt; 9) | background</c>.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// Colour indices above 255 are the pseudo entries
     /// <c>Renderer.DefaultColor</c> (256) and <c>Renderer.InvertedDefaultColor</c> (257),
     /// which mean "use the terminal's default/overridden colour".
+    /// </para>
+    /// <para>
+    /// This property exposes only the low 32 bits for compatibility;
+    /// <see cref="UnderlineStyle"/> and <see cref="UnderlineColorIndex"/> carry the
+    /// extended underline attributes.
+    /// </para>
     /// </remarks>
-    public int Attribute { get; }
+    public int Attribute => (int)_attribute;
+
+    /// <summary>
+    /// Gets the underline style selected by <c>SGR 4:x</c> / <c>SGR 21</c>.
+    /// </summary>
+    public UnderlineStyle UnderlineStyle => CharacterAttribute.GetUnderlineStyle(_attribute);
+
+    /// <summary>
+    /// Gets the underline colour palette index from <c>SGR 58</c>, or
+    /// <c>0x1ff</c> when no explicit underline colour is set (<c>SGR 59</c> / default).
+    /// </summary>
+    public int UnderlineColorIndex => CharacterAttribute.GetUnderlineColorIndex(_attribute);
 
     /// <summary>
     /// Gets the Unicode scalar value of the cell's character, or <c>0</c> for a cell
@@ -85,13 +106,13 @@ public readonly struct BufferCell : IEquatable<BufferCell>
 
     /// <inheritdoc/>
     public bool Equals(BufferCell other) =>
-        Attribute == other.Attribute && Code == other.Code && Width == other.Width;
+        _attribute == other._attribute && Code == other.Code && Width == other.Width;
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is BufferCell other && Equals(other);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(Attribute, Code, Width);
+    public override int GetHashCode() => HashCode.Combine(_attribute, Code, Width);
 
     /// <summary>
     /// Compares two cells for equality.
@@ -110,5 +131,6 @@ public readonly struct BufferCell : IEquatable<BufferCell>
     public static bool operator !=(BufferCell left, BufferCell right) => !left.Equals(right);
 
     /// <inheritdoc/>
-    public override string ToString() => $"BufferCell (Code={Code}, Width={Width}, Attribute={Attribute})";
+    public override string ToString() =>
+        $"BufferCell (Code={Code}, Width={Width}, Attribute={Attribute}, UnderlineStyle={UnderlineStyle}, UnderlineColorIndex={UnderlineColorIndex})";
 }

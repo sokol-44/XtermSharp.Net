@@ -10,15 +10,17 @@ namespace XtermSharp.Net
     [DebuggerDisplay("[CharData (Attr={Attribute},Rune={Rune},W={Width},Code={Code})]")]
     internal struct CharData
     {
-        public int Attribute;
+        public long Attribute;
         public Rune Rune;
         public int Width;
         public int Code;
 
-        // ((int)flags << 18) | (fg << 9) | bg;
+        // ((long)flags << 18) | (fg << 9) | bg | (underlineStyle << 32) | (underlineColor << 35);
+        // The low 32 bits are the legacy layout (see BufferCell.Attribute); underline
+        // style/color live above them so existing consumers of the int portion are stable.
 
-        public const int DefaultAttr = Renderer.DefaultColor << 9 | (256 << 0);
-        public const int InvertedAttr = Renderer.InvertedDefaultColor << 9 | (256 << 0) | Renderer.InvertedDefaultColor;
+        public const long DefaultAttr = (long)Renderer.DefaultColor << 9 | (256 << 0);
+        public const long InvertedAttr = (long)Renderer.InvertedDefaultColor << 9 | (256 << 0) | Renderer.InvertedDefaultColor;
 
         public static CharData Null = new CharData(DefaultAttr, '\u0200', 1, 0);
         public static CharData WhiteSpace = new CharData(DefaultAttr, ' ', 1, 32);
@@ -30,7 +32,7 @@ namespace XtermSharp.Net
         public static CharData RightParenthesis = new CharData(DefaultAttr, ')', 1, 41);
         public static CharData Period = new CharData(DefaultAttr, '.', 1, 46);
 
-        public CharData(int attribute, Rune rune, int width, int code)
+        public CharData(long attribute, Rune rune, int width, int code)
         {
             Attribute = attribute;
             Rune = rune;
@@ -39,7 +41,7 @@ namespace XtermSharp.Net
         }
 
         // Returns an empty CharData with the specified attribute
-        public CharData(int attribute)
+        public CharData(long attribute)
         {
             Attribute = attribute;
             Rune = '\u0200';

@@ -3,6 +3,17 @@
 ~XtermSharp.Net.Terminal.GetDiagnosticSnapshot(int tailLines = 200) -> XtermSharp.Net.TerminalDiagnosticSnapshot
 ~XtermSharp.Net.Terminal.WriteDiagnosticSnapshot(string path, int tailLines = 200) -> void
 XtermSharp.Net.Terminal.SynchronizedOutput.get -> bool
+XtermSharp.Net.BufferCell.UnderlineColorIndex.get -> int
+XtermSharp.Net.BufferCell.UnderlineStyle.get -> XtermSharp.Net.UnderlineStyle
+*REMOVED*XtermSharp.Net.Terminal.CurAttr -> int
+XtermSharp.Net.Terminal.CurAttr -> long
+XtermSharp.Net.UnderlineStyle
+XtermSharp.Net.UnderlineStyle.Curly = 3 -> XtermSharp.Net.UnderlineStyle
+XtermSharp.Net.UnderlineStyle.Dashed = 5 -> XtermSharp.Net.UnderlineStyle
+XtermSharp.Net.UnderlineStyle.Dotted = 4 -> XtermSharp.Net.UnderlineStyle
+XtermSharp.Net.UnderlineStyle.Double = 2 -> XtermSharp.Net.UnderlineStyle
+XtermSharp.Net.UnderlineStyle.None = 0 -> XtermSharp.Net.UnderlineStyle
+XtermSharp.Net.UnderlineStyle.Single = 1 -> XtermSharp.Net.UnderlineStyle
 XtermSharp.Net.TerminalDiagnostics
 XtermSharp.Net.TerminalDiagnostics.EraseInDisplayCount.get -> long
 XtermSharp.Net.TerminalDiagnostics.EraseInLineCount.get -> long
