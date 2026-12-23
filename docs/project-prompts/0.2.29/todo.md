@@ -1,0 +1,28 @@
+# 0.2.29 - OSC 133 shell integration (todo)
+
+## Scope
+
+- Source work item: `20261221-1945-terminal-compatibility` (G9, scope extended 2026-12-23).
+- **This source work item is the only scope of this version. No unrelated fixes/features.**
+
+## Tasks
+
+- [x] T1 Record baseline evidence: no `133` OSC handler; unknown-OSC fallback; no per-line markers; host surface (events + `ITerminalDelegate`); reflow/alt-screen paths. - recorded in `plan.md` (T1 baseline).
+- [ ] T2 Marker model + public API: `[Flags]` marker enum (prompt start/command start/output start/command end), `BufferLine` storage + exit code, host-visible projection (prefer `BufferCell` or buffer-level query over adding members to `IBufferLine`), `Terminal` event, `PublicAPI.*.txt` updates.
+- [ ] T3 OSC 133 parsing in `ShellIntegrationOscExtensions.cs` (`A/B/C/D/P`, extra params, exit code rules) + normal-buffer-only guard.
+- [ ] T4 Reflow/resize survival semantics (marker stays on first split segment, never duplicated; scrollback trim keeps markers with lines).
+- [ ] T5 Tests `tests/XtermSharp.Net.Tests/Osc133ShellIntegrationTests.cs`: each marker, co-located A/B, D with/without/invalid exit code, malformed payloads (`OSC 133`, empty, unknown letter, huge), alt-screen ignore, reflow/scroll survival, event payload.
+- [ ] T6 Run verification on Windows and record exact outcomes.
+- [ ] T7 Run same verification on Debian Linux rig (`pwshdotnet@192.168.0.12`) and record exact outcomes.
+- [ ] T8 Record evidence in `plan.md`, commit per Tx, tag `v0.2.29` when final verification is green.
+
+## Verification
+
+- [ ] `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"` (Windows)
+- [ ] `dotnet test XtermSharp.Net.slnx -c Debug` (Windows)
+- [ ] Same relevant `dotnet test` verification on Debian Linux rig recorded
+
+## Notes / evidence
+
+- Baseline (2026-12-23): OSC handlers registered for 0/1/2/4/8/10/11/12/52/104/110/111/112 only; unknown OSCs hit `terminal.Error` fallback (ignored unless logging). `BufferLine` has no marker concept. `ITerminalDelegate` is a breaking-change interface; prefer additive events.
+- Decisions recorded in `plan.md` (per-line marker flags, additive event API, alt-screen ignore, exit-code rules, parameter handling, reflow semantics, malformed input).
