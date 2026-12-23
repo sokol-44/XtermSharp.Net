@@ -111,6 +111,7 @@ namespace XtermSharp.Net
             OscEnd,
             CsiDispatch,
             Param,
+            SubParam,
             Collect,
             EscDispatch,
             Clear,
@@ -257,11 +258,14 @@ namespace XtermSharp.Net
             table.Add(r(0x30, 0x3a), ParserState.CsiParam, ParserAction.Param, ParserState.CsiParam);
             table.Add(0x3b, ParserState.CsiParam, ParserAction.Param, ParserState.CsiParam);
             table.Add(r(0x40, 0x7f), ParserState.CsiParam, ParserAction.CsiDispatch, ParserState.Ground);
-            table.Add(new int[] { 0x3a, 0x3c, 0x3d, 0x3e, 0x3f }, ParserState.CsiParam, ParserAction.Ignore, ParserState.CsiIgnore);
+            table.Add(new int[] { 0x3c, 0x3d, 0x3e, 0x3f }, ParserState.CsiParam, ParserAction.Ignore, ParserState.CsiIgnore);
             table.Add(r(0x20, 0x40), ParserState.CsiIgnore, ParserAction.Ignore, ParserState.CsiIgnore);
             table.Add(0x7f, ParserState.CsiIgnore, ParserAction.Ignore, ParserState.CsiIgnore);
             table.Add(r(0x40, 0x7f), ParserState.CsiIgnore, ParserAction.Ignore, ParserState.Ground);
-            table.Add(0x3a, ParserState.CsiEntry, ParserAction.Ignore, ParserState.CsiIgnore);
+            // CsSshClient vendor edit (0.2.28): ':' starts a subparameter (SGR 4:x, 58:...)
+            // instead of discarding the whole CSI sequence.
+            table.Add(0x3a, ParserState.CsiEntry, ParserAction.SubParam, ParserState.CsiParam);
+            table.Add(0x3a, ParserState.CsiParam, ParserAction.SubParam, ParserState.CsiParam);
             table.Add(r(0x20, 0x30), ParserState.CsiEntry, ParserAction.Collect, ParserState.CsiIntermediate);
             table.Add(r(0x20, 0x30), ParserState.CsiIntermediate, ParserAction.Collect, ParserState.CsiIntermediate);
             table.Add(r(0x30, 0x40), ParserState.CsiIntermediate, ParserAction.Ignore, ParserState.CsiIgnore);
@@ -317,6 +321,13 @@ namespace XtermSharp.Net
         }
 
         public delegate void CsiHandler(int[] parameters, string collect);
+        /// <summary>
+        /// CSI handler that also receives subparameters (CSI ':' separated values).
+        /// <c>subParameters</c> is <c>null</c> when the sequence had no ':' at all;
+        /// otherwise it is aligned with <c>parameters</c> (null entry = no subparameters
+        /// for that parameter).
+        /// </summary>
+        public delegate void CsiHandlerEx(int[] parameters, int[][] subParameters, string collect);
         public delegate void OscHandler(string data);
         public delegate void EscHandler(string collect, int flag);
         public unsafe delegate void PrintHandler(byte* data, int start, int end);
@@ -324,6 +335,8 @@ namespace XtermSharp.Net
 
         // Handler lookup container
         public Dictionary<byte, List<CsiHandler>> CsiHandlers;
+        // Subparameter-aware CSI handlers (only for sequences that need ':' values).
+        Dictionary<byte, CsiHandlerEx> CsiHandlersEx;
         public Dictionary<int, List<OscHandler>> OscHandlers;
         public Dictionary<byte, ExecuteHandler> ExecuteHandlers;
         public Dictionary<string, EscHandler> EscHandlers;
@@ -348,6 +361,10 @@ namespace XtermSharp.Net
         // buffers over several parser calls
         string _osc;
         List<int> _pars;
+        // Subparameters per top-level parameter (CSI ':' separated values),
+        // aligned with _pars; a null entry means "no subparameters".
+        List<List<int>> _subPars;
+        bool _inSubParam;
         string _collect;
         unsafe PrintHandler printHandler = (data, start, end) => { };
         public Action PrintStateReset = () => { };
@@ -358,6 +375,7 @@ namespace XtermSharp.Net
         {
             table = BuildVt500TransitionTable();
             CsiHandlers = new Dictionary<byte, List<CsiHandler>>();
+            CsiHandlersEx = new Dictionary<byte, CsiHandlerEx>();
             OscHandlers = new Dictionary<int, List<OscHandler>>();
             ExecuteHandlers = new Dictionary<byte, ExecuteHandler>();
             EscHandlers = new Dictionary<string, EscHandler>();
@@ -367,6 +385,7 @@ namespace XtermSharp.Net
             currentState = initialState;
             _osc = "";
             _pars = new List<int> { 0 };
+            _subPars = new List<List<int>> { null };
             _collect = "";
             SetEscHandler("\\", EscHandlerFallback);
         }
@@ -374,6 +393,7 @@ namespace XtermSharp.Net
         public void Dispose()
         {
             CsiHandlers = null;
+            CsiHandlersEx = null;
             OscHandlers = null;
             ExecuteHandlers = null;
             EscHandlers = null;
@@ -434,6 +454,8 @@ namespace XtermSharp.Net
 
         public void SetCsiHandler(char flag, CsiHandler callback) => CsiHandlers[(byte)flag] = new List<CsiHandler>() { callback };
         public void ClearCsiHandler(byte flag) => CsiHandlers.Remove(flag);
+        public void SetCsiHandlerEx(char flag, CsiHandlerEx callback) => CsiHandlersEx[(byte)flag] = callback;
+        public void ClearCsiHandlerEx(byte flag) => CsiHandlersEx.Remove(flag);
         public void SetCsiHandlerFallback(Action<string, int[], int> fallback) => CsiHandlerFallback = fallback;
 
         class OscHandlerRemover : IDisposable
@@ -484,6 +506,9 @@ namespace XtermSharp.Net
             _osc = "";
             _pars.Clear();
             _pars.Add(0);
+            _subPars.Clear();
+            _subPars.Add(null);
+            _inSubParam = false;
             _collect = "";
             ActiveDcsHandler = null;
             PrintStateReset();
@@ -500,6 +525,8 @@ namespace XtermSharp.Net
             var osc = this._osc;
             var collect = this._collect;
             var pars = this._pars;
+            var subPars = this._subPars;
+            var inSubParam = this._inSubParam;
             var dcsHandler = ActiveDcsHandler;
 
             // process input string
@@ -535,7 +562,15 @@ namespace XtermSharp.Net
                 // shorcut for CSI params
                 if (currentState == ParserState.CsiParam && (code > 0x2f && code < 0x39))
                 {
-                    pars[pars.Count - 1] = pars[pars.Count - 1] * 10 + code - 48;
+                    if (inSubParam)
+                    {
+                        var subList = subPars[subPars.Count - 1];
+                        subList[subList.Count - 1] = subList[subList.Count - 1] * 10 + code - 48;
+                    }
+                    else
+                    {
+                        pars[pars.Count - 1] = pars[pars.Count - 1] * 10 + code - 48;
+                    }
                     continue;
                 }
 
@@ -573,6 +608,9 @@ namespace XtermSharp.Net
                             osc = "";
                             pars.Clear();
                             pars.Add(0);
+                            subPars.Clear();
+                            subPars.Add(null);
+                            inSubParam = false;
                             collect = "";
                         }
                         if (ExecuteHandlers.TryGetValue(code, out var callback))
@@ -641,24 +679,49 @@ namespace XtermSharp.Net
                         }
                         break;
                     case ParserAction.CsiDispatch:
-                        // Trigger CSI handler
-                        if (CsiHandlers.TryGetValue(code, out var csiHandlers))
                         {
-
-                            var jj = csiHandlers.Count - 1;
-                            for (; jj >= 0; jj--)
+                            // Trigger CSI handler
+                            var parameters = pars.ToArray();
+                            var subParameters = BuildSubParameters(subPars);
+                            var handled = false;
+                            if (CsiHandlers.TryGetValue(code, out var csiHandlers))
                             {
-                                csiHandlers[jj](pars.ToArray(), collect);
+
+                                var jj = csiHandlers.Count - 1;
+                                for (; jj >= 0; jj--)
+                                {
+                                    csiHandlers[jj](parameters, collect);
+                                }
+                                handled = true;
                             }
+                            if (CsiHandlersEx.TryGetValue(code, out var csiExHandler))
+                            {
+                                csiExHandler(parameters, subParameters, collect);
+                                handled = true;
+                            }
+                            if (!handled)
+                                CsiHandlerFallback(collect, parameters, code);
+                            break;
+                        }
+                    case ParserAction.Param:
+                        if (code == 0x3b) // ';' - next parameter
+                        {
+                            pars.Add(0);
+                            subPars.Add(null);
+                            inSubParam = false;
+                        }
+                        else if (inSubParam)
+                        {
+                            var subList = subPars[subPars.Count - 1];
+                            subList[subList.Count - 1] = subList[subList.Count - 1] * 10 + code - 48;
                         }
                         else
-                            CsiHandlerFallback(collect, pars.ToArray(), code);
-                        break;
-                    case ParserAction.Param:
-                        if (code == 0x3b)
-                            pars.Add(0);
-                        else
                             pars[pars.Count - 1] = pars[pars.Count - 1] * 10 + code - 48;
+                        break;
+                    case ParserAction.SubParam:
+                        // ':' - start a subparameter of the current parameter.
+                        inSubParam = true;
+                        (subPars[subPars.Count - 1] ??= new List<int>()).Add(0);
                         break;
                     case ParserAction.Collect:
                         // AUDIT: make collect a ustring
@@ -679,6 +742,9 @@ namespace XtermSharp.Net
                         osc = "";
                         pars.Clear();
                         pars.Add(0);
+                        subPars.Clear();
+                        subPars.Add(null);
+                        inSubParam = false;
                         collect = "";
                         dcs = -1;
                         // CsSshClient vendor edit (0.1.5 fuzz finding): ESC
@@ -724,6 +790,9 @@ namespace XtermSharp.Net
                         osc = "";
                         pars.Clear();
                         pars.Add(0);
+                        subPars.Clear();
+                        subPars.Add(null);
+                        inSubParam = false;
                         collect = "";
                         dcs = -1;
                         PrintStateReset();
@@ -826,6 +895,9 @@ namespace XtermSharp.Net
                         osc = "";
                         pars.Clear();
                         pars.Add(0);
+                        subPars.Clear();
+                        subPars.Add(null);
+                        inSubParam = false;
                         collect = "";
                         dcs = -1;
                         PrintStateReset();
@@ -847,12 +919,31 @@ namespace XtermSharp.Net
             _osc = osc;
             _collect = collect;
             _pars = pars;
+            _subPars = subPars;
+            _inSubParam = inSubParam;
 
             // save active dcs handler reference
             ActiveDcsHandler = dcsHandler;
 
             // save state
             this.currentState = currentState;
+        }
+
+        /// <summary>
+        /// Flattens the per-parameter subparameter lists into an array aligned with the
+        /// top-level parameters. Returns <c>null</c> when the sequence had no ':' at all.
+        /// </summary>
+        static int[][] BuildSubParameters(List<List<int>> subPars)
+        {
+            int[][] result = null;
+            for (var i = 0; i < subPars.Count; i++)
+            {
+                if (subPars[i] == null)
+                    continue;
+                result ??= new int[subPars.Count][];
+                result[i] = subPars[i].ToArray();
+            }
+            return result;
         }
     }
 }

@@ -8,7 +8,7 @@
 ## Tasks
 
 - [x] T1 Record baseline evidence: current `4`/`24`-only behavior; `CSI 4:3 m` discarded by parser; renderer single 1px underline; packed `int` attribute layout. - recorded in `plan.md` (T1 baseline).
-- [ ] T2 Parser subparam support: collect CSI subparameters, expose to dispatch, add compatibility overload so the 45 existing `CsiHandler` registrations are untouched; tests prove `4:3` reaches SGR and non-SGR `:` sequences stay safe.
+- [x] T2 Parser subparam support: collect CSI subparameters, expose to dispatch, add compatibility overload so the 45 existing `CsiHandler` registrations are untouched; tests prove `4:3` reaches SGR and non-SGR `:` sequences stay safe. - `EscapeSequenceParser.cs`: `ParserAction.SubParam`, `CsiHandlerEx` delegate + `SetCsiHandlerEx`, `_subPars`/`_inSubParam` state (aligned with `_pars`, reset on clear paths). `CsiSubParamTests` 3 tests passing; conformance still 76/76.
 - [ ] T3 Attribute model: widen packed attribute to carry underline style + color (record struct size before/after); update all packing/unpacking sites, `CharData.DefaultAttr`, `BufferCell`, `PublicAPI.*.txt`.
 - [ ] T4 SGR handling: `4:0`-`4:5`, bare `4`, `21`, `24`, `58;5;n`, `58;2;r;g;b`, `59`, `0`; truncation guards; colon forms per plan decision 6.
 - [ ] T5 Renderer: single/double/curly/dotted/dashed + underline color in `SkiaTerminalRenderer`.
