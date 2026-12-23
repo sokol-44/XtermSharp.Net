@@ -99,3 +99,13 @@ Out of scope:
 
 - `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"`: **Passed 76/76, Failed 0** (net8.0 + net10.0).
 - `dotnet test XtermSharp.Net.slnx -c Debug`: **XtermSharp.Net.Tests Passed 153/153** (136 prior + 17 shell-integration tests), **Skia 16/16**, **Avalonia 122/122**, Failed 0 (net8.0 + net10.0 each).
+
+### T7 verification (Debian Linux rig, 2026-12-23)
+
+- Rig: `pwshdotnet@192.168.0.12` (Debian 13, .NET SDK 10.0.404), SSH via Windows OpenSSH agent; code at `bc6569a` transferred as git bundle and checked out as rig branch `verify-0.2.29` (rig restored to its prior detached HEAD `3920d67`, temp branch/bundle removed afterwards).
+- `dotnet test tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj -c Debug --filter "FullyQualifiedName~XtermEscapeSequenceTests.EscapeSequence_MatchesXterm"`: **Passed 76/76, Failed 0** (net8.0 + net10.0).
+- `dotnet test XtermSharp.Net.slnx -c Debug`: **XtermSharp.Net.Tests Passed 153/153**, **Skia 16/16**, **Avalonia 122/122**, Failed 0 (net8.0 + net10.0 each).
+
+### Completion
+
+- T1-T7 done; Windows + Debian Linux rig verification green. Lightweight tag `v0.2.29` created on the final verified commit.
