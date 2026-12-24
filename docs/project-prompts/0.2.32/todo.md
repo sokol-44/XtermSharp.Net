@@ -18,10 +18,11 @@
   - [x] Add tests for allowed/blocked hyperlink values.
   - Note: IsAllowedHyperlinkUri allows only absolute http/https; tests cover allow/reject/clear/malformed.
 
-- [ ] **T3** Logging and hygiene
-  - [ ] Harden unknown-OSC diagnostic logging to avoid raw hostile payload dump (log id/length only).
-  - [ ] Add `SecureString` ban (and keep existing narrow bans) in `BannedSymbols.txt` with justification.
-  - [ ] Add key-material ignore patterns to `.gitignore`.
+- [x] **T3** Logging and hygiene
+  - [x] Harden unknown-OSC diagnostic logging to avoid raw hostile payload dump (log id/length only).
+  - [x] Add `SecureString` ban (and keep existing narrow bans) in `BannedSymbols.txt` with justification.
+  - [x] Add key-material ignore patterns to `.gitignore`.
+  - Note: unknown OSC diagnostics log payload length only; BannedSymbols + .gitignore updated.
 
 - [ ] **T4** Security gate wiring
   - [ ] Add `check-security` command in `tools/dev.ps1` (runs audit; gitleaks/OSV optional/skip when absent) and document usage.
@@ -38,5 +39,6 @@
 
 - Do not flip `AllowOsc52Read` default silently; record decision.
 - Do not claim impossible managed-runtime guarantees.
+
 
 

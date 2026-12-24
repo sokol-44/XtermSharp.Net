@@ -1,3 +1,4 @@
 # Banned APIs for XtermSharp.Net (repo-appropriate, narrow).
 # Format: https://github.com/dotnet/roslyn-analyzers/blob/main/src/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md
 M:System.Environment.GetEnvironmentVariables;Do not dump unfiltered environment variables into logs or diagnostics.
+T:System.Security.SecureString;Do not use SecureString (DE0001; unencrypted on modern .NET). Use explicit secret-handling boundaries.

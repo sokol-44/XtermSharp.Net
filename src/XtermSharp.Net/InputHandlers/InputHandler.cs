@@ -55,7 +55,7 @@ namespace XtermSharp.Net
 			});
 			parser.SetOscHandlerFallback((int identifier, string data) =>
 			{
-				terminal.Error("Unknown OSC code", identifier, data);
+				terminal.Error("Unknown OSC code (payload omitted)", identifier, data == null ? 0 : data.Length);
 			});
 
 			// Print handler
