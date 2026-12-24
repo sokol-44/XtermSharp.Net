@@ -62,3 +62,11 @@ Out of scope:
 ## Outcome / evidence
 
 - (filled during execution)
+
+## Outcome / evidence
+
+- T1: threat model (`docs/security/threat-model.md`) and checklist findings (`docs/project-prompts/0.2.32/security-checklist-findings.md`).
+- T2: OSC 8 hyperlinks restricted to absolute http/https (`IsAllowedHyperlinkUri`); tests added (`OscHyperlinkTests`, 9/9 net8.0+net10.0).
+- T3: unknown OSC diagnostics omit raw payload (length only); `SecureString` banned; .gitignore key-material patterns added.
+- T4: `tools/dev.ps1 check-security` command added (audit alias; optional gitleaks/osv skip when absent).
+- T5: `dev.ps1 check` PASS (`tools/.analysis/check/20261224-145348-check/check.log`, lint/build/format/analyze/test=0). `dev.ps1 audit` PASS (`tools/.analysis/audit/20261224-144235-audit/audit.log`, vuln exits 0, gitleaks/osv SKIP). Changelog updated. Tag `v0.2.32` on last task commit.

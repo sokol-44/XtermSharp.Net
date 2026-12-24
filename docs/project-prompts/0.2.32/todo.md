@@ -29,17 +29,19 @@
   - [x] Confirm `audit` behavior remains intact.
   - Note: check-security aliases audit; -List verified.
 
-- [ ] **T5** Verification and release
-  - [ ] Run `pwsh -NoProfile -File tools/dev.ps1 check` PASS.
-  - [ ] Run `pwsh -NoProfile -File tools/dev.ps1 audit` / `check-security` and record results (or SKIPs).
-  - [ ] Run `dotnet test XtermSharp.Net.slnx -c Debug` PASS (covered by check) / record evidence.
-  - [ ] Update `CHANGELOG.md` and any needed docs.
-  - [ ] Tag `v0.2.32` on the last task commit after green verification.
+- [x] **T5** Verification and release
+  - [x] Run `pwsh -NoProfile -File tools/dev.ps1 check` PASS.
+  - [x] Run `pwsh -NoProfile -File tools/dev.ps1 audit` / `check-security` and record results (or SKIPs).
+  - [x] Run `dotnet test XtermSharp.Net.slnx -c Debug` PASS (covered by check) / record evidence.
+  - [x] Update `CHANGELOG.md` and any needed docs.
+  - [x] Tag `v0.2.32` on the last task commit after green verification.
+  - Evidence: `docs/project-prompts/0.2.32/verification-evidence.md`.
 
 ## Notes
 
 - Do not flip `AllowOsc52Read` default silently; record decision.
 - Do not claim impossible managed-runtime guarantees.
+
 
 
 

@@ -9,6 +9,14 @@ changelog is curated per release.
 
 ## [Unreleased]
 
+### Security
+
+- Added `docs/security/threat-model.md` and 0.2.32 security checklist findings (trust boundaries, STRIDE, residual risks).
+- OSC 8 hyperlinks now accept only absolute `http`/`https` URIs; unsafe/malformed schemes are rejected (defense-in-depth; library does not launch URIs).
+- Unknown OSC diagnostics no longer include raw payload content when `EnableLogging` is enabled (payload length only).
+- Added `System.Security.SecureString` to `BannedSymbols.txt` and key-material ignore patterns to `.gitignore`.
+- Added `tools/dev.ps1 check-security` (NuGet vulnerability audit + optional gitleaks/OSV, skip when absent).
+
 ### Added
 
 - `XtermSharp.Net.Avalonia` now ships the four terminal faces as Avalonia
