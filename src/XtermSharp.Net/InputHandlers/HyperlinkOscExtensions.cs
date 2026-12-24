@@ -15,7 +15,20 @@ namespace XtermSharp.Net
 			else uri = (idx + 1 < data.Length) ? data.Substring(idx + 1) : string.Empty;
 			// trim trailing ST leftovers already stripped by parser.
 			if (uri.Length > 2048) uri = uri.Substring(0, 2048);
-			terminal.CurrentHyperlink = string.IsNullOrEmpty(uri) ? null : uri;
+			terminal.CurrentHyperlink = IsAllowedHyperlinkUri(uri) ? uri : null;
+		}
+
+		/// <summary>
+		/// 0.2.32: defense-in-depth URI allowlist. Only absolute http/https hyperlinks are exposed.
+		/// Rejects malformed/unsafe schemes (javascript:, data:, file:, etc.) and empty values.
+		/// </summary>
+		internal static bool IsAllowedHyperlinkUri(string uri)
+		{
+			if (string.IsNullOrEmpty(uri))
+				return false;
+			if (!Uri.TryCreate(uri, UriKind.Absolute, out var parsed))
+				return false;
+			return parsed.Scheme == Uri.UriSchemeHttps || parsed.Scheme == Uri.UriSchemeHttp;
 		}
 	}
 }

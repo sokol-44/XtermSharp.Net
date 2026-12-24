@@ -13,9 +13,10 @@
   - [x] Confirm no secrets/dumps/terminal payloads in docs.
   - Note: threat model + checklist findings recorded (F-001..F-011). No secrets/payloads included.
 
-- [ ] **T2** OSC 8 hyperlink hardening
-  - [ ] Validate OSC 8 URI scheme/shape before storing (`http`/`https` only; reject malformed/unsafe/oversized).
-  - [ ] Add tests for allowed/blocked hyperlink values.
+- [x] **T2** OSC 8 hyperlink hardening
+  - [x] Validate OSC 8 URI scheme/shape before storing (`http`/`https` only; reject malformed/unsafe/oversized).
+  - [x] Add tests for allowed/blocked hyperlink values.
+  - Note: IsAllowedHyperlinkUri allows only absolute http/https; tests cover allow/reject/clear/malformed.
 
 - [ ] **T3** Logging and hygiene
   - [ ] Harden unknown-OSC diagnostic logging to avoid raw hostile payload dump (log id/length only).
@@ -37,4 +38,5 @@
 
 - Do not flip `AllowOsc52Read` default silently; record decision.
 - Do not claim impossible managed-runtime guarantees.
+
 
