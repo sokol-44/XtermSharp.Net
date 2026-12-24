@@ -24,9 +24,10 @@
   - [x] Add key-material ignore patterns to `.gitignore`.
   - Note: unknown OSC diagnostics log payload length only; BannedSymbols + .gitignore updated.
 
-- [ ] **T4** Security gate wiring
-  - [ ] Add `check-security` command in `tools/dev.ps1` (runs audit; gitleaks/OSV optional/skip when absent) and document usage.
-  - [ ] Confirm `audit` behavior remains intact.
+- [x] **T4** Security gate wiring
+  - [x] Add `check-security` command in `tools/dev.ps1` (runs audit; gitleaks/OSV optional/skip when absent) and document usage.
+  - [x] Confirm `audit` behavior remains intact.
+  - Note: check-security aliases audit; -List verified.
 
 - [ ] **T5** Verification and release
   - [ ] Run `pwsh -NoProfile -File tools/dev.ps1 check` PASS.
@@ -39,6 +40,7 @@
 
 - Do not flip `AllowOsc52Read` default silently; record decision.
 - Do not claim impossible managed-runtime guarantees.
+
 
 
 

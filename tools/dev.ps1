@@ -36,15 +36,16 @@ try {
     }
 
     function Show-Help {
-        Write-Output 'dev.ps1 commands: build test format analyze lint audit check'
+        Write-Output 'dev.ps1 commands: build test format analyze lint audit check-security check'
         Write-Output 'Usage: pwsh -File tools/dev.ps1 <command> [options]'
-        Write-Output '  build   -Config Debug|Release'
-        Write-Output '  test    -Config Debug|Release'
-        Write-Output '  format  -Severity info|warn|error'
-        Write-Output '  analyze -AnalyzeMode Gate|Triage'
-        Write-Output '  lint    [-List]'
-        Write-Output '  audit   [-List]'
-        Write-Output '  check   runs lint,build,format,analyze,test (audit separate/optional)'
+        Write-Output '  build          -Config Debug|Release'
+        Write-Output '  test           -Config Debug|Release'
+        Write-Output '  format         -Severity info|warn|error'
+        Write-Output '  analyze        -AnalyzeMode Gate|Triage'
+        Write-Output '  lint           [-List]'
+        Write-Output '  audit          [-List] (NuGet vulnerable + optional gitleaks/osv; skip when absent)'
+        Write-Output '  check-security [-List] (alias of audit; security gate)'
+        Write-Output '  check          runs lint,build,format,analyze,test (audit/check-security separate)'
     }
 
     function Invoke-Build {
@@ -241,8 +242,9 @@ try {
         'format'  { Invoke-Format }
         'analyze' { Invoke-Analyze }
         'lint'    { Invoke-Lint }
-        'audit'   { Invoke-Audit }
-        'check'   { Invoke-Check }
+        'audit'          { Invoke-Audit }
+        'check-security' { Invoke-Audit }
+        'check'          { Invoke-Check }
         default   { Write-Output "Unknown command '$Command'"; Show-Help; exit 2 }
     }
 }
