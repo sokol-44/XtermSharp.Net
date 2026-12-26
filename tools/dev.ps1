@@ -19,6 +19,8 @@ Push-Location $repoRoot
 try {
     $analysisRoot = Join-Path $repoRoot 'tools/.analysis'
     $solution = Join-Path $repoRoot 'XtermSharp.Net.slnx'
+    # Standalone SharpFuzz harness: deliberately outside the solution, formatted explicitly.
+    $fuzzProject = Join-Path $repoRoot 'tools/XtermSharp.Net.Fuzz/XtermSharp.Net.Fuzz.csproj'
 
     function Stamp { (Get-Date).ToString('yyyyMMdd-HHmmss') }
     function Initialize-Directory([string]$Path) { if (-not (Test-Path -LiteralPath $Path)) { New-Item -ItemType Directory -Force -Path $Path | Out-Null } }
@@ -76,6 +78,10 @@ try {
         # report json is written by dotnet format into run dir
         & dotnet format $solution --verify-no-changes --severity $Severity --report $runDir 2>&1 | Tee-Object -FilePath $log
         $code = $LASTEXITCODE
+        # The standalone Fuzz harness is not in the solution; verify its whitespace explicitly.
+        & dotnet format whitespace $fuzzProject --verify-no-changes 2>&1 | Tee-Object -FilePath $log -Append
+        $fuzzCode = $LASTEXITCODE
+        if ($fuzzCode -ne 0 -and $code -eq 0) { $code = $fuzzCode }
         $verdict = if ($code -eq 0) { 'PASS' } else { 'FAIL' }
         $reportFile = Get-ChildItem -LiteralPath $runDir -File -Filter '*report*.json' -ErrorAction SilentlyContinue | Select-Object -First 1
         $artifact = if ($reportFile) { $reportFile.FullName } else { $log }

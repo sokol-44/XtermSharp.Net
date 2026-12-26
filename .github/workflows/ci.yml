@@ -41,7 +41,10 @@ jobs:
 
       - name: Verify formatting (Linux only)
         if: runner.os == 'Linux'
-        run: dotnet format --verify-no-changes --no-restore
+        # The standalone Fuzz harness is outside the solution, so verify it explicitly.
+        run: |
+          dotnet format --verify-no-changes --no-restore
+          dotnet format whitespace tools/XtermSharp.Net.Fuzz/XtermSharp.Net.Fuzz.csproj --verify-no-changes
 
       - name: Build
         run: dotnet build XtermSharp.Net.slnx -c Release --no-restore
