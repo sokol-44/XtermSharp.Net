@@ -21,11 +21,11 @@ namespace XtermSharp.Net.Fuzz;
 /// </remarks>
 internal static class Program
 {
-	/// <summary>Runs the fuzz loop (or one replay file).</summary>
-	/// <returns>Always 0; crashes surface as exceptions inside the target.</returns>
-	private static int Main()
-	{
-		Fuzzer.LibFuzzer.Run(TerminalTarget.Run);
-		return 0;
-	}
+    /// <summary>Runs the fuzz loop (or one replay file).</summary>
+    /// <returns>Always 0; crashes surface as exceptions inside the target.</returns>
+    private static int Main()
+    {
+        Fuzzer.LibFuzzer.Run(TerminalTarget.Run);
+        return 0;
+    }
 }
