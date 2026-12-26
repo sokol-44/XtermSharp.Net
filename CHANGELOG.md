@@ -9,6 +9,11 @@ changelog is curated per release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the `Fuzz (nightly seed replay)` workflow build failure (`194` `IDE0055` formatting errors) by converting tab indentation to spaces in `tools/XtermSharp.Net.Fuzz/Program.cs` and `TerminalTarget.cs` (whitespace-only).
+- Extended the Linux CI formatting gate and `tools/dev.ps1 format` to explicitly verify the standalone Fuzz harness, which is outside `XtermSharp.Net.slnx`.
+
 ### Security
 
 - Added `docs/security/threat-model.md` and 0.2.32 security checklist findings (trust boundaries, STRIDE, residual risks).

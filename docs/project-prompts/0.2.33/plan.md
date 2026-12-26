@@ -94,5 +94,8 @@ Debian Linux rig (`pwshdotnet@192.168.0.12`): same Fuzz formatting check, Fuzz R
 
 ## Outcome / evidence
 
-- Baseline and root cause: `fuzz-failure-baseline.md`.
-- Execution verification results to be recorded in `verification-evidence.md` (created during T4).
+- T1 (`d219638`): baseline and root cause recorded in `fuzz-failure-baseline.md`.
+- T2 (`1e10f1d`): scoped `dotnet format whitespace` converted tabs to spaces in `Program.cs` and `TerminalTarget.cs` (219 insertions / 219 deletions, `git diff -w` empty).
+- T3 (`0868149`): `.github/workflows/ci.yml` and `tools/dev.ps1 format` now explicitly verify `tools/XtermSharp.Net.Fuzz/XtermSharp.Net.Fuzz.csproj` without adding it to the solution or changing `IDE0055` severity.
+- T4 (`f54f372`): Windows and Debian Linux rig verification passed — Fuzz Release build 0 warnings/errors, all 5 corpus seeds replayed, `dev.ps1 check` PASS, solution tests 162/162 + 16/16 + 122/122 on both TFMs. Evidence in `verification-evidence.md`.
+- Completion: all tasks T1–T5 done; lightweight tag `v0.2.33` created on the final verified commit; push to `origin/main` hands off to GitHub CI and the next nightly Fuzz run.
