@@ -1672,29 +1672,13 @@ namespace XtermSharp.Net
         /// </summary>
         public void InsertColumn(int columns)
         {
-            var buffer = ActiveBuffer;
-
-            if (buffer.Y < buffer.ScrollTop || buffer.Y > buffer.ScrollBottom)
-                return;
-            var left = MarginMode ? buffer.MarginLeft : 0;
-            var right = MarginMode ? buffer.MarginRight : buffer.Cols - 1;
-            if (buffer.X < left || buffer.X > right)
+            if (!TryGetScrollRegionBounds(out var buffer, out _, out var right))
                 return;
 
             // CsSshClient vendor edit (0.1.7 fuzz hardening): clamp X to the
             // current line width - after a DECCOLM shrink it can exceed the row.
             var x = Math.Min(buffer.X, buffer.Cols - 1);
-
-            var eraseAttr = EraseAttr();
-            for (int row = buffer.ScrollTop; row <= buffer.ScrollBottom; row++)
-            {
-                var line = buffer.Lines[row + buffer.YBase];
-                line.InsertCells(x, columns, right, new CharData(eraseAttr));
-                line.IsWrapped = false;
-            }
-
-            UpdateRange(buffer.ScrollTop);
-            UpdateRange(buffer.ScrollBottom);
+            ApplyScrollRegionCellOperation(x, columns, right, insert: true);
         }
 
         /// <summary>
@@ -1702,29 +1686,13 @@ namespace XtermSharp.Net
         /// </summary>
         public void DeleteColumn(int columns)
         {
-            var buffer = ActiveBuffer;
-
-            if (buffer.Y < buffer.ScrollTop || buffer.Y > buffer.ScrollBottom)
-                return;
-            var left = MarginMode ? buffer.MarginLeft : 0;
-            var right = MarginMode ? buffer.MarginRight : buffer.Cols - 1;
-            if (buffer.X < left || buffer.X > right)
+            if (!TryGetScrollRegionBounds(out var buffer, out _, out var right))
                 return;
 
             // CsSshClient vendor edit (0.1.7 fuzz hardening): clamp X to the
             // current line width - after a DECCOLM shrink it can exceed the row.
             var x = Math.Min(buffer.X, buffer.Cols - 1);
-
-            var eraseAttr = EraseAttr();
-            for (int row = buffer.ScrollTop; row <= buffer.ScrollBottom; row++)
-            {
-                var line = buffer.Lines[row + buffer.YBase];
-                line.DeleteCells(x, columns, right, new CharData(eraseAttr));
-                line.IsWrapped = false;
-            }
-
-            UpdateRange(buffer.ScrollTop);
-            UpdateRange(buffer.ScrollBottom);
+            ApplyScrollRegionCellOperation(x, columns, right, insert: false);
         }
 
         /// <summary>
@@ -1732,24 +1700,10 @@ namespace XtermSharp.Net
         /// </summary>
         internal void ScrollLeft(int columns)
         {
-            var buffer = ActiveBuffer;
-            if (buffer.Y < buffer.ScrollTop || buffer.Y > buffer.ScrollBottom)
-                return;
-            var left = MarginMode ? buffer.MarginLeft : 0;
-            var right = MarginMode ? buffer.MarginRight : buffer.Cols - 1;
-            if (buffer.X < left || buffer.X > right)
+            if (!TryGetScrollRegionBounds(out _, out var left, out var right))
                 return;
 
-            var eraseAttr = EraseAttr();
-            for (int row = buffer.ScrollTop; row <= buffer.ScrollBottom; row++)
-            {
-                var line = buffer.Lines[row + buffer.YBase];
-                line.DeleteCells(left, columns, right, new CharData(eraseAttr));
-                line.IsWrapped = false;
-            }
-
-            UpdateRange(buffer.ScrollTop);
-            UpdateRange(buffer.ScrollBottom);
+            ApplyScrollRegionCellOperation(left, columns, right, insert: false);
         }
 
         /// <summary>
@@ -1757,19 +1711,35 @@ namespace XtermSharp.Net
         /// </summary>
         internal void ScrollRight(int columns)
         {
-            var buffer = ActiveBuffer;
-            if (buffer.Y < buffer.ScrollTop || buffer.Y > buffer.ScrollBottom)
-                return;
-            var left = MarginMode ? buffer.MarginLeft : 0;
-            var right = MarginMode ? buffer.MarginRight : buffer.Cols - 1;
-            if (buffer.X < left || buffer.X > right)
+            if (!TryGetScrollRegionBounds(out _, out var left, out var right))
                 return;
 
+            ApplyScrollRegionCellOperation(left, columns, right, insert: true);
+        }
+
+        private bool TryGetScrollRegionBounds(out Buffer buffer, out int left, out int right)
+        {
+            buffer = ActiveBuffer;
+            left = MarginMode ? buffer.MarginLeft : 0;
+            right = MarginMode ? buffer.MarginRight : buffer.Cols - 1;
+            if (buffer.Y < buffer.ScrollTop || buffer.Y > buffer.ScrollBottom)
+                return false;
+            if (buffer.X < left || buffer.X > right)
+                return false;
+            return true;
+        }
+
+        private void ApplyScrollRegionCellOperation(int start, int count, int right, bool insert)
+        {
+            var buffer = ActiveBuffer;
             var eraseAttr = EraseAttr();
             for (int row = buffer.ScrollTop; row <= buffer.ScrollBottom; row++)
             {
                 var line = buffer.Lines[row + buffer.YBase];
-                line.InsertCells(left, columns, right, new CharData(eraseAttr));
+                if (insert)
+                    line.InsertCells(start, count, right, new CharData(eraseAttr));
+                else
+                    line.DeleteCells(start, count, right, new CharData(eraseAttr));
                 line.IsWrapped = false;
             }
 
