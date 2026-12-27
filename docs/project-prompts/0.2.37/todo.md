@@ -5,6 +5,7 @@ Scope rule: this source work item/slice is the only scope of this version (no un
 
 - [x] T1 Baseline + before lizard + confirm reflow tests.
 - [x] T2 Refactor ReflowNarrower/ReflowWider with small helper extraction (behavior-preserving).
-- [ ] T3 Full verification + docs/changelog/tag v0.2.37.
+- [x] T3 Full verification + docs/changelog/tag v0.2.37.
+
 
 

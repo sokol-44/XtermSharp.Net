@@ -17,4 +17,5 @@ Small, behavior-preserving decomposition of reflow strategy classes. Keep algori
 
 ## Outcome
 
-- TBD.
+- Completed (2026-12-27, XS-04 only). Extracted `ClearStaleCells` in `ReflowNarrower` and `CountTrailingEmptyWrappedLines` in `ReflowWider` (behavior-preserving, no algorithm changes). Build/tests PASS (300 passed net8.0+net10.0 across 3 projects, 0 failed). Lizard: ReflowNarrower.Reflow 172/39 -> 163/36, ReflowWider.GetLinesToRemove 91/21 -> 80/18.
+
