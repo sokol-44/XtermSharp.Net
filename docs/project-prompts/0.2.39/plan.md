@@ -17,4 +17,5 @@ Small, behavior-preserving decomposition in Skia renderer. Use existing Skia/Ava
 
 ## Outcome
 
-- TBD.
+- Completed (2026-12-27, XS-06 only). Extracted `DrawSearchHighlights` from `SkiaTerminalRenderer.Render` (behavior-preserving). Existing Skia/Avalonia tests passed as visual/behavior guard. Build/tests PASS (300 passed net8.0+net10.0 across 3 projects, 0 failed). Lizard: Render 97 NLOC / CCN 33 -> 85 / 30.
+
