@@ -1298,27 +1298,7 @@ namespace XtermSharp.Net
 						break;
 					}
 
-					buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
-					if (buffer.Y == buffer.ScrollBottom)
-					{
-						terminal.Scroll(isWrapped: true);
-					}
-					else if (buffer.Y >= buffer.Rows - 1)
-					{
-						// At screen bottom outside scroll region: keep Y.
-					}
-					else
-					{
-						buffer.Y++;
-						if (buffer.Y >= 0 && buffer.Y < buffer.Lines.Length)
-							buffer.Lines[buffer.Y].IsWrapped = true;
-					}
-
-					row = buffer.YBase + buffer.Y;
-					if (row < 0 || row >= buffer.Lines.Length)
-						break;
-					line = buffer.Lines[row];
-					if (line == null)
+					if (!TryWrapToNextLineForRepeat(buffer, ref line, ref row))
 						break;
 				}
 
@@ -1358,6 +1338,31 @@ namespace XtermSharp.Net
 			}
 
 			terminal.UpdateRange(buffer.Y);
+		}
+
+		private bool TryWrapToNextLineForRepeat(Buffer buffer, ref BufferLine line, ref int row)
+		{
+			buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
+			if (buffer.Y == buffer.ScrollBottom)
+			{
+				terminal.Scroll(isWrapped: true);
+			}
+			else if (buffer.Y >= buffer.Rows - 1)
+			{
+				// At screen bottom outside scroll region: keep Y.
+			}
+			else
+			{
+				buffer.Y++;
+				if (buffer.Y >= 0 && buffer.Y < buffer.Lines.Length)
+					buffer.Lines[buffer.Y].IsWrapped = true;
+			}
+
+			row = buffer.YBase + buffer.Y;
+			if (row < 0 || row >= buffer.Lines.Length)
+				return false;
+			line = buffer.Lines[row];
+			return line != null;
 		}
 
 		//
