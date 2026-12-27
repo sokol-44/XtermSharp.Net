@@ -18,7 +18,7 @@ namespace XtermSharp.Net
 	// The terminal's standard implementation of IInputHandler, this handles all
 	// input from the Parser.
 	// 
-	// Refer to http://invisible-island.net/xterm/ctlseqs/ctlseqs.html to understand
+	// Refer to http://invisible-island.net/xterm/ctlseqs/ctlseqs.html to understand // DevSkim: ignore DS137138 - documentation reference URL in comment
 	// each function's header comment.
 	// 
 	class InputHandler
@@ -1149,7 +1149,7 @@ namespace XtermSharp.Net
 		//     Ps = 3  -> Clear All.
 		// Potentially:
 		//   Ps = 2  -> Clear Stops on Line.
-		//   http://vt100.net/annarbor/aaa-ug/section6.html
+		//   http://vt100.net/annarbor/aaa-ug/section6.html // DevSkim: ignore DS137138 - documentation reference URL in comment
 		// 
 		void TabClear(int[] pars)
 		{

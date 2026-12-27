@@ -181,25 +181,82 @@ try {
         $runDir = Get-RunDirectory 'audit'
         if ($List) {
             Write-Output 'ENUM audit command=dotnet list package --vulnerable --include-transitive'
+            Write-Output 'ENUM audit primary=devskim analyze -I src (bad-security-choice patterns)'
+            Write-Output 'ENUM audit primary=semgrep scan --config p/csharp --metrics=off src (SAST)'
+            Write-Output 'ENUM audit primary=opengrep scan --config auto --taint-intrafile src (SAST)'
             Write-Output 'ENUM audit optional=gitleaks dir --source . --no-banner'
             Write-Output 'ENUM audit optional=osv-scanner --licenses="MIT,Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC" .'
             exit 0
         }
         $log = Join-Path $runDir 'audit.log'
-
         $failed = $false
 
+        # PRIMARY: DevSkim - bad security choices / insecure patterns in source.
+        $devskim = Get-Command devskim -ErrorAction SilentlyContinue
+        if ($devskim) {
+            $devskimReport = Join-Path $runDir 'devskim.sarif'
+            # DS176209/DS172412 are manual-review/noise in this codebase; keep actionable rules.
+            # Fonts manifest is font metadata (not secrets) - excluded to avoid DS173237 false positives.
+            & devskim analyze -I src -f sarif -O $devskimReport --ignore-rule-ids DS176209,DS172412 -g '**/bin/**,**/obj/**,**/.git/**,**/XtermSharp.Net.Fonts.Universal/font-manifest.json,**/XtermSharp.Net.Fonts.Universal/FontsInfo.cs' 2>&1 | Tee-Object -FilePath (Join-Path $runDir 'devskim.log') | Out-Null
+            "devskim_exit=$LASTEXITCODE" | Out-File -FilePath $log -Encoding utf8
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+        } else {
+            "devskim=SKIP(not installed)" | Out-File -FilePath $log -Encoding utf8
+        }
+
+        # PRIMARY: Semgrep SAST.
+        $semgrep = Get-Command semgrep -ErrorAction SilentlyContinue
+        if ($semgrep) {
+            $semgrepReport = Join-Path $runDir 'semgrep.json'
+            $semgrepConfig = if ($env:SEMGREP_CONFIG) { $env:SEMGREP_CONFIG } else { 'p/csharp' }
+            & semgrep scan --config $semgrepConfig --json --output $semgrepReport --metrics=off src 2>&1 | Tee-Object -FilePath (Join-Path $runDir 'semgrep.log') | Out-Null
+            $sgCode = $LASTEXITCODE
+            if ($sgCode -ne 0 -and -not (Test-Path -LiteralPath $semgrepReport)) {
+                "semgrep=WARN(exit $sgCode, no report; config/network unavailable)" | Out-File -FilePath $log -Append -Encoding utf8
+            } else {
+                "semgrep_exit=$sgCode" | Out-File -FilePath $log -Append -Encoding utf8
+                if ($sgCode -ne 0) { $failed = $true }
+            }
+        } else {
+            "semgrep=SKIP(not installed)" | Out-File -FilePath $log -Append -Encoding utf8
+        }
+
+        # PRIMARY: Opengrep SAST.
+        $opengrep = Get-Command opengrep -ErrorAction SilentlyContinue
+        if (-not $opengrep) {
+            $opengrepPath = 'D:\Users\msokolowski\.opengrep\cli\latest\opengrep.exe'
+            if (Test-Path -LiteralPath $opengrepPath) { $opengrep = Get-Item -LiteralPath $opengrepPath }
+        }
+        if ($opengrep) {
+            $opengrepReport = Join-Path $runDir 'opengrep.json'
+            $opengrepCmd = if ($opengrep -is [System.Management.Automation.CommandInfo]) { $opengrep.Source } else { $opengrep.FullName }
+            & $opengrepCmd scan --config auto --taint-intrafile --json --output $opengrepReport src 2>&1 | Tee-Object -FilePath (Join-Path $runDir 'opengrep.log') | Out-Null
+            $ogCode = $LASTEXITCODE
+            if ($ogCode -ne 0 -and -not (Test-Path -LiteralPath $opengrepReport)) {
+                "opengrep=WARN(exit $ogCode, no report; config/network unavailable)" | Out-File -FilePath $log -Append -Encoding utf8
+            } else {
+                "opengrep_exit=$ogCode" | Out-File -FilePath $log -Append -Encoding utf8
+                if ($ogCode -ne 0) { $failed = $true }
+            }
+        } else {
+            "opengrep=SKIP(not installed)" | Out-File -FilePath $log -Append -Encoding utf8
+        }
+
+        # SECONDARY: NuGet vulnerable packages.
         & dotnet list (Join-Path $repoRoot 'src/XtermSharp.Net/XtermSharp.Net.csproj') package --vulnerable --include-transitive 2>&1 | Tee-Object -FilePath (Join-Path $runDir 'vuln-core.log') | Out-Null
         $code1 = $LASTEXITCODE
         & dotnet list (Join-Path $repoRoot 'src/XtermSharp.Net.Avalonia/XtermSharp.Net.Avalonia.csproj') package --vulnerable --include-transitive 2>&1 | Tee-Object -FilePath (Join-Path $runDir 'vuln-avalonia.log') | Out-Null
         $code2 = $LASTEXITCODE
-        "nuget_vulnerable_core_exit=$code1" | Out-File -FilePath $log -Encoding utf8
+        "nuget_vulnerable_core_exit=$code1" | Out-File -FilePath $log -Append -Encoding utf8
         "nuget_vulnerable_avalonia_exit=$code2" | Out-File -FilePath $log -Append -Encoding utf8
         if ($code1 -ne 0 -or $code2 -ne 0) { $failed = $true }
 
         $gitleaks = Get-Command gitleaks -ErrorAction SilentlyContinue
         if ($gitleaks) {
-            & gitleaks dir --source . --no-banner 2>&1 | Tee-Object -FilePath (Join-Path $runDir 'gitleaks.log') | Out-Null
+            $gitleaksArgs = @('dir','.', '--no-banner', '--redact', '--report-path', (Join-Path $runDir 'gitleaks.json'), '--report-format', 'json', '--exit-code', '1')
+            $gitleaksConfig = Join-Path $repoRoot '.gitleaks.toml'
+            if (Test-Path -LiteralPath $gitleaksConfig) { $gitleaksArgs += @('--config', $gitleaksConfig) }
+            & gitleaks @gitleaksArgs 2>&1 | Tee-Object -FilePath (Join-Path $runDir 'gitleaks.log') | Out-Null
             "gitleaks_exit=$LASTEXITCODE" | Out-File -FilePath $log -Append -Encoding utf8
             if ($LASTEXITCODE -ne 0) { $failed = $true }
         } else {
