@@ -6,6 +6,12 @@ param(
     [string]$Config = 'Debug',
     [string]$Severity = 'warn',
     [string]$AnalyzeMode = 'Gate',
+    [string]$Path = 'src',
+    [int]$CcnThreshold = 15,
+    [int]$LengthThreshold = 80,
+    [int]$MaxCcn = 100,
+    [int]$MaxNloc = 450,
+    [double]$MaxDuplicateLinePercent = 7.0,
     [switch]$List,
     [switch]$Help,
     [Parameter(ValueFromRemainingArguments = $true)]
@@ -15,7 +21,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 # PSScriptAnalyzer: parameters are used by command functions.
-$null = $Config, $Severity, $AnalyzeMode, $List, $Rest
+$null = $Config, $Severity, $AnalyzeMode, $Path, $CcnThreshold, $LengthThreshold, $MaxCcn, $MaxNloc, $MaxDuplicateLinePercent, $List, $Rest
 
 # Sorted alphabetically by command name: single catalog for help and dispatch.
 $devCommands = @('analyze', 'audit', 'build', 'check', 'check-security', 'format', 'lint', 'quality-gate', 'quality-report', 'test')
@@ -27,34 +33,33 @@ $devCommandHelp = @{
     'check-security' = @('check-security [-List] (alias of audit; security gate)')
     'format'         = @('format         [-Severity info|warn|error]')
     'lint'           = @('lint           [-List]')
-    'quality-gate'   = @('quality-gate   fail when complexity/duplication budgets are exceeded')
-    'quality-report' = @('quality-report report-only lizard/jscpd hotspots and duplicates')
+    'quality-gate'   = @('quality-gate   [-Path src] [-MaxCcn 100] [-MaxNloc 450] [-MaxDuplicateLinePercent 7.0] (SKIP when lizard/jscpd missing)')
+    'quality-report' = @('quality-report [-Path src] [-CcnThreshold 15] [-LengthThreshold 80] (report-only; SKIP when lizard/jscpd missing)')
     'test'           = @('test           [-Config Debug|Release]')
 }
 
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+$script:RepoRoot = $repoRoot
 Push-Location $repoRoot
 try {
     $analysisRoot = Join-Path $repoRoot 'tools/.analysis'
+    $script:AnalysisRoot = $analysisRoot
     $solution = Join-Path $repoRoot 'XtermSharp.Net.slnx'
     # Standalone SharpFuzz harness: deliberately outside the solution, formatted explicitly.
     $fuzzProject = Join-Path $repoRoot 'tools/XtermSharp.Net.Fuzz/XtermSharp.Net.Fuzz.csproj'
 
-    function Stamp { (Get-Date).ToString('yyyyMMdd-HHmmss') }
-    function Initialize-Directory([string]$Path) { if (-not (Test-Path -LiteralPath $Path)) { New-Item -ItemType Directory -Force -Path $Path | Out-Null } }
-    function Write-Report([string]$Path, [string]$Content) { Initialize-Directory (Split-Path -Parent $Path); [System.IO.File]::WriteAllText($Path, $Content, [System.Text.UTF8Encoding]::new($false)) }
-    function Rel([string]$Path) { if ($Path.StartsWith($repoRoot, [StringComparison]::OrdinalIgnoreCase)) { return $Path.Substring($repoRoot.Length + 1).Replace('\','/') } return $Path }
-    function Get-RunDirectory([string]$Name) { $d = Join-Path $analysisRoot "$Name/$(Stamp)-$Name"; Initialize-Directory $d; return $d }
-    function Write-Summary([string]$Verdict, [int]$ExitCode, [string]$Artifact) {
-        Write-Output "VERDICT: $Verdict"
-        Write-Output "EXIT: $ExitCode"
-        Write-Output "ARTIFACT: $(Rel $Artifact)"
-    }
-    function Invoke-Native([string]$File, [string[]]$Arguments) {
-        & $File @Arguments
-        return $LASTEXITCODE
-    }
+    . (Join-Path $PSScriptRoot 'dev-lib/common.ps1')
+    . (Join-Path $PSScriptRoot 'dev-lib/quality-report.ps1')
+    . (Join-Path $PSScriptRoot 'dev-lib/quality-gate.ps1')
+
+    # Expose quality switches for dot-sourced command modules.
+    $script:QualityPath = $Path
+    $script:CcnThreshold = $CcnThreshold
+    $script:LengthThreshold = $LengthThreshold
+    $script:MaxCcn = $MaxCcn
+    $script:MaxNloc = $MaxNloc
+    $script:MaxDuplicateLinePercent = $MaxDuplicateLinePercent
 
     function Show-Help([string]$Key = 'general') {
         if ($Key -ne 'general') {
@@ -319,13 +324,11 @@ try {
     }
 
     function Invoke-QualityReport {
-        & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'quality-report.ps1')
-        exit $LASTEXITCODE
+        Invoke-DevQualityReport
     }
 
     function Invoke-QualityGate {
-        & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'quality-gate.ps1')
-        exit $LASTEXITCODE
+        Invoke-DevQualityGate
     }
 
     # Help wins over dispatch: '<cmd> help', 'help [<cmd>]', '-Help' never leak

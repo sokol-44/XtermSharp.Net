@@ -6,10 +6,10 @@ Scope rule: this source work item is the only scope of this version (no unrelate
 
 Decisions locked: D1-A (`0.2.42`), D2-A (in-process `dev-lib/` modules), D3-A (sorted `$devCommands` + per-command help), D4-B (soft-fail quality steps in `check`), D5-A (defer Linux parity collector).
 
-Status: in progress (T1-T2 complete).
+Status: in progress (T1-T3 complete).
 
 - [x] T1 Baseline + version docs (confirm `0.2.41` baseline green; spec/plan/todo/decision log, resolve D1-D5).
 - [x] T2 Introduce single alphabetically sorted `$devCommands` catalog in `tools/dev.ps1`, derive `Show-Help` and add `<command> help` while preserving command behavior/errors.
-- [ ] T3 Move `tools/quality-report.ps1` and `tools/quality-gate.ps1` into `tools/dev-lib/` as `dev.ps1` command modules; wire switches, populate `tools/dev-lib/common.ps1`, retire root-level scripts, update `docs/development/quality-guardrails.md`.
+- [x] T3 Move `tools/quality-report.ps1` and `tools/quality-gate.ps1` into `tools/dev-lib/` as `dev.ps1` command modules; wire switches, populate `tools/dev-lib/common.ps1`, retire root-level scripts, update `docs/development/quality-guardrails.md`.
 - [ ] T4 Wire `quality-report` and `quality-gate` into `dev.ps1 check` with soft-fail when `lizard`/`jscpd` are unavailable; real budget violations still fail.
 - [ ] T5 Full verification, update `CHANGELOG.md` / check `AGENTS.md` + `.devin/wiki.json`, record outcomes, commit and tag `v0.2.42`.
