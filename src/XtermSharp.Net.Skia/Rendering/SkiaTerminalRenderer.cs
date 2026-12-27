@@ -130,20 +130,7 @@ public sealed class SkiaTerminalRenderer : IDisposable
             }
 
             // Pass 1.5: search highlights.
-            for (var mi = 0; mi < highlights.Count; mi++)
-            {
-                foreach (var (hRow, hStart, hEnd) in highlights[mi])
-                {
-                    if (hRow != lineIndex)
-                    {
-                        continue;
-                    }
-
-                    var c = mi == currentMatchIndex ? snapshot.SearchCurrentColor : snapshot.SearchMatchColor;
-                    _fillPaint.Color = c.WithAlpha(140);
-                    canvas.DrawRect(hStart * cw, y, (hEnd - hStart) * cw, ch, _fillPaint);
-                }
-            }
+            DrawSearchHighlights(canvas, snapshot, highlights, currentMatchIndex, lineIndex, y, cw, ch);
 
             // Pass 2: glyphs.
             var textStart = 0;
@@ -187,6 +174,32 @@ public sealed class SkiaTerminalRenderer : IDisposable
 
         // Pass 3: cursor.
         DrawCursor(canvas, terminal, buffer, cols, rows, colors, snapshot.BlinkOn);
+    }
+
+    private void DrawSearchHighlights(
+        SKCanvas canvas,
+        TerminalRenderSnapshot snapshot,
+        IReadOnlyList<IReadOnlyList<(int Row, int StartCol, int EndCol)>> highlights,
+        int currentMatchIndex,
+        int lineIndex,
+        float y,
+        float cw,
+        float ch)
+    {
+        for (var mi = 0; mi < highlights.Count; mi++)
+        {
+            foreach (var (hRow, hStart, hEnd) in highlights[mi])
+            {
+                if (hRow != lineIndex)
+                {
+                    continue;
+                }
+
+                var c = mi == currentMatchIndex ? snapshot.SearchCurrentColor : snapshot.SearchMatchColor;
+                _fillPaint.Color = c.WithAlpha(140);
+                canvas.DrawRect(hStart * cw, y, (hEnd - hStart) * cw, ch, _fillPaint);
+            }
+        }
     }
 
     private void DrawGlyphRun(SKCanvas canvas, List<RuneCell> chars, int startCol, float y, long attribute, TerminalColorContext colors, bool blinkOn)
