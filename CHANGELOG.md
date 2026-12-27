@@ -17,6 +17,7 @@ changelog is curated per release.
 - XS-04 (0.2.37, refactor-only): extracted `ClearStaleCells` (ReflowNarrower) and `CountTrailingEmptyWrappedLines` (ReflowWider) as small behavior-preserving helpers (no algorithm changes).
 - XS-05 (0.2.38, refactor-only): extracted `TryAccumulateCsiParamDigit` from `EscapeSequenceParser.Parse` as one tiny behavior-preserving helper (no parser state-machine/table changes).
 - XS-06 (0.2.39, refactor-only): extracted `DrawSearchHighlights` from `SkiaTerminalRenderer.Render` (behavior-preserving; existing Skia/Avalonia tests used as visual guard).
+- 0.2.40 guardrails (no product behavior change): added `tools/quality-report.ps1` and `tools/quality-gate.ps1` (lizard/jscpd complexity+duplication budget gate), wired `quality-report`/`quality-gate` into `tools/dev.ps1`, and documented guardrails in `docs/development/quality-guardrails.md`.
 
 ### Fixed
 
@@ -104,6 +105,7 @@ lineage described in `NOTICE`.
 
 [Unreleased]: https://github.com/sokol-44/XtermSharp.Net/commits/main
 [0.1.0]: https://github.com/sokol-44/XtermSharp.Net/releases/tag/v0.1.0
+
 
 
 

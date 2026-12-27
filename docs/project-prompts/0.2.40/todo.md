@@ -5,6 +5,7 @@ Scope rule: this source work item/slice is the only scope of this version (no un
 
 - [x] T1 Baseline + version docs.
 - [x] T2 Add quality-report/quality-gate scripts and dev.ps1 wiring.
-- [ ] T3 Docs + full verification + changelog/tag v0.2.40.
+- [x] T3 Docs + full verification + changelog/tag v0.2.40.
+
 
 
