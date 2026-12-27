@@ -1,17 +1,36 @@
 param(
     [Parameter(Position = 0)]
     [string]$Command = '',
+    [Parameter(Position = 1)]
+    [string]$SubTarget = '',
     [string]$Config = 'Debug',
     [string]$Severity = 'warn',
     [string]$AnalyzeMode = 'Gate',
     [switch]$List,
-    [switch]$Help
+    [switch]$Help,
+    [Parameter(ValueFromRemainingArguments = $true)]
+    [string[]]$Rest = @()
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 # PSScriptAnalyzer: parameters are used by command functions.
-$null = $Config, $Severity, $AnalyzeMode, $List
+$null = $Config, $Severity, $AnalyzeMode, $List, $Rest
+
+# Sorted alphabetically by command name: single catalog for help and dispatch.
+$devCommands = @('analyze', 'audit', 'build', 'check', 'check-security', 'format', 'lint', 'quality-gate', 'quality-report', 'test')
+$devCommandHelp = @{
+    'analyze'        = @('analyze        [-AnalyzeMode Gate|Triage]')
+    'audit'          = @('audit          [-List] (NuGet vulnerable + optional gitleaks/osv; skip when absent)')
+    'build'          = @('build          [-Config Debug|Release]')
+    'check'          = @('check          runs lint,build,format,analyze,test (audit/check-security/quality-gate separate)')
+    'check-security' = @('check-security [-List] (alias of audit; security gate)')
+    'format'         = @('format         [-Severity info|warn|error]')
+    'lint'           = @('lint           [-List]')
+    'quality-gate'   = @('quality-gate   fail when complexity/duplication budgets are exceeded')
+    'quality-report' = @('quality-report report-only lizard/jscpd hotspots and duplicates')
+    'test'           = @('test           [-Config Debug|Release]')
+}
 
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -37,19 +56,18 @@ try {
         return $LASTEXITCODE
     }
 
-    function Show-Help {
-        Write-Output 'dev.ps1 commands: build test format analyze lint audit check-security quality-report quality-gate check'
+    function Show-Help([string]$Key = 'general') {
+        if ($Key -ne 'general') {
+            Write-Output "dev.ps1 help: $Key"
+            Write-Output 'Usage: pwsh -File tools/dev.ps1 <command> [options]'
+            foreach ($line in $devCommandHelp[$Key]) { Write-Output "  $line" }
+            return
+        }
+        Write-Output "dev.ps1 commands: $($devCommands -join ' ')"
         Write-Output 'Usage: pwsh -File tools/dev.ps1 <command> [options]'
-        Write-Output '  build          -Config Debug|Release'
-        Write-Output '  test           -Config Debug|Release'
-        Write-Output '  format         -Severity info|warn|error'
-        Write-Output '  analyze        -AnalyzeMode Gate|Triage'
-        Write-Output '  lint           [-List]'
-        Write-Output '  audit          [-List] (NuGet vulnerable + optional gitleaks/osv; skip when absent)'
-        Write-Output '  check-security [-List] (alias of audit; security gate)'
-        Write-Output '  quality-report report-only lizard/jscpd hotspots and duplicates'
-        Write-Output '  quality-gate   fail when complexity/duplication budgets are exceeded'
-        Write-Output '  check          runs lint,build,format,analyze,test (audit/check-security/quality-gate separate)'
+        foreach ($name in $devCommands) {
+            foreach ($line in $devCommandHelp[$name]) { Write-Output "  $line" }
+        }
     }
 
     function Invoke-Build {
@@ -310,7 +328,32 @@ try {
         exit $LASTEXITCODE
     }
 
-    if ($Help -or $Command -eq '' -or $Command -eq 'help') { Show-Help; exit 0 }
+    # Help wins over dispatch: '<cmd> help', 'help [<cmd>]', '-Help' never leak
+    # the literal 'help' into a command body.
+    if ($Help -or $Command -eq 'help' -or ($Command -eq '' -and $SubTarget -eq 'help')) {
+        $key = if ($Command -in $devCommands) { $Command }
+               elseif ($Command -eq 'help' -and $SubTarget -in $devCommands) { $SubTarget }
+               else { 'general' }
+        Show-Help $key
+        exit 0
+    }
+    if ($Command -eq '') { Show-Help; exit 0 }
+    if ($SubTarget -eq 'help' -and $Command -in $devCommands) { Show-Help $Command; exit 0 }
+    if ($Rest.Count -gt 0) {
+        $bad = @($Rest | Where-Object { $_ -like '-*' } | Select-Object -First 1)
+        $detail = if ($bad.Count -gt 0) { "unknown switch '$($bad[0])'" }
+                  else { "unexpected argument '$($Rest[0])'" }
+        Write-Output "ERROR: $detail; run '$Command help' for valid arguments"
+        exit 2
+    }
+    if ($SubTarget -ne '') {
+        Write-Output "ERROR: unexpected argument '$SubTarget' for command '$Command'; run '$Command help' for valid arguments"
+        exit 2
+    }
+    if ($Command -notin $devCommands) {
+        Write-Output "Unknown command '$Command'. valid: $($devCommands -join ' ')"
+        exit 2
+    }
     switch ($Command.ToLowerInvariant()) {
         'build'          { Invoke-Build }
         'test'           { Invoke-Test }
@@ -322,7 +365,7 @@ try {
         'quality-report' { Invoke-QualityReport }
         'quality-gate'   { Invoke-QualityGate }
         'check'          { Invoke-Check }
-        default          { Write-Output "Unknown command '$Command'"; Show-Help; exit 2 }
+        default          { Write-Output "Unknown command '$Command'. valid: $($devCommands -join ' ')"; exit 2 }
     }
 }
 finally {
