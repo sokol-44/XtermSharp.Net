@@ -38,7 +38,7 @@ try {
     }
 
     function Show-Help {
-        Write-Output 'dev.ps1 commands: build test format analyze lint audit check-security check'
+        Write-Output 'dev.ps1 commands: build test format analyze lint audit check-security quality-report quality-gate check'
         Write-Output 'Usage: pwsh -File tools/dev.ps1 <command> [options]'
         Write-Output '  build          -Config Debug|Release'
         Write-Output '  test           -Config Debug|Release'
@@ -47,7 +47,9 @@ try {
         Write-Output '  lint           [-List]'
         Write-Output '  audit          [-List] (NuGet vulnerable + optional gitleaks/osv; skip when absent)'
         Write-Output '  check-security [-List] (alias of audit; security gate)'
-        Write-Output '  check          runs lint,build,format,analyze,test (audit/check-security separate)'
+        Write-Output '  quality-report report-only lizard/jscpd hotspots and duplicates'
+        Write-Output '  quality-gate   fail when complexity/duplication budgets are exceeded'
+        Write-Output '  check          runs lint,build,format,analyze,test (audit/check-security/quality-gate separate)'
     }
 
     function Invoke-Build {
@@ -241,17 +243,29 @@ try {
         exit $overall
     }
 
+    function Invoke-QualityReport {
+        & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'quality-report.ps1')
+        exit $LASTEXITCODE
+    }
+
+    function Invoke-QualityGate {
+        & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'quality-gate.ps1')
+        exit $LASTEXITCODE
+    }
+
     if ($Help -or $Command -eq '' -or $Command -eq 'help') { Show-Help; exit 0 }
     switch ($Command.ToLowerInvariant()) {
-        'build'   { Invoke-Build }
-        'test'    { Invoke-Test }
-        'format'  { Invoke-Format }
-        'analyze' { Invoke-Analyze }
-        'lint'    { Invoke-Lint }
+        'build'          { Invoke-Build }
+        'test'           { Invoke-Test }
+        'format'         { Invoke-Format }
+        'analyze'        { Invoke-Analyze }
+        'lint'           { Invoke-Lint }
         'audit'          { Invoke-Audit }
         'check-security' { Invoke-Audit }
+        'quality-report' { Invoke-QualityReport }
+        'quality-gate'   { Invoke-QualityGate }
         'check'          { Invoke-Check }
-        default   { Write-Output "Unknown command '$Command'"; Show-Help; exit 2 }
+        default          { Write-Output "Unknown command '$Command'"; Show-Help; exit 2 }
     }
 }
 finally {
