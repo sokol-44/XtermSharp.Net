@@ -17,4 +17,5 @@ Small behavior-preserving cleanup in `Terminal.cs`: extract shared scroll-region
 
 ## Outcome
 
-- TBD.
+- Completed (2026-12-27, XS-01 only). Extracted `TryGetScrollRegionBounds` and `ApplyScrollRegionCellOperation` in `Terminal.cs` for InsertColumn/DeleteColumn/ScrollLeft/ScrollRight. Build/tests PASS (300 passed net8.0+net10.0 across 3 projects, 0 failed).
+
