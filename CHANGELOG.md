@@ -12,6 +12,7 @@ changelog is curated per release.
 ### Changed
 
 - XS-01 (0.2.34, refactor-only): extracted shared scroll-region bounds/row cell-operation helpers in `Terminal.cs` for `InsertColumn`/`DeleteColumn`/`ScrollLeft`/`ScrollRight` to remove duplicated guard/loop code (behavior preserved).
+- XS-02 (0.2.35, refactor-only): extracted `TryWrapToNextLineForRepeat` from `InputHandler.RepeatPrecedingCharacter` to reduce wrap/advance control flow nesting (behavior preserved; `CharAttributes` unchanged, already uses `TryReadExtendedColor`).
 
 ### Fixed
 
@@ -99,5 +100,6 @@ lineage described in `NOTICE`.
 
 [Unreleased]: https://github.com/sokol-44/XtermSharp.Net/commits/main
 [0.1.0]: https://github.com/sokol-44/XtermSharp.Net/releases/tag/v0.1.0
+
 
 

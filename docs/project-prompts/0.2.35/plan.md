@@ -17,4 +17,5 @@ Small behavior-preserving cleanup in `InputHandler.cs`. Focus on `RepeatPrecedin
 
 ## Outcome
 
-- TBD.
+- Completed (2026-12-27, XS-02 only). Extracted `TryWrapToNextLineForRepeat` from `RepeatPrecedingCharacter` in `InputHandler.cs` (behavior-preserving). `CharAttributes` left unchanged (already had `TryReadExtendedColor`; no further safe small split). Build/tests PASS (300 passed net8.0+net10.0 across 3 projects, 0 failed). REP lizard: 106 NLOC/CCN 36 -> 88 NLOC/CCN 29.
+
