@@ -5,6 +5,7 @@ Scope rule: this source work item/slice is the only scope of this version (no un
 
 - [x] T1 Baseline + before lizard + confirm tests.
 - [x] T2 Minimal DECSET/DECRESET symmetry cleanup (behavior-preserving, no unsafe unification).
-- [ ] T3 Full verification + docs/changelog/tag v0.2.36.
+- [x] T3 Full verification + docs/changelog/tag v0.2.36.
+
 
 

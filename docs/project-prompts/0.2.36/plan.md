@@ -17,4 +17,5 @@ Small, safe symmetry cleanup in `TerminalModeSetExtensions` DECSET/DECRESET. Ext
 
 ## Outcome
 
-- TBD.
+- Completed (2026-12-27, XS-03 only). Extracted `ResetAllCharsetsToDefault` in `TerminalModeSetExtensions` for DECSET/DECRESET case 2 charset-reset duplication. Preserved per-branch side-effect order (no unsafe unification). Build/tests PASS (300 passed net8.0+net10.0 across 3 projects, 0 failed).
+
