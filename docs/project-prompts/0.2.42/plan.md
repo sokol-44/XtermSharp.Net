@@ -73,5 +73,13 @@ Also verify: optional-tool SKIP behavior for `quality-report`/`quality-gate`/`ch
 
 ## Outcome / source references
 
-- Status: **planning only**; implementation not started (no tooling changes committed for `0.2.42`, no tag).
+- Status: **complete** — T1-T5 committed, final verification green, lightweight tag `v0.2.42` created on the last task commit (MinVer tag-driven; no `<Version>` bump).
+- Verification outcomes (2026-12-27):
+  - `pwsh -NoProfile -File tools/dev.ps1 lint` PASS (0 findings) after each task.
+  - `pwsh -NoProfile -File tools/dev.ps1` / `<command> help` / `help <command>` / `-Help` show all 10 commands alphabetically (`analyze audit build check check-security format lint quality-gate quality-report test`); unknown command/switch/extra arg return exit 2 with friendly message.
+  - `pwsh -NoProfile -File tools/dev.ps1 quality-report` PASS (report-only; lizard/jscpd findings reported, exit 0). `quality-gate` PASS (`lizard=PASS`, `jscpd=PASS (4.09% <= 7%)`). Synthetic budget violation (`-MaxDuplicateLinePercent 1.0`) => `VERDICT: FAIL`, exit 2.
+  - Soft-fail evidence (simulated missing `lizard`/`jscpd`): `quality-gate` => `lizard=SKIP(not installed)`, `jscpd=SKIP(not installed)`, `VERDICT: PASS`, exit 0; `quality-report` => SKIP messages, exit 0.
+  - `pwsh -NoProfile -File tools/dev.ps1 check` PASS (`lint=0, build=0, format=0, analyze=0, quality-gate=0, quality-report=0, test=0`; tests: 16+16+162+162+122+122 passed, 0 failed, 0 skipped).
+  - `pwsh -NoProfile -File tools/dev.ps1 check-security` PASS (`devskim=0, semgrep=0, opengrep=0, nuget_vulnerable_core=0, nuget_vulnerable_avalonia=0, gitleaks=0, osv_scanner=0`).
+  - `dotnet build XtermSharp.Net.slnx -c Debug` PASS (0 warnings, 0 errors) and `dotnet test XtermSharp.Net.slnx --no-build` PASS covered by `dev.ps1 check` (same run); `dotnet format --verify-no-changes` covered by `dev.ps1 check`/`format`.
 - Sources: user request in this session; `CsSshClient.net` `0.2.36` (`196553f`, tag `v0.2.36`); `XtermSharp.Net` `0.2.41` (`995c140`, tag `v0.2.41`); `tools/dev.ps1`; `docs/development/quality-guardrails.md`; `docs/development/git-workflow.md`; `docs/agents/instructions/project-prompts-structure.md`.
