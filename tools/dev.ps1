@@ -29,7 +29,7 @@ $devCommandHelp = @{
     'analyze'        = @('analyze        [-AnalyzeMode Gate|Triage]')
     'audit'          = @('audit          [-List] (NuGet vulnerable + optional gitleaks/osv; skip when absent)')
     'build'          = @('build          [-Config Debug|Release]')
-    'check'          = @('check          runs lint,build,format,analyze,test (audit/check-security/quality-gate separate)')
+    'check'          = @('check          runs lint,build,format,analyze,quality-gate,quality-report,test (quality steps soft-fail when optional tools missing)')
     'check-security' = @('check-security [-List] (alias of audit; security gate)')
     'format'         = @('format         [-Severity info|warn|error]')
     'lint'           = @('lint           [-List]')
@@ -305,12 +305,25 @@ try {
 
     function Invoke-Check {
         $runDir = Get-RunDirectory 'check'
-        $steps = @('lint','build','format','analyze','test')
+        $steps = @('lint', 'build', 'format', 'analyze', 'quality-gate', 'quality-report', 'test')
         $results = @()
         $overall = 0
         foreach ($step in $steps) {
             Write-Output "==> $step"
-            & pwsh -NoProfile -File $PSCommandPath $step -Config $Config -Severity $Severity -AnalyzeMode Gate
+            $stepArgs = @('-NoProfile', '-File', $PSCommandPath, $step)
+            switch ($step) {
+                'build'   { $stepArgs += @('-Config', $Config) }
+                'format'  { $stepArgs += @('-Severity', $Severity) }
+                'analyze' { $stepArgs += @('-AnalyzeMode', 'Gate') }
+                'quality-gate' {
+                    $stepArgs += @('-Path', $script:QualityPath, '-MaxCcn', "$script:MaxCcn", '-MaxNloc', "$script:MaxNloc", '-MaxDuplicateLinePercent', "$script:MaxDuplicateLinePercent")
+                }
+                'quality-report' {
+                    $stepArgs += @('-Path', $script:QualityPath, '-CcnThreshold', "$script:CcnThreshold", '-LengthThreshold', "$script:LengthThreshold")
+                }
+                'test' { $stepArgs += @('-Config', $Config) }
+            }
+            & pwsh @stepArgs
             $code = $LASTEXITCODE
             $results += "${step}=$code"
             if ($code -ne 0 -and $overall -eq 0) { $overall = $code }
@@ -318,7 +331,12 @@ try {
         $verdict = if ($overall -eq 0) { 'PASS' } else { 'FAIL' }
         $log = Join-Path $runDir 'check.log'
         ($results -join [Environment]::NewLine) | Tee-Object -FilePath $log
-        Write-Report (Join-Path $runDir 'summary.txt') "verdict=$verdict`nexit=$overall`n$($results -join "`n")`n"
+        $summary = @(
+            "verdict=$verdict"
+            "exit=$overall"
+            "steps=$($results -join ', ')"
+        ) -join "`n"
+        Write-Report (Join-Path $runDir 'summary.txt') ($summary + "`n")
         Write-Summary $verdict $overall $log
         exit $overall
     }

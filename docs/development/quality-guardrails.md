@@ -6,7 +6,7 @@ Local guardrails for behavior-preserving refactor work.
 
 - `pwsh -NoProfile -File tools/dev.ps1 quality-report [-Path src] [-CcnThreshold 15] [-LengthThreshold 80]` - report-only lizard/jscpd hotspots and duplicates (SKIP when tools missing).
 - `pwsh -NoProfile -File tools/dev.ps1 quality-gate [-Path src] [-MaxCcn 100] [-MaxNloc 450] [-MaxDuplicateLinePercent 7.0]` - fails when complexity/duplication budgets are exceeded (SKIP when tools missing).
-- `pwsh -NoProfile -File tools/dev.ps1 check` - runs lint, build, format, analyze, test (audit/check-security/quality-gate separate unless wired by the active version plan).
+- `pwsh -NoProfile -File tools/dev.ps1 check` - runs lint, build, format, analyze, quality-gate, quality-report, test (quality-gate/quality-report soft-fail/SKIP when lizard/jscpd are missing; real budget violations fail).
 
 ## Budget gate
 
