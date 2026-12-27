@@ -500,6 +500,26 @@ namespace XtermSharp.Net
         public void SetErrorHandler(Func<ParsingState, ParsingState> errorHandler) => ErrorHandler = errorHandler;
         public void ClearErrorHandler() => ErrorHandler = EmptyErrorHandler;
 
+        private static bool TryAccumulateCsiParamDigit(ParserState currentState, byte code, bool inSubParam, List<int> pars, List<List<int>> subPars)
+        {
+            if (currentState != ParserState.CsiParam || code <= 0x2f || code >= 0x39)
+            {
+                return false;
+            }
+
+            if (inSubParam)
+            {
+                var subList = subPars[subPars.Count - 1];
+                subList[subList.Count - 1] = subList[subList.Count - 1] * 10 + code - 48;
+            }
+            else
+            {
+                pars[pars.Count - 1] = pars[pars.Count - 1] * 10 + code - 48;
+            }
+
+            return true;
+        }
+
         public void Reset()
         {
             currentState = initialState;
@@ -560,17 +580,8 @@ namespace XtermSharp.Net
 #endif
 
                 // shorcut for CSI params
-                if (currentState == ParserState.CsiParam && (code > 0x2f && code < 0x39))
+                if (TryAccumulateCsiParamDigit(currentState, code, inSubParam, pars, subPars))
                 {
-                    if (inSubParam)
-                    {
-                        var subList = subPars[subPars.Count - 1];
-                        subList[subList.Count - 1] = subList[subList.Count - 1] * 10 + code - 48;
-                    }
-                    else
-                    {
-                        pars[pars.Count - 1] = pars[pars.Count - 1] * 10 + code - 48;
-                    }
                     continue;
                 }
 
