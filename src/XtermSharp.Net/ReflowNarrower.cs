@@ -144,16 +144,7 @@ namespace XtermSharp.Net
                 // [0, destLineLengths[i]) for each line; any old content beyond that
                 // (including wide-char spacer remnants) must be erased to avoid stray
                 // glyph artifacts after width decrease (visual-errors #2).
-                for (int i = 0; i < wrappedLines.Count; i++)
-                {
-                    var line = wrappedLines[i];
-                    int keep = i < destLineLengths.Length ? destLineLengths[i] : 0;
-                    int limit = Math.Min(newCols, line.Length);
-                    for (int c = keep; c < limit; c++)
-                    {
-                        line[c] = CharData.Null;
-                    }
-                }
+                ClearStaleCells(wrappedLines, destLineLengths, newCols);
 
                 // Adjust viewport as needed
                 int viewportAdjustments = linesToAdd - trimmedLines;
@@ -218,6 +209,20 @@ namespace XtermSharp.Net
             while (deferredPops-- > 0 && Buffer.Lines.Length > newRows)
             {
                 Buffer.Lines.Pop();
+            }
+        }
+
+        private static void ClearStaleCells(List<BufferLine> wrappedLines, int[] destLineLengths, int newCols)
+        {
+            for (int i = 0; i < wrappedLines.Count; i++)
+            {
+                var line = wrappedLines[i];
+                int keep = i < destLineLengths.Length ? destLineLengths[i] : 0;
+                int limit = Math.Min(newCols, line.Length);
+                for (int c = keep; c < limit; c++)
+                {
+                    line[c] = CharData.Null;
+                }
             }
         }
 

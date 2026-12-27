@@ -123,18 +123,7 @@ namespace XtermSharp.Net
                 }
 
                 // Work backwards and remove any rows at the end that only contain null cells
-                int countToRemove = 0;
-                for (int ix = wrappedLines.Count - 1; ix > 0; ix--)
-                {
-                    if (ix > destLineIndex || wrappedLines[ix].GetTrimmedLength() == 0)
-                    {
-                        countToRemove++;
-                    }
-                    else
-                    {
-                        break;
-                    }
-                }
+                int countToRemove = CountTrailingEmptyWrappedLines(wrappedLines, destLineIndex);
 
                 if (countToRemove > 0)
                 {
@@ -153,6 +142,24 @@ namespace XtermSharp.Net
             }
 
             return toRemove.ToArray();
+        }
+
+        private static int CountTrailingEmptyWrappedLines(List<BufferLine> wrappedLines, int destLineIndex)
+        {
+            int countToRemove = 0;
+            for (int ix = wrappedLines.Count - 1; ix > 0; ix--)
+            {
+                if (ix > destLineIndex || wrappedLines[ix].GetTrimmedLength() == 0)
+                {
+                    countToRemove++;
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            return countToRemove;
         }
 
         LayoutResult CreateNewLayout(CircularList<BufferLine> lines, int[] toRemove)
