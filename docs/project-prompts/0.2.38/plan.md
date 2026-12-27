@@ -17,4 +17,5 @@ Highest-risk hotspot. Do one tiny, obviously-safe extraction only; preserve pars
 
 ## Outcome
 
-- TBD.
+- Completed (2026-12-27, XS-05 only). Extracted `TryAccumulateCsiParamDigit` from `EscapeSequenceParser.Parse` (one tiny, behavior-preserving helper; no state-machine/table changes). Build/tests PASS (300 passed net8.0+net10.0 across 3 projects, 0 failed). Lizard: Parse 326 NLOC / CCN 92 -> 317 / 89.
+
