@@ -18,6 +18,7 @@ changelog is curated per release.
 - XS-05 (0.2.38, refactor-only): extracted `TryAccumulateCsiParamDigit` from `EscapeSequenceParser.Parse` as one tiny behavior-preserving helper (no parser state-machine/table changes).
 - XS-06 (0.2.39, refactor-only): extracted `DrawSearchHighlights` from `SkiaTerminalRenderer.Render` (behavior-preserving; existing Skia/Avalonia tests used as visual guard).
 - 0.2.40 guardrails (no product behavior change): added `tools/quality-report.ps1` and `tools/quality-gate.ps1` (lizard/jscpd complexity+duplication budget gate), wired `quality-report`/`quality-gate` into `tools/dev.ps1`, and documented guardrails in `docs/development/quality-guardrails.md`.
+- 0.2.41 security guardrails (no product behavior change): extended `tools/dev.ps1 check-security` with primary dev-time bad-security-choice detection (DevSkim insecure-pattern scan; Semgrep `p/csharp` SAST; Opengrep `--config auto --taint-intrafile` SAST) while keeping NuGet/gitleaks/OSV as secondary checks. Added reviewed DevSkim suppressions/config for false positives (font metadata/manual-review noise) and `docs/development/security-guardrails.md`.
 
 ### Fixed
 
