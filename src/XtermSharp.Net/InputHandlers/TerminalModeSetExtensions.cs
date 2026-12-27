@@ -116,10 +116,7 @@ namespace XtermSharp.Net.CommandExtensions
 						terminal.ApplicationCursor = true;
 						break;
 					case 2:
-						terminal.SetgCharset(0, CharSets.Default);
-						terminal.SetgCharset(1, CharSets.Default);
-						terminal.SetgCharset(2, CharSets.Default);
-						terminal.SetgCharset(3, CharSets.Default);
+						ResetAllCharsetsToDefault(terminal);
 						// 0.1.8: DECANM set -> ANSI mode (exit VT52).
 						terminal.Vt52Mode = false;
 						// set VT100 mode here
@@ -346,10 +343,7 @@ namespace XtermSharp.Net.CommandExtensions
 						break;
 					case 2:
 						// 0.1.8: DECANM reset -> VT52 mode.
-						terminal.SetgCharset(0, CharSets.Default);
-						terminal.SetgCharset(1, CharSets.Default);
-						terminal.SetgCharset(2, CharSets.Default);
-						terminal.SetgCharset(3, CharSets.Default);
+						ResetAllCharsetsToDefault(terminal);
 						terminal.Vt52Mode = true;
 						break;
 					case 3:
@@ -446,6 +440,14 @@ namespace XtermSharp.Net.CommandExtensions
 						break;
 				}
 			}
+		}
+
+		private static void ResetAllCharsetsToDefault(Terminal terminal)
+		{
+			terminal.SetgCharset(0, CharSets.Default);
+			terminal.SetgCharset(1, CharSets.Default);
+			terminal.SetgCharset(2, CharSets.Default);
+			terminal.SetgCharset(3, CharSets.Default);
 		}
 	}
 }
