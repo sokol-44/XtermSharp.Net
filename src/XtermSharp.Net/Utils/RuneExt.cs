@@ -2,8 +2,16 @@
 using System;
 namespace XtermSharp.Net
 {
+	/// <summary>
+	/// Helper methods for decoding UTF-8 rune boundaries from raw bytes.
+	/// </summary>
 	internal class RuneExt
 	{
+		/// <summary>
+		/// Gets the expected UTF-8 encoded byte length for a leading byte.
+		/// </summary>
+		/// <param name="b">The leading byte.</param>
+		/// <returns>The expected byte count, or -1 when the byte is not a valid UTF-8 lead byte.</returns>
 		public static int ExpectedSizeFromFirstByte(byte b)
 		{
 			var x = first[b];
@@ -16,15 +24,42 @@ namespace XtermSharp.Net
 			return x & 0xf;
 		}
 
-		const byte xx = 0xF1; // invalid: size 1                                                                                                                                                                        
-		const byte a1 = 0xF0; // a1CII: size 1                                                                                                                                                                          
-		const byte s1 = 0x02; // accept 0, size 2                                                                                                                                                                       
-		const byte s2 = 0x13; // accept 1, size 3                                                                                                                                                                       
-		const byte s3 = 0x03; // accept 0, size 3                                                                                                                                                                       
-		const byte s4 = 0x23; // accept 2, size 3                                                                                                                                                                       
-		const byte s5 = 0x34; // accept 3, size 4                                                                                                                                                                       
-		const byte s6 = 0x04; // accept 0, size 4                                                                                                                                                                       
-		const byte s7 = 0x44; // accept 4, size 4                                                                                                                                                                       
+		/// <summary>
+		/// invalid: size 1                                                                                                                                                                        
+		/// </summary>
+		const byte xx = 0xF1;
+		/// <summary>
+		/// a1CII: size 1                                                                                                                                                                          
+		/// </summary>
+		const byte a1 = 0xF0;
+		/// <summary>
+		/// accept 0, size 2                                                                                                                                                                       
+		/// </summary>
+		const byte s1 = 0x02;
+		/// <summary>
+		/// accept 1, size 3                                                                                                                                                                       
+		/// </summary>
+		const byte s2 = 0x13;
+		/// <summary>
+		/// accept 0, size 3                                                                                                                                                                       
+		/// </summary>
+		const byte s3 = 0x03;
+		/// <summary>
+		/// accept 2, size 3                                                                                                                                                                       
+		/// </summary>
+		const byte s4 = 0x23;
+		/// <summary>
+		/// accept 3, size 4                                                                                                                                                                       
+		/// </summary>
+		const byte s5 = 0x34;
+		/// <summary>
+		/// accept 0, size 4                                                                                                                                                                       
+		/// </summary>
+		const byte s6 = 0x04;
+		/// <summary>
+		/// accept 4, size 4                                                                                                                                                                       
+		/// </summary>
+		const byte s7 = 0x44;
 
 		static byte[] first = new byte[256]{
 			//   1   2   3   4   5   6   7   8   9   A   B   C   D   E   F                                                                                                                                          
@@ -48,9 +83,14 @@ namespace XtermSharp.Net
             s5, s6, s6, s6, s7, xx, xx, xx, xx, xx, xx, xx, xx, xx, xx, xx, // 0xF0-0xFF                                                                                                                            
         };
 
-		// The default lowest and highest continuation byte.                                                                                                                                                            
+		/// <summary>
+		/// The default lowest and highest continuation byte.                                                                                                                                                            
+		/// </summary>
 		const byte locb = 0x80; // 1000 0000                                                                                                                                                                            
-		const byte hicb = 0xBF; // 1011 1111                                                                                                                                                                            
+		/// <summary>
+		/// 1011 1111                                                                                                                                                                            
+		/// </summary>
+		const byte hicb = 0xBF;
 
 		struct AcceptRange
 		{
@@ -70,6 +110,13 @@ namespace XtermSharp.Net
 			new AcceptRange (locb, 0x8f),
 		};
 
+		/// <summary>
+		/// Determines whether a byte buffer contains a complete UTF-8 rune.
+		/// </summary>
+		/// <param name="p">Pointer to the UTF-8 bytes.</param>
+		/// <param name="n">The number of available bytes.</param>
+		/// <returns><c>true</c> when the bytes form a complete rune or a deterministically invalid sequence; otherwise <c>false</c>.</returns>
+		/// <exception cref="ArgumentNullException">Thrown when <paramref name="p"/> is null.</exception>
 		public unsafe static bool FullRune(byte* p, int n)
 		{
 			if (p == null)

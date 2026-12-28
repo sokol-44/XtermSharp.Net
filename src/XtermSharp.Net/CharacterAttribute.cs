@@ -19,9 +19,11 @@ namespace XtermSharp.Net
 
     internal static class CharacterAttribute
     {
-        // Extended attribute layout (long): the low 32 bits are the legacy layout
-        // ((flags << 18) | (fg << 9) | bg, plus the protected bit at 26), the
-        // underline style/color live above them.
+        /// <summary>
+        /// Extended attribute layout (long): the low 32 bits are the legacy layout
+        /// ((flags &lt;&lt; 18) | (fg &lt;&lt; 9) | bg, plus the protected bit at 26), the
+        /// underline style/color live above them.
+        /// </summary>
         public const int UnderlineStyleShift = 32;
         public const int UnderlineColorShift = 35;
 
@@ -43,7 +45,11 @@ namespace XtermSharp.Net
         public static long WithUnderlineColorIndex(long attribute, int colorIndex) =>
             (attribute & ~UnderlineColorMask) | ((long)(colorIndex & 0x1ff) << UnderlineColorShift);
 
-        // Temporary, longer term in Attribute we will add a proper encoding
+        /// <summary>
+        /// Temporary, longer term in Attribute we will add a proper encoding
+        /// </summary>
+        /// <param name="attribute"></param>
+        /// <returns></returns>
         public static string ToSGR(long attribute)
         {
             var result = "0";

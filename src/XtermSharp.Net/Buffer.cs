@@ -114,8 +114,12 @@ namespace XtermSharp.Net
 
         public CircularList<BufferLine> Lines => lines;
 
-        // Gets the correct buffer length based on the rows provided, the terminal's
-        // scrollback and whether this buffer is flagged to have scrollback or not.
+        /// <summary>
+        /// Gets the correct buffer length based on the rows provided, the terminal's
+        /// scrollback and whether this buffer is flagged to have scrollback or not.
+        /// </summary>
+        /// <param name="rows"></param>
+        /// <returns></returns>
         int getCorrectBufferLength(int rows)
         {
             if (!hasScrollback)
@@ -257,7 +261,10 @@ namespace XtermSharp.Net
                 lines.Push(GetBlankLine(attr));
         }
 
-        bool IsReflowEnabled => hasScrollback;// && Terminal.Options.WindowsMode;
+        /// <summary>
+        /// &amp;&amp; Terminal.Options.WindowsMode;
+        /// </summary>
+        bool IsReflowEnabled => hasScrollback;
 
         /// <summary>
         /// Resize the buffer, adjusting its data accordingly
@@ -537,8 +544,10 @@ namespace XtermSharp.Net
         // Explicit implementations keep the mutable members out of the public contract
         // while the engine itself keeps using the concrete type directly.
 
-        // The alternate buffer is the only buffer created without scrollback
-        // (BufferSet creates it that way on purpose), so the flag identifies it.
+        /// <summary>
+        /// The alternate buffer is the only buffer created without scrollback
+        /// (BufferSet creates it that way on purpose), so the flag identifies it.
+        /// </summary>
         bool ITerminalBuffer.IsAlternateBuffer => !hasScrollback;
 
         int ITerminalBuffer.Cols => cols;

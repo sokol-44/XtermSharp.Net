@@ -14,13 +14,15 @@ using Rune = System.Rune; // CsSshClient vendor edit: net10 ImplicitUsings makes
 
 namespace XtermSharp.Net
 {
-	// 
-	// The terminal's standard implementation of IInputHandler, this handles all
-	// input from the Parser.
-	// 
-	// Refer to http://invisible-island.net/xterm/ctlseqs/ctlseqs.html to understand // DevSkim: ignore DS137138 - documentation reference URL in comment
-	// each function's header comment.
-	// 
+	/// <summary>
+	/// 
+	/// The terminal's standard implementation of IInputHandler, this handles all
+	/// input from the Parser.
+	/// 
+	/// Refer to http://invisible-island.net/xterm/ctlseqs/ctlseqs.html to understand // DevSkim: ignore DS137138 - documentation reference URL in comment
+	/// each function's header comment.
+	/// 
+	/// </summary>
 	class InputHandler
 	{
 		readonly ReadingBuffer readingBuffer;
@@ -424,10 +426,13 @@ namespace XtermSharp.Net
 			buffer = terminal.ActiveBuffer;
 		}
 
-		// 
-		// CSI Ps L
-		// Insert Ps Line(s) (default = 1) (IL).
-		// 
+		/// <summary>
+		/// 
+		/// CSI Ps L
+		/// Insert Ps Line(s) (default = 1) (IL).
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		private void InsertLines(int[] pars)
 		{
 			var buffer = terminal.ActiveBuffer;
@@ -463,22 +468,25 @@ namespace XtermSharp.Net
 			terminal.UpdateRange(buffer.ScrollBottom);
 		}
 
-		// 
-		// ESC ( C
-		//   Designate G0 Character Set, VT100, ISO 2022.
-		// ESC ) C
-		//   Designate G1 Character Set (ISO 2022, VT100).
-		// ESC * C
-		//   Designate G2 Character Set (ISO 2022, VT220).
-		// ESC + C
-		//   Designate G3 Character Set (ISO 2022, VT220).
-		// ESC - C
-		//   Designate G1 Character Set (VT300).
-		// ESC . C
-		//   Designate G2 Character Set (VT300).
-		// ESC / C
-		//   Designate G3 Character Set (VT300). C = A  -> ISO Latin-1 Supplemental. - Supported?
-		// 
+		/// <summary>
+		/// 
+		/// ESC ( C
+		/// Designate G0 Character Set, VT100, ISO 2022.
+		/// ESC ) C
+		/// Designate G1 Character Set (ISO 2022, VT100).
+		/// ESC * C
+		/// Designate G2 Character Set (ISO 2022, VT220).
+		/// ESC + C
+		/// Designate G3 Character Set (ISO 2022, VT220).
+		/// ESC - C
+		/// Designate G1 Character Set (VT300).
+		/// ESC . C
+		/// Designate G2 Character Set (VT300).
+		/// ESC / C
+		/// Designate G3 Character Set (VT300). C = A  -> ISO Latin-1 Supplemental. - Supported?
+		/// 
+		/// </summary>
+		/// <param name="p"></param>
 		void SelectCharset(string p)
 		{
 			if (p.Length != 2)
@@ -512,19 +520,23 @@ namespace XtermSharp.Net
 			terminal.SetgCharset(ch, charset);
 		}
 
-		//
-		// ESC # NUMBER
-		//
+		/// <summary>
+		/// 
+		/// ESC # NUMBER
+		/// 
+		/// </summary>
 		void DoubleWidthSingleHeight()
 		{
 		}
 
-		//
-		// CsSshClient vendor edit: DECALN (ESC #8) — screen alignment display.
-		// Fills the entire viewport with 'E' using the CURRENT SGR attributes
-		// (xterm behavior), resets margins/origin/wrap state per DEC spec, and
-		// homes the cursor. vttest menu 1 opens every pattern with this.
-		//
+		/// <summary>
+		/// 
+		/// CsSshClient vendor edit: DECALN (ESC #8) — screen alignment display.
+		/// Fills the entire viewport with 'E' using the CURRENT SGR attributes
+		/// (xterm behavior), resets margins/origin/wrap state per DEC spec, and
+		/// homes the cursor. vttest menu 1 opens every pattern with this.
+		/// 
+		/// </summary>
 		void ScreenAlignmentPattern()
 		{
 			var buffer = terminal.ActiveBuffer;
@@ -550,86 +562,105 @@ namespace XtermSharp.Net
 			terminal.UpdateRange(terminal.Rows - 1);
 		}
 
-		//
-		// dhtop
-		//
+		/// <summary>
+		/// 
+		/// dhtop
+		/// 
+		/// </summary>
 		void SetDoubleHeightTop() { }
 
-		// dhbot
+		/// <summary>
+		/// dhbot
+		/// </summary>
 		void SetDoubleHeightBottom() { }          // dhbot
 
-		//
-		// swsh
-		//
+		/// <summary>
+		/// 
+		/// swsh
+		/// 
+		/// </summary>
 		void SingleWidthSingleHeight() { }
 
-		// 
-		// ESC % @
-		// ESC % G
-		//   Select default character set. UTF-8 is not supported (string are unicode anyways)
-		//   therefore ESC % G does the same.
-		// 
+		/// <summary>
+		/// 
+		/// ESC % @
+		/// ESC % G
+		/// Select default character set. UTF-8 is not supported (string are unicode anyways)
+		/// therefore ESC % G does the same.
+		/// 
+		/// </summary>
 		void SelectDefaultCharset()
 		{
 			terminal.SetgLevel(0);
 			terminal.SetgCharset(0, CharSets.Default);
 		}
 
-		// 
-		// ESC n
-		// ESC o
-		// ESC |
-		// ESC }
-		// ESC ~
-		//   DEC mnemonic: LS (https://vt100.net/docs/vt510-rm/LS.html)
-		//   When you use a locking shift, the character set remains in GL or GR until
-		//   you use another locking shift. (partly supported)
-		// 
+		/// <summary>
+		/// 
+		/// ESC n
+		/// ESC o
+		/// ESC |
+		/// ESC }
+		/// ESC ~
+		/// DEC mnemonic: LS (https://vt100.net/docs/vt510-rm/LS.html)
+		/// When you use a locking shift, the character set remains in GL or GR until
+		/// you use another locking shift. (partly supported)
+		/// 
+		/// </summary>
+		/// <param name="n"></param>
 		void SetgLevel(int n)
 		{
 			terminal.SetgLevel(n);
 		}
 
-		// 
-		// ESC c
-		//   DEC mnemonic: RIS (https://vt100.net/docs/vt510-rm/RIS.html)
-		//   Reset to initial state.
-		// 
+		/// <summary>
+		/// 
+		/// ESC c
+		/// DEC mnemonic: RIS (https://vt100.net/docs/vt510-rm/RIS.html)
+		/// Reset to initial state.
+		/// 
+		/// </summary>
 		void Reset()
 		{
 			parser.Reset();
 			terminal.Reset();
 		}
 
-		// 
-		// ESC >
-		//   DEC mnemonic: DECKPNM (https://vt100.net/docs/vt510-rm/DECKPNM.html)
-		//   Enables the keypad to send numeric characters to the host.
-		// 
+		/// <summary>
+		/// 
+		/// ESC >
+		/// DEC mnemonic: DECKPNM (https://vt100.net/docs/vt510-rm/DECKPNM.html)
+		/// Enables the keypad to send numeric characters to the host.
+		/// 
+		/// </summary>
 		void KeypadNumericMode()
 		{
 			terminal.ApplicationKeypad = false;
 			terminal.SyncScrollArea();
 		}
 
-		// 
-		// ESC =
-		//   DEC mnemonic: DECKPAM (https://vt100.net/docs/vt510-rm/DECKPAM.html)
-		//   Enables the numeric keypad to send application sequences to the host.
-		// 
+		/// <summary>
+		/// 
+		/// ESC =
+		/// DEC mnemonic: DECKPAM (https://vt100.net/docs/vt510-rm/DECKPAM.html)
+		/// Enables the numeric keypad to send application sequences to the host.
+		/// 
+		/// </summary>
 		void KeypadApplicationMode()
 		{
 			terminal.ApplicationKeypad = true;
 			terminal.SyncScrollArea();
 		}
 
-		// 
-		// ESC M
-		// C1.RI
-		//   DEC mnemonic: HTS
-		//   Moves the cursor up one line in the same column. If the cursor is at the top margin,
-		//   the page scrolls down.
-		// 
+		/// <summary>
+		/// 
+		/// ESC M
+		/// C1.RI
+		/// DEC mnemonic: HTS
+		/// Moves the cursor up one line in the same column. If the cursor is at the top margin,
+		/// the page scrolls down.
+		/// 
+		/// </summary>
 		void ReverseIndex()
 		{
 			terminal.ReverseIndex();
@@ -665,13 +696,15 @@ namespace XtermSharp.Net
 			terminal.SetIconTitle(data ?? string.Empty);
 		}
 
-		// 
-		// ESC H
-		// C1.HTS
-		//   DEC mnemonic: HTS (https://vt100.net/docs/vt510-rm/HTS.html)
-		//   Sets a horizontal tab stop at the column position indicated by
-		//   the value of the active column when the terminal receives an HTS.
-		//
+		/// <summary>
+		/// 
+		/// ESC H
+		/// C1.HTS
+		/// DEC mnemonic: HTS (https://vt100.net/docs/vt510-rm/HTS.html)
+		/// Sets a horizontal tab stop at the column position indicated by
+		/// the value of the active column when the terminal receives an HTS.
+		/// 
+		/// </summary>
 		void TabSet()
 		{
 			var buffer = terminal.ActiveBuffer;
@@ -684,23 +717,29 @@ namespace XtermSharp.Net
 			buffer.TabSet(col);
 		}
 
-		// SI
-		// ShiftIn (Control-O) Switch to standard character set.  This invokes the G0 character set
+		/// <summary>
+		/// SI
+		/// ShiftIn (Control-O) Switch to standard character set.  This invokes the G0 character set
+		/// </summary>
 		void ShiftIn()
 		{
 			terminal.SetgLevel(0);
 		}
 
-		// SO
-		// ShiftOut (Control-N) Switch to alternate character set.  This invokes the G1 character set
+		/// <summary>
+		/// SO
+		/// ShiftOut (Control-N) Switch to alternate character set.  This invokes the G1 character set
+		/// </summary>
 		void ShiftOut()
 		{
 			terminal.SetgLevel(1);
 		}
 
-		//
-		// Horizontal tab (Control-I)
-		//
+		/// <summary>
+		/// 
+		/// Horizontal tab (Control-I)
+		/// 
+		/// </summary>
 		void Tab()
 		{
 			var buffer = terminal.ActiveBuffer;
@@ -714,13 +753,19 @@ namespace XtermSharp.Net
 				terminal.EmitA11yTab(buffer.X - originalX);
 		}
 
-		// 
-		// Helper method to erase cells in a terminal row.
-		// The cell gets replaced with the eraseChar of the terminal.
-		// @param y row index
-		// @param start first cell index to be erased
-		// @param end   end - 1 is last erased cell
-		// 
+		/// <summary>
+		/// 
+		/// Helper method to erase cells in a terminal row.
+		/// The cell gets replaced with the eraseChar of the terminal.
+		/// @param y row index
+		/// @param start first cell index to be erased
+		/// @param end   end - 1 is last erased cell
+		/// 
+		/// </summary>
+		/// <param name="y"></param>
+		/// <param name="start"></param>
+		/// <param name="end"></param>
+		/// <param name="clearWrap"></param>
 		void EraseInBufferLine(int y, int start, int end, bool clearWrap = false)
 		{
 			var line = terminal.ActiveBuffer.Lines[terminal.ActiveBuffer.YBase + y];
@@ -730,26 +775,33 @@ namespace XtermSharp.Net
 				line.IsWrapped = false;
 		}
 
-		// 
-		// Helper method to reset cells in a terminal row.
-		// The cell gets replaced with the eraseChar of the terminal and the isWrapped property is set to false.
-		// @param y row index
-		// 
+		/// <summary>
+		/// 
+		/// Helper method to reset cells in a terminal row.
+		/// The cell gets replaced with the eraseChar of the terminal and the isWrapped property is set to false.
+		/// @param y row index
+		/// 
+		/// </summary>
+		/// <param name="y"></param>
 		void ResetBufferLine(int y)
 		{
 			EraseInBufferLine(y, 0, terminal.Cols, true);
 		}
 
-		// 
-		// CSI Ps SP q  Set cursor style (DECSCUSR, VT520).
-		//   Ps = 0  -> blinking block.
-		//   Ps = 1  -> blinking block (default).
-		//   Ps = 2  -> steady block.
-		//   Ps = 3  -> blinking underline.
-		//   Ps = 4  -> steady underline.
-		//   Ps = 5  -> blinking bar (xterm).
-		//   Ps = 6  -> steady bar (xterm).
-		// 
+		/// <summary>
+		/// 
+		/// CSI Ps SP q  Set cursor style (DECSCUSR, VT520).
+		/// Ps = 0  -> blinking block.
+		/// Ps = 1  -> blinking block (default).
+		/// Ps = 2  -> steady block.
+		/// Ps = 3  -> blinking underline.
+		/// Ps = 4  -> steady underline.
+		/// Ps = 5  -> blinking bar (xterm).
+		/// Ps = 6  -> steady bar (xterm).
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
+		/// <param name="collect"></param>
 		void SetCursorStyle(int[] pars, string collect)
 		{
 			if (collect != " ")
@@ -780,71 +832,75 @@ namespace XtermSharp.Net
 		}
 
 
-		// 
-		// CSI Pm m  Character Attributes (SGR).
-		//     Ps = 0  -> Normal (default).
-		//     Ps = 1  -> Bold.
-		//     Ps = 2  -> Faint, decreased intensity (ISO 6429).
-		//     Ps = 4  -> Underlined.
-		//     Ps = 5  -> Blink (appears as Bold).
-		//     Ps = 7  -> Inverse.
-		//     Ps = 8  -> Invisible, i.e., hidden (VT300).
-		//     Ps = 2 2  -> Normal (neither bold nor faint).
-		//     Ps = 2 4  -> Not underlined.
-		//     Ps = 2 5  -> Steady (not blinking).
-		//     Ps = 2 7  -> Positive (not inverse).
-		//     Ps = 2 8  -> Visible, i.e., not hidden (VT300).
-		//     Ps = 3 0  -> Set foreground color to Black.
-		//     Ps = 3 1  -> Set foreground color to Red.
-		//     Ps = 3 2  -> Set foreground color to Green.
-		//     Ps = 3 3  -> Set foreground color to Yellow.
-		//     Ps = 3 4  -> Set foreground color to Blue.
-		//     Ps = 3 5  -> Set foreground color to Magenta.
-		//     Ps = 3 6  -> Set foreground color to Cyan.
-		//     Ps = 3 7  -> Set foreground color to White.
-		//     Ps = 3 9  -> Set foreground color to default (original).
-		//     Ps = 4 0  -> Set background color to Black.
-		//     Ps = 4 1  -> Set background color to Red.
-		//     Ps = 4 2  -> Set background color to Green.
-		//     Ps = 4 3  -> Set background color to Yellow.
-		//     Ps = 4 4  -> Set background color to Blue.
-		//     Ps = 4 5  -> Set background color to Magenta.
-		//     Ps = 4 6  -> Set background color to Cyan.
-		//     Ps = 4 7  -> Set background color to White.
-		//     Ps = 4 9  -> Set background color to default (original).
-		// 
-		//   If 16-color support is compiled, the following apply.  Assume
-		//   that xterm's resources are set so that the ISO color codes are
-		//   the first 8 of a set of 16.  Then the aixterm colors are the
-		//   bright versions of the ISO colors:
-		//     Ps = 9 0  -> Set foreground color to Black.
-		//     Ps = 9 1  -> Set foreground color to Red.
-		//     Ps = 9 2  -> Set foreground color to Green.
-		//     Ps = 9 3  -> Set foreground color to Yellow.
-		//     Ps = 9 4  -> Set foreground color to Blue.
-		//     Ps = 9 5  -> Set foreground color to Magenta.
-		//     Ps = 9 6  -> Set foreground color to Cyan.
-		//     Ps = 9 7  -> Set foreground color to White.
-		//     Ps = 1 0 0  -> Set background color to Black.
-		//     Ps = 1 0 1  -> Set background color to Red.
-		//     Ps = 1 0 2  -> Set background color to Green.
-		//     Ps = 1 0 3  -> Set background color to Yellow.
-		//     Ps = 1 0 4  -> Set background color to Blue.
-		//     Ps = 1 0 5  -> Set background color to Magenta.
-		//     Ps = 1 0 6  -> Set background color to Cyan.
-		//     Ps = 1 0 7  -> Set background color to White.
-		// 
-		//   If xterm is compiled with the 16-color support disabled, it
-		//   supports the following, from rxvt:
-		//     Ps = 1 0 0  -> Set foreground and background color to
-		//     default.
-		// 
-		//   If 88- or 256-color support is compiled, the following apply.
-		//     Ps = 3 8  ; 5  ; Ps -> Set foreground color to the second
-		//     Ps.
-		//     Ps = 4 8  ; 5  ; Ps -> Set background color to the second
-		//     Ps.
-		// 
+		/// <summary>
+		/// 
+		/// CSI Pm m  Character Attributes (SGR).
+		/// Ps = 0  -> Normal (default).
+		/// Ps = 1  -> Bold.
+		/// Ps = 2  -> Faint, decreased intensity (ISO 6429).
+		/// Ps = 4  -> Underlined.
+		/// Ps = 5  -> Blink (appears as Bold).
+		/// Ps = 7  -> Inverse.
+		/// Ps = 8  -> Invisible, i.e., hidden (VT300).
+		/// Ps = 2 2  -> Normal (neither bold nor faint).
+		/// Ps = 2 4  -> Not underlined.
+		/// Ps = 2 5  -> Steady (not blinking).
+		/// Ps = 2 7  -> Positive (not inverse).
+		/// Ps = 2 8  -> Visible, i.e., not hidden (VT300).
+		/// Ps = 3 0  -> Set foreground color to Black.
+		/// Ps = 3 1  -> Set foreground color to Red.
+		/// Ps = 3 2  -> Set foreground color to Green.
+		/// Ps = 3 3  -> Set foreground color to Yellow.
+		/// Ps = 3 4  -> Set foreground color to Blue.
+		/// Ps = 3 5  -> Set foreground color to Magenta.
+		/// Ps = 3 6  -> Set foreground color to Cyan.
+		/// Ps = 3 7  -> Set foreground color to White.
+		/// Ps = 3 9  -> Set foreground color to default (original).
+		/// Ps = 4 0  -> Set background color to Black.
+		/// Ps = 4 1  -> Set background color to Red.
+		/// Ps = 4 2  -> Set background color to Green.
+		/// Ps = 4 3  -> Set background color to Yellow.
+		/// Ps = 4 4  -> Set background color to Blue.
+		/// Ps = 4 5  -> Set background color to Magenta.
+		/// Ps = 4 6  -> Set background color to Cyan.
+		/// Ps = 4 7  -> Set background color to White.
+		/// Ps = 4 9  -> Set background color to default (original).
+		/// 
+		/// If 16-color support is compiled, the following apply.  Assume
+		/// that xterm's resources are set so that the ISO color codes are
+		/// the first 8 of a set of 16.  Then the aixterm colors are the
+		/// bright versions of the ISO colors:
+		/// Ps = 9 0  -> Set foreground color to Black.
+		/// Ps = 9 1  -> Set foreground color to Red.
+		/// Ps = 9 2  -> Set foreground color to Green.
+		/// Ps = 9 3  -> Set foreground color to Yellow.
+		/// Ps = 9 4  -> Set foreground color to Blue.
+		/// Ps = 9 5  -> Set foreground color to Magenta.
+		/// Ps = 9 6  -> Set foreground color to Cyan.
+		/// Ps = 9 7  -> Set foreground color to White.
+		/// Ps = 1 0 0  -> Set background color to Black.
+		/// Ps = 1 0 1  -> Set background color to Red.
+		/// Ps = 1 0 2  -> Set background color to Green.
+		/// Ps = 1 0 3  -> Set background color to Yellow.
+		/// Ps = 1 0 4  -> Set background color to Blue.
+		/// Ps = 1 0 5  -> Set background color to Magenta.
+		/// Ps = 1 0 6  -> Set background color to Cyan.
+		/// Ps = 1 0 7  -> Set background color to White.
+		/// 
+		/// If xterm is compiled with the 16-color support disabled, it
+		/// supports the following, from rxvt:
+		/// Ps = 1 0 0  -> Set foreground and background color to
+		/// default.
+		/// 
+		/// If 88- or 256-color support is compiled, the following apply.
+		/// Ps = 3 8  ; 5  ; Ps -> Set foreground color to the second
+		/// Ps.
+		/// Ps = 4 8  ; 5  ; Ps -> Set background color to the second
+		/// Ps.
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
+		/// <param name="subs"></param>
 		void CharAttributes(int[] pars, int[][] subs = null)
 		{
 			// Optimize a single SGR0.
@@ -1044,11 +1100,19 @@ namespace XtermSharp.Net
 			terminal.CurAttr = CharacterAttribute.WithUnderlineColorIndex(attribute, underlineColor);
 		}
 
-		// Reads one extended color spec (38/48/58), in either the semicolon form
-		// (38;5;n / 38;2;r;g;b) or the ':' subparameter form (38:5:n / 38:2:r:g:b /
-		// 38:2::r:g:b). Returns false for a truncated spec, which makes the SGR loop
-		// stop: the remaining parameters belong to the incomplete color, not to new
-		// attributes (xterm behavior, kept from the 0.1.5 fuzz fix).
+		/// <summary>
+		/// Reads one extended color spec (38/48/58), in either the semicolon form
+		/// (38;5;n / 38;2;r;g;b) or the ':' subparameter form (38:5:n / 38:2:r:g:b /
+		/// 38:2::r:g:b). Returns false for a truncated spec, which makes the SGR loop
+		/// stop: the remaining parameters belong to the incomplete color, not to new
+		/// attributes (xterm behavior, kept from the 0.1.5 fuzz fix).
+		/// </summary>
+		/// <param name="pars"></param>
+		/// <param name="subs"></param>
+		/// <param name="i"></param>
+		/// <param name="count"></param>
+		/// <param name="color"></param>
+		/// <returns></returns>
 		bool TryReadExtendedColor(int[] pars, int[][] subs, ref int i, int count, out int color)
 		{
 			color = 0;
@@ -1143,14 +1207,17 @@ namespace XtermSharp.Net
 		}
 
 
-		// 
-		// CSI Ps g  Tab Clear (TBC).
-		//     Ps = 0  -> Clear Current Column (default).
-		//     Ps = 3  -> Clear All.
-		// Potentially:
-		//   Ps = 2  -> Clear Stops on Line.
-		//   http://vt100.net/annarbor/aaa-ug/section6.html // DevSkim: ignore DS137138 - documentation reference URL in comment
-		// 
+		/// <summary>
+		/// 
+		/// CSI Ps g  Tab Clear (TBC).
+		/// Ps = 0  -> Clear Current Column (default).
+		/// Ps = 3  -> Clear All.
+		/// Potentially:
+		/// Ps = 2  -> Clear Stops on Line.
+		/// http://vt100.net/annarbor/aaa-ug/section6.html // DevSkim: ignore DS137138 - documentation reference URL in comment
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void TabClear(int[] pars)
 		{
 			var p = pars.Length == 0 ? 0 : pars[0];
@@ -1161,11 +1228,14 @@ namespace XtermSharp.Net
 				buffer.ClearTabStops();
 		}
 
-		//
-		// CSI Ps ; Ps f
-		//   Horizontal and Vertical Position [row;column] (default =
-		//   [1,1]) (HVP).
-		//
+		/// <summary>
+		/// 
+		/// CSI Ps ; Ps f
+		/// Horizontal and Vertical Position [row;column] (default =
+		/// [1,1]) (HVP).
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void HVPosition(int[] pars)
 		{
 			int p = 1;
@@ -1186,11 +1256,14 @@ namespace XtermSharp.Net
 				buffer.X = terminal.Cols - 1;
 		}
 
-		// 
-		// CSI Pm e  Vertical Position Relative (VPR)
-		//   [rows] (default = [row+1,column])
-		// reuse CSI Ps B ?
-		// 
+		/// <summary>
+		/// 
+		/// CSI Pm e  Vertical Position Relative (VPR)
+		/// [rows] (default = [row+1,column])
+		/// reuse CSI Ps B ?
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void VPositionRelative(int[] pars)
 		{
 			var p = Math.Max(pars.Length == 0 ? 1 : pars[0], 1);
@@ -1210,10 +1283,13 @@ namespace XtermSharp.Net
 				buffer.X--;
 		}
 
-		// 
-		// CSI Pm d  Vertical Position Absolute (VPA)
-		//   [row] (default = [1,column])
-		// 
+		/// <summary>
+		/// 
+		/// CSI Pm d  Vertical Position Absolute (VPA)
+		/// [row] (default = [1,column])
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void LinePosAbsolute(int[] pars)
 		{
 			var p = Math.Max(pars.Length == 0 ? 1 : pars[0], 1);
@@ -1225,9 +1301,12 @@ namespace XtermSharp.Net
 				buffer.Y = p - 1;
 		}
 
-		// 
-		// CSI Ps b  Repeat the preceding graphic character Ps times (REP).
-		//
+		/// <summary>
+		/// 
+		/// CSI Ps b  Repeat the preceding graphic character Ps times (REP).
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void RepeatPrecedingCharacter(int[] pars)
 		{
 			if (!_hasLastGraphicChar)
@@ -1365,11 +1444,14 @@ namespace XtermSharp.Net
 			return line != null;
 		}
 
-		//
-		//CSI Pm a  Character Position Relative
-		//  [columns] (default = [row,col+1]) (HPR)
-		//reuse CSI Ps C ?
-		//
+		/// <summary>
+		/// 
+		/// CSI Pm a  Character Position Relative
+		/// [columns] (default = [row,col+1]) (HPR)
+		/// reuse CSI Ps C ?
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void HPositionRelative(int[] pars)
 		{
 			var p = Math.Max(pars.Length == 0 ? 1 : pars[0], 1);
@@ -1380,10 +1462,13 @@ namespace XtermSharp.Net
 				buffer.X = terminal.Cols - 1;
 		}
 
-		// 
-		// CSI Pm `  Character Position Absolute
-		//   [column] (default = [row,1]) (HPA).
-		// 
+		/// <summary>
+		/// 
+		/// CSI Pm `  Character Position Absolute
+		/// [column] (default = [row,1]) (HPA).
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void CharPosAbsolute(int[] pars)
 		{
 			var p = Math.Max(pars.Length == 0 ? 1 : pars[0], 1);
@@ -1394,10 +1479,13 @@ namespace XtermSharp.Net
 				buffer.X = terminal.Cols - 1;
 		}
 
-		// 
-		// CSI Ps X
-		// Erase Ps Character(s) (default = 1) (ECH).
-		// 
+		/// <summary>
+		/// 
+		/// CSI Ps X
+		/// Erase Ps Character(s) (default = 1) (ECH).
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void EraseChars(int[] pars)
 		{
 			var p = Math.Max(pars.Length == 0 ? 1 : pars[0], 1);
@@ -1409,9 +1497,12 @@ namespace XtermSharp.Net
 				new CharData(terminal.EraseAttr()));
 		}
 
-		// 
-		// CSI Ps T  Scroll down Ps lines (default = 1) (SD).
-		// 
+		/// <summary>
+		/// 
+		/// CSI Ps T  Scroll down Ps lines (default = 1) (SD).
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void ScrollDown(int[] pars)
 		{
 			// CsSshClient vendor edit (0.1.5 fuzz finding slow-unit-2dbbd3e9):
@@ -1435,9 +1526,12 @@ namespace XtermSharp.Net
 
 		}
 
-		// 
-		// CSI Ps S  Scroll up Ps lines (default = 1) (SU).
-		// 
+		/// <summary>
+		/// 
+		/// CSI Ps S  Scroll up Ps lines (default = 1) (SU).
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void ScrollUp(int[] pars)
 		{
 			// Same clamp as ScrollDown (0.1.5 fuzz finding): count beyond the
@@ -1457,10 +1551,13 @@ namespace XtermSharp.Net
 			terminal.UpdateRange(buffer.ScrollBottom);
 		}
 
-		// 
-		// CSI Ps M
-		// Delete Ps Line(s) (default = 1) (DL).
-		// 
+		/// <summary>
+		/// 
+		/// CSI Ps M
+		/// Delete Ps Line(s) (default = 1) (DL).
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void DeleteLines(int[] pars)
 		{
 			var buffer = terminal.ActiveBuffer;
@@ -1493,17 +1590,20 @@ namespace XtermSharp.Net
 
 		}
 
-		// 
-		// CSI Ps K  Erase in Line (EL).
-		//     Ps = 0  -> Erase to Right (default).
-		//     Ps = 1  -> Erase to Left.
-		//     Ps = 2  -> Erase All.
-		// CSI ? Ps K
-		//   Erase in Line (DECSEL).
-		//     Ps = 0  -> Selective Erase to Right (default).
-		//     Ps = 1  -> Selective Erase to Left.
-		//     Ps = 2  -> Selective Erase All.
-		// 
+		/// <summary>
+		/// 
+		/// CSI Ps K  Erase in Line (EL).
+		/// Ps = 0  -> Erase to Right (default).
+		/// Ps = 1  -> Erase to Left.
+		/// Ps = 2  -> Erase All.
+		/// CSI ? Ps K
+		/// Erase in Line (DECSEL).
+		/// Ps = 0  -> Selective Erase to Right (default).
+		/// Ps = 1  -> Selective Erase to Left.
+		/// Ps = 2  -> Selective Erase All.
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void EraseInLine(int[] pars)
 		{
 			terminal.Diagnostics.CountEraseInLine();
@@ -1526,18 +1626,21 @@ namespace XtermSharp.Net
 			terminal.UpdateRange(buffer.Y);
 		}
 
-		// 
-		// CSI Ps J  Erase in Display (ED).
-		//     Ps = 0  -> Erase Below (default).
-		//     Ps = 1  -> Erase Above.
-		//     Ps = 2  -> Erase All.
-		//     Ps = 3  -> Erase Saved Lines (xterm).
-		// CSI ? Ps J
-		//   Erase in Display (DECSED).
-		//     Ps = 0  -> Selective Erase Below (default).
-		//     Ps = 1  -> Selective Erase Above.
-		//     Ps = 2  -> Selective Erase All.
-		// 
+		/// <summary>
+		/// 
+		/// CSI Ps J  Erase in Display (ED).
+		/// Ps = 0  -> Erase Below (default).
+		/// Ps = 1  -> Erase Above.
+		/// Ps = 2  -> Erase All.
+		/// Ps = 3  -> Erase Saved Lines (xterm).
+		/// CSI ? Ps J
+		/// Erase in Display (DECSED).
+		/// Ps = 0  -> Selective Erase Below (default).
+		/// Ps = 1  -> Selective Erase Above.
+		/// Ps = 2  -> Selective Erase All.
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void EraseInDisplay(int[] pars)
 		{
 			terminal.Diagnostics.CountEraseInDisplay();
@@ -1600,10 +1703,13 @@ namespace XtermSharp.Net
 			}
 		}
 
-		// 
-		// CSI Ps I
-		//   Cursor Forward Tabulation Ps tab stops (default = 1) (CHT).
-		// 
+		/// <summary>
+		/// 
+		/// CSI Ps I
+		/// Cursor Forward Tabulation Ps tab stops (default = 1) (CHT).
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void CursorForwardTab(int[] pars)
 		{
 			var buffer = terminal.ActiveBuffer;
@@ -1619,11 +1725,14 @@ namespace XtermSharp.Net
 				buffer.X = buffer.NextTabStop();
 		}
 
-		// 
-		// CSI Ps F
-		// Cursor Preceding Line Ps Times (default = 1) (CPL).
-		// reuse CSI Ps A ?
-		// 
+		/// <summary>
+		/// 
+		/// CSI Ps F
+		/// Cursor Preceding Line Ps Times (default = 1) (CPL).
+		/// reuse CSI Ps A ?
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void CursorPrecedingLine(int[] pars)
 		{
 			int param = Math.Max(pars.Length > 0 ? pars[0] : 1, 1);
@@ -1632,11 +1741,14 @@ namespace XtermSharp.Net
 			buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
 		}
 
-		// 
-		// CSI Ps E
-		// Cursor Next Line Ps Times (default = 1) (CNL).
-		// same as CSI Ps B?
-		// 
+		/// <summary>
+		/// 
+		/// CSI Ps E
+		/// Cursor Next Line Ps Times (default = 1) (CNL).
+		/// same as CSI Ps B?
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void CursorNextLine(int[] pars)
 		{
 			int param = Math.Max(pars.Length > 0 ? pars[0] : 1, 1);
@@ -1645,10 +1757,13 @@ namespace XtermSharp.Net
 			buffer.X = terminal.MarginMode ? buffer.MarginLeft : 0;
 		}
 
-		//
-		// CSI Ps @
-		// Insert Ps (Blank) Character(s) (default = 1) (ICH).
-		//
+		/// <summary>
+		/// 
+		/// CSI Ps @
+		/// Insert Ps (Blank) Character(s) (default = 1) (ICH).
+		/// 
+		/// </summary>
+		/// <param name="pars"></param>
 		void InsertChars(int[] pars)
 		{
 			terminal.RestrictCursor();

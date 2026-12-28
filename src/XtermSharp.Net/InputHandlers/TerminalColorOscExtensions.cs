@@ -15,11 +15,15 @@ namespace XtermSharp.Net
 	/// </summary>
 	internal static class TerminalColorOscExtensions
 	{
-		// Cap per-sequence pair/index count: a hostile OSC 4 with 100k pairs
-		// would hold the parser lock for seconds (same DoS class as CSI counts).
+		/// <summary>
+		/// Cap per-sequence pair/index count: a hostile OSC 4 with 100k pairs
+		/// would hold the parser lock for seconds (same DoS class as CSI counts).
+		/// </summary>
 		const int MaxPairs = 256;
 
-		// OSC 52 caps: ~1 MiB decoded (base64 inflates 4/3), strict decode.
+		/// <summary>
+		/// OSC 52 caps: ~1 MiB decoded (base64 inflates 4/3), strict decode.
+		/// </summary>
 		const int MaxBase64Chars = 1_400_000;
 		const int MaxDecodedBytes = 1_048_576;
 

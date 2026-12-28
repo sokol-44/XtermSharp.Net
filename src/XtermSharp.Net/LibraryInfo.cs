@@ -156,6 +156,15 @@ namespace XtermSharp.Net
             return true;
         }
 
+        /// <summary>
+        /// Appends a JSON string property to a <see cref="StringBuilder"/>.
+        /// </summary>
+        /// <param name="sb">The target builder.</param>
+        /// <param name="sp">The indentation/prefix string.</param>
+        /// <param name="name">The JSON property name.</param>
+        /// <param name="value">The property value.</param>
+        /// <param name="comma">Whether to append a trailing comma.</param>
+        /// <param name="nl">The newline string.</param>
         internal static void AppendString(StringBuilder sb, string sp, string name, string value, bool comma, string nl)
         {
             sb.Append(sp).Append('"').Append(name).Append("\":\"").Append(Escape(value)).Append('"');
@@ -163,6 +172,11 @@ namespace XtermSharp.Net
             sb.Append(nl);
         }
 
+        /// <summary>
+        /// Escapes a string for JSON output.
+        /// </summary>
+        /// <param name="value">The value to escape.</param>
+        /// <returns>The escaped string.</returns>
         internal static string Escape(string value)
         {
             if (string.IsNullOrEmpty(value)) return string.Empty;

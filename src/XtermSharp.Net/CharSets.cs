@@ -4,10 +4,19 @@ using System.Collections.Generic;
 
 namespace XtermSharp.Net
 {
+    /// <summary>
+    /// Provides character-set translation tables used by terminal character-set designation and shift commands.
+    /// </summary>
     internal class CharSets
     {
+        /// <summary>
+        /// Gets the registered character-set mappings keyed by character-set designator.
+        /// </summary>
         public static Dictionary<byte, Dictionary<byte, string>> All;
 
+        /// <summary>
+        /// Gets the default character set ("B"), which represents no translation.
+        /// </summary>
         // This is the "B" charset, null	
         public static Dictionary<byte, string> Default = null;
 
@@ -261,6 +270,9 @@ namespace XtermSharp.Net
         }
     }
 
+    /// <summary>
+    /// Placeholder type reserved for character-set related helpers.
+    /// </summary>
     internal class CharSet
     {
 

@@ -40,6 +40,15 @@ dotnet_diagnostic.IDE0055.severity = warning
 # Ported engine has legacy-noise volume; see docs/todo/todo-static-analysis.md.
 dotnet_analyzer_diagnostic.category-roslynator.severity = suggestion
 
+# 0.2.43 (D3=B): enforce XML doc-comment completeness.
+dotnet_diagnostic.CS1591.severity = warning
+dotnet_diagnostic.RCS1138.severity = warning
+dotnet_diagnostic.RCS1139.severity = warning
+dotnet_diagnostic.RCS1140.severity = suggestion
+dotnet_diagnostic.RCS1141.severity = suggestion
+dotnet_diagnostic.RCS1142.severity = suggestion
+dotnet_diagnostic.RCS1181.severity = suggestion
+
 # Threading.Analyzers (D7): P0 warnings; VSTHRD111 scoped as suggestion for now.
 dotnet_diagnostic.VSTHRD002.severity = warning
 dotnet_diagnostic.VSTHRD100.severity = warning
@@ -341,11 +350,11 @@ dotnet_diagnostic.CA2211.severity = suggestion
 # Tests/tools: reduce style/doc churn, keep P0 safety/banned-API rules active.
 
 # Deferred Roslynator rules (tracked in docs/todo/todo-static-analysis.md).
-# Doc-comment rules: keep silent globally; public API docs handled gradually (no mass placeholders).
-dotnet_diagnostic.RCS1140.severity = none
-dotnet_diagnostic.RCS1141.severity = none
-dotnet_diagnostic.RCS1142.severity = none
-dotnet_diagnostic.RCS1181.severity = none
+# 0.2.43 D3=B: doc-comment rules enforced (CS1591 + selected RCS rules).
+dotnet_diagnostic.RCS1140.severity = suggestion
+dotnet_diagnostic.RCS1141.severity = suggestion
+dotnet_diagnostic.RCS1142.severity = suggestion
+dotnet_diagnostic.RCS1181.severity = suggestion
 # Re-evaluated (D10-B): keep deferred until explicit compatibility/API review.
 dotnet_diagnostic.RCS1043.severity = none
 dotnet_diagnostic.RCS1161.severity = none
@@ -390,10 +399,10 @@ dotnet_diagnostic.CA2211.severity = none
 dotnet_diagnostic.RS0030.severity = warning
 [tests/**/*.cs]
 dotnet_analyzer_diagnostic.category-roslynator.severity = silent
-dotnet_diagnostic.RCS1140.severity = none
-dotnet_diagnostic.RCS1141.severity = none
-dotnet_diagnostic.RCS1142.severity = none
-dotnet_diagnostic.RCS1181.severity = none
+dotnet_diagnostic.RCS1140.severity = suggestion
+dotnet_diagnostic.RCS1141.severity = suggestion
+dotnet_diagnostic.RCS1142.severity = suggestion
+dotnet_diagnostic.RCS1181.severity = suggestion
 dotnet_diagnostic.CA1051.severity = suggestion
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1708.severity = suggestion
@@ -409,10 +418,10 @@ dotnet_diagnostic.RS0030.severity = warning
 
 [tools/**/*.cs]
 dotnet_analyzer_diagnostic.category-roslynator.severity = silent
-dotnet_diagnostic.RCS1140.severity = none
-dotnet_diagnostic.RCS1141.severity = none
-dotnet_diagnostic.RCS1142.severity = none
-dotnet_diagnostic.RCS1181.severity = none
+dotnet_diagnostic.RCS1140.severity = suggestion
+dotnet_diagnostic.RCS1141.severity = suggestion
+dotnet_diagnostic.RCS1142.severity = suggestion
+dotnet_diagnostic.RCS1181.severity = suggestion
 dotnet_diagnostic.VSTHRD002.severity = warning
 dotnet_diagnostic.VSTHRD100.severity = warning
 dotnet_diagnostic.VSTHRD110.severity = warning

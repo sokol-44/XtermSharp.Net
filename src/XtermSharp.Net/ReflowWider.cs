@@ -4,12 +4,20 @@ using System.Collections.Generic;
 
 namespace XtermSharp.Net
 {
+    /// <summary>
+    /// Reflows buffer content when the terminal becomes wider.
+    /// </summary>
     class ReflowWider : ReflowStrategy
     {
+        /// <summary>
+        /// Initializes a new wider-reflow strategy for the specified buffer.
+        /// </summary>
+        /// <param name="buffer">The buffer to reflow.</param>
         public ReflowWider(Buffer buffer) : base(buffer)
         {
         }
 
+        /// <inheritdoc />
         public override void Reflow(int newCols, int newRows, int oldCols, int oldRows)
         {
             int[] toRemove = GetLinesToRemove(Buffer.Lines, oldCols, newCols, Buffer.YBase + Buffer.Y, CharData.Null);

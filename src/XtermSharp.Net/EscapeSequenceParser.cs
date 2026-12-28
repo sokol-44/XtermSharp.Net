@@ -18,7 +18,9 @@ namespace XtermSharp.Net
         void Unhook();
     }
 
-    // Dummy DCS Handler as defaulta fallback
+    /// <summary>
+    /// Dummy DCS Handler as defaulta fallback
+    /// </summary>
     class DcsDummy : IDcsHandler
     {
         public void Hook(string collect, int[] parameters, int flag) { }
@@ -79,7 +81,9 @@ namespace XtermSharp.Net
         /// Parameters buffer
         /// </summary>
         public int[] Parameters;
-        // should abort (default: false)
+        /// <summary>
+        /// should abort (default: false)
+        /// </summary>
         public bool Abort;
 
     }
@@ -122,8 +126,10 @@ namespace XtermSharp.Net
 
         class TransitionTable
         {
-            // data is packed like this:
-            // currentState << 8 | characterCode  -->  action << 4 | nextState
+            /// <summary>
+            /// data is packed like this:
+            /// currentState &lt;&lt; 8 | characterCode  --&gt;  action &lt;&lt; 4 | nextState
+            /// </summary>
             byte[] table;
 
             public TransitionTable(int length)
@@ -148,13 +154,15 @@ namespace XtermSharp.Net
             }
         }
         static int[] PRINTABLES = r(0x20, 0x7f);
-        // CsSshClient vendor edit (0.1.5 fuzz finding): EXECUTABLES must
-        // EXCLUDE CAN (0x18) and SUB (0x1a) — the "anywhere" rules abort the
-        // active sequence on those bytes. Upstream xterm.js uses 0x00-0x17 +
-        // 0x19 + 0x1c-0x1f; the vendored range 0x00-0x18 wrongly included CAN,
-        // so DcsPassthrough's DcsPut rule swallowed CAN as payload and a
-        // pending DCS could never be cancelled (stale handler → duplicate
-        // DECRPSS replies on the next request). EM (0x19) is executable.
+        /// <summary>
+        /// CsSshClient vendor edit (0.1.5 fuzz finding): EXECUTABLES must
+        /// EXCLUDE CAN (0x18) and SUB (0x1a) — the "anywhere" rules abort the
+        /// active sequence on those bytes. Upstream xterm.js uses 0x00-0x17 +
+        /// 0x19 + 0x1c-0x1f; the vendored range 0x00-0x18 wrongly included CAN,
+        /// so DcsPassthrough's DcsPut rule swallowed CAN as payload and a
+        /// pending DCS could never be cancelled (stale handler → duplicate
+        /// DECRPSS replies on the next request). EM (0x19) is executable.
+        /// </summary>
         static int[] EXECUTABLES = r(0x00, 0x18).Concat(new[] { 0x19 }).Concat(r(0x1c, 0x20)).ToArray();
 
         static int[] r(int low, int high)
@@ -333,9 +341,13 @@ namespace XtermSharp.Net
         public unsafe delegate void PrintHandler(byte* data, int start, int end);
         public delegate void ExecuteHandler();
 
-        // Handler lookup container
+        /// <summary>
+        /// Handler lookup container
+        /// </summary>
         public Dictionary<byte, List<CsiHandler>> CsiHandlers;
-        // Subparameter-aware CSI handlers (only for sequences that need ':' values).
+        /// <summary>
+        /// Subparameter-aware CSI handlers (only for sequences that need ':' values).
+        /// </summary>
         Dictionary<byte, CsiHandlerEx> CsiHandlersEx;
         public Dictionary<int, List<OscHandler>> OscHandlers;
         public Dictionary<byte, ExecuteHandler> ExecuteHandlers;
@@ -349,7 +361,9 @@ namespace XtermSharp.Net
         static void EmptyExecuteHandler(byte code) { }
         static ParsingState EmptyErrorHandler(ParsingState state) => state;
 
-        // Fallback handlers
+        /// <summary>
+        /// Fallback handlers
+        /// </summary>
         public unsafe PrintHandler PrintHandlerFallback = (data, start, end) => { };
         public Action<byte> ExecuteHandlerFallback = EmptyExecuteHandler;
         public Action<string, int[], int> CsiHandlerFallback = (collect, parameters, flag) => { Console.WriteLine("Can not handle ESC-[" + flag); };
@@ -358,11 +372,15 @@ namespace XtermSharp.Net
         public IDcsHandler DcsHandlerFallback = new DcsDummy();
         public Func<ParsingState, ParsingState> ErrorHandlerFallback = (state) => state;
 
-        // buffers over several parser calls
+        /// <summary>
+        /// buffers over several parser calls
+        /// </summary>
         string _osc;
         List<int> _pars;
-        // Subparameters per top-level parameter (CSI ':' separated values),
-        // aligned with _pars; a null entry means "no subparameters".
+        /// <summary>
+        /// Subparameters per top-level parameter (CSI ':' separated values),
+        /// aligned with _pars; a null entry means "no subparameters".
+        /// </summary>
         List<List<int>> _subPars;
         bool _inSubParam;
         string _collect;

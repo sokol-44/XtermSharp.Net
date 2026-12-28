@@ -14,7 +14,7 @@
 2. **File scope:** "all files" from the source request is interpreted as all non-generated C# source files in `src/`, `tests/`, and `tools/` (`*.cs`) that are part of the repo. Exclusions: `obj/`, `bin/`, generated assembly attributes (`*.AssemblyAttributes.cs`, `*.AssemblyInfo.cs` under obj), and other tool-generated artifacts.
 3. **Completeness boundary (default, recorded):** all public, internal, protected, and protected-internal types and members receive spec-compliant XML doc comments (`summary` required; `param`/`typeparam`/`returns`/`value`/`exception` as applicable by signature/contract). Private members receive XML docs when non-obvious or when they form important behavior/invariants; trivial private members may be left undocumented only if the containing file is otherwise complete and the omission is intentional (recorded). Test methods are documented where it adds value; test classes/fixtures get summaries.
 4. **Tag style:** prefer `///` single-line doc comments per spec; keep tags well-formed XML.
-5. **No scope creep:** do not enable CS1591/doc warning gates, do not refactor code, do not rename APIs.
+5. **Doc enforcement (D3=B):** enable CS1591 and selected Roslynator doc rules to enforce doc-comment completeness; keep scope limited to documentation/guardrails (no unrelated refactors/renames).
 
 ## Phased tasks / checkpoints
 

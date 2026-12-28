@@ -21,8 +21,12 @@ namespace XtermSharp.Net
 			length = 0;
 		}
 
-		// Gets the cyclic index for the specified regular index. The cyclic index can then be used on the
-		// backing array to get the element associated with the regular index.
+		/// <summary>
+		/// Gets the cyclic index for the specified regular index. The cyclic index can then be used on the
+		/// backing array to get the element associated with the regular index.
+		/// </summary>
+		/// <param name="index"></param>
+		/// <returns></returns>
 		int GetCyclicIndex(int index)
 		{
 			return (startIndex + index) % array.Length;

@@ -23,7 +23,7 @@
 
 - **Context:** Could enable CS1591/Roslynator doc rules as build/analyzer gates.
 - **Options:**
-  - [x] A - No enforcement/rule changes in this version; documentation pass only.
-  - [ ] B - Enable CS1591/Roslynator doc rules (separate-scope risk/noise).
-- **Selected:** A
-- **Comment/Reason:** Enforcement would widen scope and may create unrelated failures/noise; this version is a comments-completeness pass only.
+  - [ ] A - No enforcement/rule changes in this version; documentation pass only.
+  - [x] B - Enable CS1591/Roslynator doc rules (separate-scope risk/noise).
+- **Selected:** B
+- **Comment/Reason:** Enforcement will guard coding standards, and keep comments always presents.

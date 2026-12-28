@@ -6,8 +6,10 @@ namespace XtermSharp.Net
 {
 	internal static class ShellIntegrationOscExtensions
 	{
-		// Hostile-stream guard: semantic markers are tiny; anything huge is not
-		// a real shell-integration payload and is dropped without parsing.
+		/// <summary>
+		/// Hostile-stream guard: semantic markers are tiny; anything huge is not
+		/// a real shell-integration payload and is dropped without parsing.
+		/// </summary>
 		const int MaxPayloadLength = 4096;
 
 		/// <summary>

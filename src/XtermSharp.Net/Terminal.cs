@@ -29,7 +29,9 @@ namespace XtermSharp.Net
         const int MINIMUM_COLS = 2;
         const int MINIMUM_ROWS = 1;
 
-        //static Dictionary<int, int> matchColorCache = new Dictionary<int, int> ();
+        /// <summary>
+        /// Delegate that receives terminal events and replies.
+        /// </summary>
         readonly ITerminalDelegate terminalDelegate;
         readonly ControlCodes controlCodes;
         readonly List<string> titleStack;
@@ -39,37 +41,49 @@ namespace XtermSharp.Net
 
         BufferLine blankLine;
 
-        // modes
+        /// <summary>
+        /// modes
+        /// </summary>
         bool insertMode;
         bool bracketedPasteMode;
 
-        // saved modes
+        /// <summary>
+        /// saved modes
+        /// </summary>
         bool savedMarginMode;
         bool savedOriginMode;
         bool savedWraparound;
         bool savedReverseWraparound;
 
-        // unsorted
+        /// <summary>
+        /// unsorted
+        /// </summary>
         bool applicationKeypad, applicationCursor;
-        // CsSshClient vendor edit: removed the private cursorHidden field —
-        // it desynced from the public CursorHidden property (DECTCEM wrote the
-        // property, Reset/ShowCursor wrote the field), so RIS never un-hid the
-        // cursor. Single source of truth: the property.
+        /// <summary>
+        /// CsSshClient vendor edit: removed the private cursorHidden field —
+        /// it desynced from the public CursorHidden property (DECTCEM wrote the
+        /// property, Reset/ShowCursor wrote the field), so RIS never un-hid the
+        /// cursor. Single source of truth: the property.
+        /// </summary>
         Dictionary<byte, string> charset;
         int gcharset;
         int gLevel;
         int refreshStart = Int32.MaxValue;
         int refreshEnd = -1;
-        // DEC 2026: rows dirtied while synchronized output is enabled. Published
-        // as one update range when the mode is reset (see SetSynchronizedOutput).
+        /// <summary>
+        /// DEC 2026: rows dirtied while synchronized output is enabled. Published
+        /// as one update range when the mode is reset (see SetSynchronizedOutput).
+        /// </summary>
         int pendingRefreshStart = Int32.MaxValue;
         int pendingRefreshEnd = -1;
         bool userScrolling;
 
-        // CsSshClient vendor edit (0.1.7): per-session color state for the
-        // palette OSCs (4/104) and default fg/bg/cursor OSCs (10/11/12/110/111/112).
-        // The renderer reads these under the terminal lock; ColorVersion is its
-        // cache key (bumped on ANY color mutation, palette or override).
+        /// <summary>
+        /// CsSshClient vendor edit (0.1.7): per-session color state for the
+        /// palette OSCs (4/104) and default fg/bg/cursor OSCs (10/11/12/110/111/112).
+        /// The renderer reads these under the terminal lock; ColorVersion is its
+        /// cache key (bumped on ANY color mutation, palette or override).
+        /// </summary>
         Color[] palette;
         Color foregroundOverride, backgroundOverride, cursorOverride;
         int colorVersion;
@@ -716,14 +730,16 @@ namespace XtermSharp.Net
             // For accessibility purposes 'a11y.char' in the original source.
         }
 
-        //
-        // ESC c Full Reset (RIS)
-        //
-        // CsSshClient vendor edit: DECCOLM (?3h/?3l) must CLEAR the screen and
-        // home the cursor per DEC spec — not reflow. The generic reflow path
-        // (designed for UI window resizes) mangled vttest's 132→80 transition:
-        // wrapped E-fill rows were re-wrapped into scrollback and the cursor
-        // landed mid-screen. Reset() already restores modes; clear + home here.
+        /// <summary>
+        /// 
+        /// ESC c Full Reset (RIS)
+        /// 
+        /// CsSshClient vendor edit: DECCOLM (?3h/?3l) must CLEAR the screen and
+        /// home the cursor per DEC spec — not reflow. The generic reflow path
+        /// (designed for UI window resizes) mangled vttest's 132→80 transition:
+        /// wrapped E-fill rows were re-wrapped into scrollback and the cursor
+        /// landed mid-screen. Reset() already restores modes; clear + home here.
+        /// </summary>
         internal void Reset()
         {
             Options.Rows = Rows;
@@ -759,9 +775,11 @@ namespace XtermSharp.Net
             SyncScrollArea();
         }
 
-        // 
-        // ESC D Index (Index is 0x84)
-        //
+        /// <summary>
+        /// 
+        /// ESC D Index (Index is 0x84)
+        /// 
+        /// </summary>
         internal void Index()
         {
             var buffer = ActiveBuffer;

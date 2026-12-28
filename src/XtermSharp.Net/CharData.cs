@@ -4,9 +4,11 @@ using System.Diagnostics;
 
 namespace XtermSharp.Net
 {
-    // MIGUEL TODO:
-    // The original code used Rune + Code, but it really makes no sense to keep those separate, excpt for null that has a
-    // zero-width thing for code 0.
+    /// <summary>
+    /// MIGUEL TODO:
+    /// The original code used Rune + Code, but it really makes no sense to keep those separate, excpt for null that has a
+    /// zero-width thing for code 0.
+    /// </summary>
     [DebuggerDisplay("[CharData (Attr={Attribute},Rune={Rune},W={Width},Code={Code})]")]
     internal struct CharData
     {
@@ -44,7 +46,10 @@ namespace XtermSharp.Net
             Code = code;
         }
 
-        // Returns an empty CharData with the specified attribute
+        /// <summary>
+        /// Returns an empty CharData with the specified attribute
+        /// </summary>
+        /// <param name="attribute"></param>
         public CharData(long attribute)
         {
             Attribute = attribute;

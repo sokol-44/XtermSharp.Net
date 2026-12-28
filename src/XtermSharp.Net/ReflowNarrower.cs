@@ -4,12 +4,20 @@ using System.Collections.Generic;
 
 namespace XtermSharp.Net
 {
+    /// <summary>
+    /// Reflows buffer content when the terminal becomes narrower.
+    /// </summary>
     class ReflowNarrower : ReflowStrategy
     {
+        /// <summary>
+        /// Initializes a new narrower-reflow strategy for the specified buffer.
+        /// </summary>
+        /// <param name="buffer">The buffer to reflow.</param>
         public ReflowNarrower(Buffer buffer) : base(buffer)
         {
         }
 
+        /// <inheritdoc />
         public override void Reflow(int newCols, int newRows, int oldCols, int oldRows)
         {
             // Gather all BufferLines that need to be inserted into the Buffer here so that they can be

@@ -2,6 +2,9 @@
 using System;
 namespace XtermSharp.Net
 {
+    /// <summary>
+    /// Provides Unicode width and combining-character helpers used by terminal cell layout.
+    /// </summary>
     internal static class RuneHelper
     {
         // extracted from https://www.cl.cam.ac.uk/%7Emgk25/ucs/wcwidth.c
@@ -57,6 +60,13 @@ namespace XtermSharp.Net
             { 0xE0100, 0xE01EF }
         };
 
+        /// <summary>
+        /// Performs a binary search for a rune in a combining-character range table.
+        /// </summary>
+        /// <param name="rune">The rune/code point to locate.</param>
+        /// <param name="table">The inclusive range table to search.</param>
+        /// <param name="max">The last valid row index in <paramref name="table"/>.</param>
+        /// <returns><c>1</c> when the rune is inside a range; otherwise <c>0</c>.</returns>
         static int bisearch(uint rune, uint[,] table, int max)
         {
             int min = 0;
@@ -78,9 +88,11 @@ namespace XtermSharp.Net
             return 0;
         }
 
-        // 
-        // Returns the number of columns/characters that a rune uses
-        //
+        /// <summary>
+        /// Returns the number of terminal columns used by a Unicode code point.
+        /// </summary>
+        /// <param name="rune">The Unicode code point to measure.</param>
+        /// <returns>0 for combining/control characters, 1 for narrow characters, or 2 for wide characters.</returns>
         public static int ConsoleWidth(this uint rune)
         {
             if (rune < 32)

@@ -9,8 +9,8 @@ namespace XtermSharp.Net
     public enum MouseMode
     {
         /// <summary>
+        /// No mouse events are reported.
         /// </summary>
-        /// No mouse events are reported
         Off,
 
         /// <summary>
