@@ -28,15 +28,23 @@ namespace XtermSharp.Net.Avalonia.Bridge;
 /// </remarks>
 public sealed class TerminalBridge : ITerminalDelegate, ITerminalOutputSink, IDisposable
 {
-    // object (not System.Threading.Lock) because the package also targets net8.0.
+    /// <summary>
+    /// object (not System.Threading.Lock) because the package also targets net8.0.
+    /// </summary>
     private readonly object _terminalLock = new();
     private readonly Terminal _terminal;
     private readonly SearchService _search;
     private ITerminalTransport? _transport;
     private Action<ReadOnlyMemory<byte>>? _dataHandler;
     private Action? _disconnectHandler;
-    private int _dirtyFlag = 1; // start dirty: first frame must paint
-    private bool _searchStale;  // buffer changed since last search → snapshot/highlights unusable
+    /// <summary>
+    /// start dirty: first frame must paint
+    /// </summary>
+    private int _dirtyFlag = 1;
+    /// <summary>
+    /// buffer changed since last search → snapshot/highlights unusable
+    /// </summary>
+    private bool _searchStale;
     private bool _disposed;
 
     /// <summary>

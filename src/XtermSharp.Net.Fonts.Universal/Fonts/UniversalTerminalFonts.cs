@@ -12,7 +12,9 @@ namespace XtermSharp.Net.Fonts.Universal;
 /// </summary>
 public static class UniversalTerminalFonts
 {
-    // 0.2.11: base/cjk/emoji are RFN-safe subset outputs (see tools/fonts/build-font-packs.py + font-manifest.json).
+    /// <summary>
+    /// 0.2.11: base/cjk/emoji are RFN-safe subset outputs (see tools/fonts/build-font-packs.py + font-manifest.json).
+    /// </summary>
     private const string BaseResource = "XtermSharp.Net.Fonts.Universal.Assets.term-base.ttf";
     private const string SymbolsResource = "XtermSharp.Net.Fonts.Universal.Assets.SymbolsNerdFontMono-Regular.ttf";
     private const string ThaiResource = "XtermSharp.Net.Fonts.Universal.Assets.NotoSansThai-Regular.ttf";

@@ -40,7 +40,10 @@ namespace XtermSharp.Net.Avalonia.Controls;
 public sealed class TerminalControl : Control
 {
     private readonly TerminalBridge _bridge;
-    private readonly SelectionService _selection; // engine ships the service but never instantiates it; host owns it
+    /// <summary>
+    /// engine ships the service but never instantiates it; host owns it
+    /// </summary>
+    private readonly SelectionService _selection;
     private readonly DispatcherTimer _frameTimer;
     private SkiaTerminalRenderer _renderer = null!;
 
@@ -50,19 +53,30 @@ public sealed class TerminalControl : Control
     private DateTime _lastBlinkFlip = DateTime.UtcNow;
     private bool _selecting;
     private int _lastReportedCols, _lastReportedRows;
-    private KeyModifiers _lastKeyModifiers; // TextInput carries no modifiers in Avalonia 12
+    /// <summary>
+    /// TextInput carries no modifiers in Avalonia 12
+    /// </summary>
+    private KeyModifiers _lastKeyModifiers;
 
     private float _cellWidth => _renderer.CellWidth;
     private float _cellHeight => _renderer.CellHeight;
     private float _baselineOffset => _renderer.BaselineOffset;
 
-    // Default terminal palette: black background, #BBBBBB display text.
+    /// <summary>
+    /// Default terminal palette: black background, #BBBBBB display text.
+    /// </summary>
     private static readonly SKColor DefaultBackground = new(0x00, 0x00, 0x00);
     private static readonly SKColor DefaultForeground = new(0xBB, 0xBB, 0xBB);
     private static readonly SKColor SelectionColor = new(0x26, 0x4F, 0x78);
     private static readonly SKColor CursorColor = new(0xAE, 0xAF, 0xAD);
-    private static readonly SKColor SearchMatchColor = new(0x51, 0x5C, 0x2B);       // dim olive: all matches
-    private static readonly SKColor SearchCurrentColor = new(0xA8, 0x7F, 0x1F);     // amber: current match
+    /// <summary>
+    /// dim olive: all matches
+    /// </summary>
+    private static readonly SKColor SearchMatchColor = new(0x51, 0x5C, 0x2B);
+    /// <summary>
+    /// amber: current match
+    /// </summary>
+    private static readonly SKColor SearchCurrentColor = new(0xA8, 0x7F, 0x1F);
 
     /// <summary>
     /// Ctrl+Shift+F pressed — the hosting view toggles its search bar (the control
@@ -76,9 +90,11 @@ public sealed class TerminalControl : Control
     /// </summary>
     public event Action<int>? ZoomRequested;
 
-    // Per-session palette cache. The engine bumps ColorVersion on any OSC color
-    // mutation; the renderer rebuilds only when the version moves (per-frame
-    // 256-entry conversion would waste the paint budget).
+    /// <summary>
+    /// Per-session palette cache. The engine bumps ColorVersion on any OSC color
+    /// mutation; the renderer rebuilds only when the version moves (per-frame
+    /// 256-entry conversion would waste the paint budget).
+    /// </summary>
     private SKColor[]? _sessionPalette;
     private int _sessionPaletteVersion = -1;
 
