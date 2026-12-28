@@ -2,6 +2,9 @@ using Xunit;
 
 namespace XtermSharp.Net.Tests;
 
+/// <summary>
+/// Tests for tab-stop behavior when pending wrap is active.
+/// </summary>
 public class TabStopPendingWrapTests
 {
     [Fact]

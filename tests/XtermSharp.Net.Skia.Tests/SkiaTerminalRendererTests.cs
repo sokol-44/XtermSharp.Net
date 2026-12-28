@@ -9,6 +9,9 @@ using XtermSharp.Net.Skia.Rendering;
 
 namespace XtermSharp.Net.Skia.Tests;
 
+/// <summary>
+/// Tests for Skia terminal renderer font metrics and rendering behavior.
+/// </summary>
 public class SkiaTerminalRendererTests
 {
     [Fact]

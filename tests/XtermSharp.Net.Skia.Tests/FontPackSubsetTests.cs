@@ -12,6 +12,9 @@ using XtermSharp.Net.Skia.Rendering;
 
 namespace XtermSharp.Net.Skia.Tests;
 
+/// <summary>
+/// Tests for universal font-pack manifest/hash and subset expectations.
+/// </summary>
 public class FontPackSubsetTests
 {
     [Fact]

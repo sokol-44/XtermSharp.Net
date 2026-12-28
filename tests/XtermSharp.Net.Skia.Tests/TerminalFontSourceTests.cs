@@ -5,6 +5,9 @@ using XtermSharp.Net.Skia.Fonts;
 
 namespace XtermSharp.Net.Skia.Tests;
 
+/// <summary>
+/// Tests for terminal font source construction and validation.
+/// </summary>
 public class TerminalFontSourceTests
 {
     [Fact]

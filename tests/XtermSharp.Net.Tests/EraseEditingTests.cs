@@ -2,6 +2,9 @@ using Xunit;
 
 namespace XtermSharp.Net.Tests;
 
+/// <summary>
+/// Tests for erase and editing control-sequence behavior.
+/// </summary>
 public sealed class EraseEditingTests
 {
     [Fact]

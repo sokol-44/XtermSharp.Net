@@ -5,6 +5,9 @@ using Xunit;
 
 namespace XtermSharp.Net.Avalonia.Tests;
 
+/// <summary>
+/// Tests for terminal grid export JSON output used by glyph/visual comparisons.
+/// </summary>
 public sealed class GridExportTests
 {
     [Fact]

@@ -2,6 +2,9 @@ using Xunit;
 
 namespace XtermSharp.Net.Tests;
 
+/// <summary>
+/// Tests for terminal auto-wrap and deferred-wrap behavior.
+/// </summary>
 public sealed class AutoWrapTests
 {
     [Fact]

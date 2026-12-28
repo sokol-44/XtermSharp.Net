@@ -5,6 +5,9 @@ using Xunit;
 
 namespace XtermSharp.Net.Tests
 {
+    /// <summary>
+    /// Tests for bounded terminal diagnostics recording and tail output.
+    /// </summary>
     public class TerminalDiagnosticsTests
     {
         [Fact]

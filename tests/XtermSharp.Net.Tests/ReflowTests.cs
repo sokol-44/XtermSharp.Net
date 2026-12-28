@@ -4,6 +4,9 @@ using Xunit;
 
 namespace XtermSharp.Net.Tests;
 
+/// <summary>
+/// Tests for terminal buffer reflow on resize.
+/// </summary>
 public sealed class ReflowTests
 {
     private static TerminalHarness Create(int cols, int rows)

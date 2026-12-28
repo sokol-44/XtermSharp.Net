@@ -7,6 +7,9 @@ using Xunit;
 
 namespace XtermSharp.Net.Avalonia.Tests;
 
+/// <summary>
+/// Tests for terminal control search and zoom behavior.
+/// </summary>
 public sealed class TerminalControlSearchZoomTests
 {
     private static void Feed(TerminalBridge bridge, string text)
