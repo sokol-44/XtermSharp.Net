@@ -11,6 +11,8 @@ changelog is curated per release.
 
 ### Changed
 
+- 0.2.43 doc-comments completeness (no product behavior change): audited/fixed XML documentation comments across `src/`, `tests/`, and `tools/` C# files per the C# documentation comments spec; enabled CS1591 and selected Roslynator doc-comment rules (RCS1138/RCS1139 as warnings; RCS1140/RCS1141/RCS1142/RCS1181 as suggestions) and fixed malformed existing XML comments uncovered by enforcement.
+
 - XS-01 (0.2.34, refactor-only): extracted shared scroll-region bounds/row cell-operation helpers in `Terminal.cs` for `InsertColumn`/`DeleteColumn`/`ScrollLeft`/`ScrollRight` to remove duplicated guard/loop code (behavior preserved).
 - XS-02 (0.2.35, refactor-only): extracted `TryWrapToNextLineForRepeat` from `InputHandler.RepeatPrecedingCharacter` to reduce wrap/advance control flow nesting (behavior preserved; `CharAttributes` unchanged, already uses `TryReadExtendedColor`).
 - XS-03 (0.2.36, refactor-only): extracted `ResetAllCharsetsToDefault` in `TerminalModeSetExtensions` to remove duplicated DECSET/DECRESET case-2 charset reset blocks (behavior preserved; no mode-logic unification where side-effect order differs).

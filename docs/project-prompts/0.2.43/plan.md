@@ -59,5 +59,10 @@ pwsh -NoProfile -File tools/dev.ps1 check-security
 
 ## Outcome / source references
 
-- Status: **in progress** (T1 complete, T2 started).
+- Status: **complete** - T1-T5 committed, final verification green, lightweight tag `v0.2.43` created on the last task commit (MinVer tag-driven; no `<Version>` bump).
+- Verification outcomes (2026-12-28):
+  - `dotnet build XtermSharp.Net.slnx -c Debug` PASS (0 warnings, 0 errors).
+  - `pwsh -NoProfile -File tools/dev.ps1 check` PASS (`lint=0, build=0, format=0, analyze=0, quality-gate=0, quality-report=0, test=0`; tests: 16+16+162+162+122+122 passed, 0 failed, 0 skipped).
+  - `dotnet format whitespace XtermSharp.Net.slnx` + fuzz harness used to normalize CRLF/LF line endings in touched files.
+- D3=B enforcement: `CS1591`, `RCS1138`, `RCS1139` enabled as warnings; `RCS1140/1141/1142/1181` enabled as suggestions.
 - Sources: workspace project `docs/projects/20261228-2113-csharp-doc-comments-completeness/`; C# doc comments spec https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/documentation-comments; `XtermSharp.Net` baseline `v0.2.42` (`71ea0e0`, tag `v0.2.42`).
