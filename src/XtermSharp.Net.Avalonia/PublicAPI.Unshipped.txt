@@ -16,3 +16,48 @@ override XtermSharp.Net.Avalonia.LibraryInfo.ToString() -> string!
 XtermSharp.Net.Avalonia.LibraryInfo.Url.get -> string!
 XtermSharp.Net.Avalonia.LibraryInfo.Version.get -> string!
 XtermSharp.Net.Avalonia.LibraryInfo.GitCommitShort.get -> string!
+*REMOVED*~override XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.Equals(object obj) -> bool
+*REMOVED*~override XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.ToString() -> string
+*REMOVED*override XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.GetHashCode() -> int
+*REMOVED*static XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.operator !=(XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo left, XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo right) -> bool
+*REMOVED*static XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.operator ==(XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo left, XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo right) -> bool
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.Deconstruct(out int Index, out int Total) -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.Equals(XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo other) -> bool
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.Index.get -> int
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.Index.init -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.SearchMatchInfo() -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.SearchMatchInfo(int Index, int Total) -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.Total.get -> int
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo.Total.init -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.AcquireLock() -> object!
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.Attach(XtermSharp.Net.ITerminalTransport! transport) -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.BellRang -> System.Action?
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.ClearScrollback() -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.ClearSearch() -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.ClipboardQueryRequested -> System.Action<string!>?
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.ClipboardWriteRequested -> System.Action<string!>?
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.ConsumeDirty() -> bool
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.CurrentSearchMatch.get -> XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo?
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.Dispose() -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.FindNext() -> XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo?
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.FindPrevious() -> XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo?
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.GetSearchHighlights() -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<(int Row, int StartCol, int EndCol)>!>!
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.MarkBufferChanged() -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.MarkDirty() -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.NotifyViewportResized(int columns, int rows, int widthPixels, int heightPixels) -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.SearchText(string! text) -> int
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.SendClipboardQueryResponse(string! selection, string? text) -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.SendUserInput(System.ReadOnlySpan<byte> utf8OrVtBytes) -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.StateChanged -> System.Action?
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.Terminal.get -> XtermSharp.Net.Terminal!
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.TerminalBridge() -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.TerminalBridge(XtermSharp.Net.ITerminalTransport! transport) -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.TerminalBridge(XtermSharp.Net.TerminalOptions? options) -> void
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.TitleChanged -> System.Action<string!>?
+*REMOVED*XtermSharp.Net.Avalonia.Bridge.TerminalBridge.Write(System.ReadOnlySpan<byte> data) -> void
+*REMOVED*XtermSharp.Net.Avalonia.Controls.TerminalControl.Bridge.get -> XtermSharp.Net.Avalonia.Bridge.TerminalBridge!
+*REMOVED*XtermSharp.Net.Avalonia.Controls.TerminalControl.TerminalControl(XtermSharp.Net.Avalonia.Bridge.TerminalBridge! bridge) -> void
+XtermSharp.Net.Avalonia.Controls.TerminalControl.Bridge.get -> XtermSharp.Net.Bridge.TerminalBridge!
+XtermSharp.Net.Avalonia.Controls.TerminalControl.TerminalControl(XtermSharp.Net.Bridge.TerminalBridge! bridge) -> void

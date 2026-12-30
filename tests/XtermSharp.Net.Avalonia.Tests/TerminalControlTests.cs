@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using XtermSharp.Net.Avalonia.Bridge;
+using XtermSharp.Net.Bridge;
 using XtermSharp.Net.Avalonia.Controls;
 using Xunit;
 

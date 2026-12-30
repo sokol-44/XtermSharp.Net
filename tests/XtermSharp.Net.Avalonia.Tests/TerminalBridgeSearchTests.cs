@@ -1,6 +1,6 @@
 using System.Linq;
 using System.Text;
-using XtermSharp.Net.Avalonia.Bridge;
+using XtermSharp.Net.Bridge;
 
 namespace XtermSharp.Net.Avalonia.Tests;
 

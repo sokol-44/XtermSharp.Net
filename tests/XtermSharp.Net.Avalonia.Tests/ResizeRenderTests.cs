@@ -7,7 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using SkiaSharp;
-using XtermSharp.Net.Avalonia.Bridge;
+using XtermSharp.Net.Bridge;
 using XtermSharp.Net.Avalonia.Controls;
 using Xunit;
 

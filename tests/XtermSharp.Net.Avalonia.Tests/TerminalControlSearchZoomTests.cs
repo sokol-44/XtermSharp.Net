@@ -1,7 +1,7 @@
 using System.Text;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using XtermSharp.Net.Avalonia.Bridge;
+using XtermSharp.Net.Bridge;
 using XtermSharp.Net.Avalonia.Controls;
 using Xunit;
 

@@ -68,3 +68,44 @@ override XtermSharp.Net.LibraryInfo.ToString() -> string!
 XtermSharp.Net.LibraryInfo.Url.get -> string!
 XtermSharp.Net.LibraryInfo.Version.get -> string!
 XtermSharp.Net.LibraryInfo.GitCommitShort.get -> string!
+~override XtermSharp.Net.Bridge.SearchMatchInfo.Equals(object obj) -> bool
+~override XtermSharp.Net.Bridge.SearchMatchInfo.ToString() -> string
+override XtermSharp.Net.Bridge.SearchMatchInfo.GetHashCode() -> int
+static XtermSharp.Net.Bridge.SearchMatchInfo.operator !=(XtermSharp.Net.Bridge.SearchMatchInfo left, XtermSharp.Net.Bridge.SearchMatchInfo right) -> bool
+static XtermSharp.Net.Bridge.SearchMatchInfo.operator ==(XtermSharp.Net.Bridge.SearchMatchInfo left, XtermSharp.Net.Bridge.SearchMatchInfo right) -> bool
+XtermSharp.Net.Bridge.SearchMatchInfo
+XtermSharp.Net.Bridge.SearchMatchInfo.Deconstruct(out int Index, out int Total) -> void
+XtermSharp.Net.Bridge.SearchMatchInfo.Equals(XtermSharp.Net.Bridge.SearchMatchInfo other) -> bool
+XtermSharp.Net.Bridge.SearchMatchInfo.Index.get -> int
+XtermSharp.Net.Bridge.SearchMatchInfo.Index.init -> void
+XtermSharp.Net.Bridge.SearchMatchInfo.SearchMatchInfo() -> void
+XtermSharp.Net.Bridge.SearchMatchInfo.SearchMatchInfo(int Index, int Total) -> void
+XtermSharp.Net.Bridge.SearchMatchInfo.Total.get -> int
+XtermSharp.Net.Bridge.SearchMatchInfo.Total.init -> void
+XtermSharp.Net.Bridge.TerminalBridge
+XtermSharp.Net.Bridge.TerminalBridge.AcquireLock() -> object!
+XtermSharp.Net.Bridge.TerminalBridge.Attach(XtermSharp.Net.ITerminalTransport! transport) -> void
+XtermSharp.Net.Bridge.TerminalBridge.BellRang -> System.Action?
+XtermSharp.Net.Bridge.TerminalBridge.ClearScrollback() -> void
+XtermSharp.Net.Bridge.TerminalBridge.ClearSearch() -> void
+XtermSharp.Net.Bridge.TerminalBridge.ClipboardQueryRequested -> System.Action<string!>?
+XtermSharp.Net.Bridge.TerminalBridge.ClipboardWriteRequested -> System.Action<string!>?
+XtermSharp.Net.Bridge.TerminalBridge.ConsumeDirty() -> bool
+XtermSharp.Net.Bridge.TerminalBridge.CurrentSearchMatch.get -> XtermSharp.Net.Bridge.SearchMatchInfo?
+XtermSharp.Net.Bridge.TerminalBridge.Dispose() -> void
+XtermSharp.Net.Bridge.TerminalBridge.FindNext() -> XtermSharp.Net.Bridge.SearchMatchInfo?
+XtermSharp.Net.Bridge.TerminalBridge.FindPrevious() -> XtermSharp.Net.Bridge.SearchMatchInfo?
+XtermSharp.Net.Bridge.TerminalBridge.GetSearchHighlights() -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<(int Row, int StartCol, int EndCol)>!>!
+XtermSharp.Net.Bridge.TerminalBridge.MarkBufferChanged() -> void
+XtermSharp.Net.Bridge.TerminalBridge.MarkDirty() -> void
+XtermSharp.Net.Bridge.TerminalBridge.NotifyViewportResized(int columns, int rows, int widthPixels, int heightPixels) -> void
+XtermSharp.Net.Bridge.TerminalBridge.SearchText(string! text) -> int
+XtermSharp.Net.Bridge.TerminalBridge.SendClipboardQueryResponse(string! selection, string? text) -> void
+XtermSharp.Net.Bridge.TerminalBridge.SendUserInput(System.ReadOnlySpan<byte> utf8OrVtBytes) -> void
+XtermSharp.Net.Bridge.TerminalBridge.StateChanged -> System.Action?
+XtermSharp.Net.Bridge.TerminalBridge.Terminal.get -> XtermSharp.Net.Terminal!
+XtermSharp.Net.Bridge.TerminalBridge.TerminalBridge() -> void
+XtermSharp.Net.Bridge.TerminalBridge.TerminalBridge(XtermSharp.Net.ITerminalTransport! transport) -> void
+XtermSharp.Net.Bridge.TerminalBridge.TerminalBridge(XtermSharp.Net.TerminalOptions? options) -> void
+XtermSharp.Net.Bridge.TerminalBridge.TitleChanged -> System.Action<string!>?
+XtermSharp.Net.Bridge.TerminalBridge.Write(System.ReadOnlySpan<byte> data) -> void

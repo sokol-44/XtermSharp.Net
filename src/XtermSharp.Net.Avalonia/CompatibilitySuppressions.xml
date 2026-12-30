@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- https://learn.microsoft.com/dotnet/fundamentals/package-validation/diagnostic-ids -->
+<!--
+  Intentional pre-1.0 breaking change (0.2.44, documented in
+  docs/project-prompts/0.2.44/plan.md): TerminalBridge and SearchMatchInfo moved
+  from XtermSharp.Net.Avalonia.Bridge to core XtermSharp.Net.Bridge so both the
+  Avalonia and WinForms controls share one bridge implementation.
+-->
+<Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo</Target>
+    <Left>lib/net10.0/XtermSharp.Net.Avalonia.dll</Left>
+    <Right>lib/net10.0/XtermSharp.Net.Avalonia.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:XtermSharp.Net.Avalonia.Bridge.TerminalBridge</Target>
+    <Left>lib/net10.0/XtermSharp.Net.Avalonia.dll</Left>
+    <Right>lib/net10.0/XtermSharp.Net.Avalonia.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:XtermSharp.Net.Avalonia.Bridge.SearchMatchInfo</Target>
+    <Left>lib/net8.0/XtermSharp.Net.Avalonia.dll</Left>
+    <Right>lib/net8.0/XtermSharp.Net.Avalonia.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:XtermSharp.Net.Avalonia.Bridge.TerminalBridge</Target>
+    <Left>lib/net8.0/XtermSharp.Net.Avalonia.dll</Left>
+    <Right>lib/net8.0/XtermSharp.Net.Avalonia.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:XtermSharp.Net.Avalonia.Controls.TerminalControl.#ctor(XtermSharp.Net.Avalonia.Bridge.TerminalBridge)</Target>
+    <Left>lib/net10.0/XtermSharp.Net.Avalonia.dll</Left>
+    <Right>lib/net10.0/XtermSharp.Net.Avalonia.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:XtermSharp.Net.Avalonia.Controls.TerminalControl.get_Bridge</Target>
+    <Left>lib/net10.0/XtermSharp.Net.Avalonia.dll</Left>
+    <Right>lib/net10.0/XtermSharp.Net.Avalonia.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:XtermSharp.Net.Avalonia.Controls.TerminalControl.#ctor(XtermSharp.Net.Avalonia.Bridge.TerminalBridge)</Target>
+    <Left>lib/net8.0/XtermSharp.Net.Avalonia.dll</Left>
+    <Right>lib/net8.0/XtermSharp.Net.Avalonia.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:XtermSharp.Net.Avalonia.Controls.TerminalControl.get_Bridge</Target>
+    <Left>lib/net8.0/XtermSharp.Net.Avalonia.dll</Left>
+    <Right>lib/net8.0/XtermSharp.Net.Avalonia.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+</Suppressions>

@@ -1,4 +1,4 @@
-namespace XtermSharp.Net.Avalonia.Bridge;
+namespace XtermSharp.Net.Bridge;
 
 /// <summary>
 /// Search progress for a status text ("3 of 17"): the 1-based index of the
