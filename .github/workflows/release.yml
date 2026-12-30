@@ -47,14 +47,14 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           pkgs=(artifacts/packages/*.nupkg)
-          if [ ${#pkgs[@]} -ne 4 ]; then
-            echo "Expected exactly 4 .nupkg files, found ${#pkgs[@]}" >&2
+          if [ ${#pkgs[@]} -ne 5 ]; then
+            echo "Expected exactly 5 .nupkg files, found ${#pkgs[@]}" >&2
             ls -la artifacts/packages >&2 || true
             exit 1
           fi
           for pkg in "${pkgs[@]}"; do
             echo "== $pkg =="
-            unzip -l "$pkg" | grep -E 'README\.md|icon\.png|\.xml$|lib/net8\.0/|lib/net10\.0/' 
+            unzip -l "$pkg" | grep -E 'README\.md|icon\.png|\.xml$|lib/net(8\.0|10\.0|10\.0-windows10\.0\.19041)/'
           done
 
       - name: Upload packages
