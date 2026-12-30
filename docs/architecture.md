@@ -1,22 +1,26 @@
 # Architecture
 
-Two packages, one dependency direction:
+Shared core plus UI hosts, one dependency direction:
 
 ```text
-XtermSharp.Net            headless engine — no Avalonia, no SkiaSharp, no I/O
-      ^
-      | ProjectReference (and NuGet dependency)
-XtermSharp.Net.Avalonia   Avalonia control, transport bridge, key mapping, fonts
+XtermSharp.Net            headless engine + shared bridge - no UI, no I/O
+      ^                  ^
+      |                  | ProjectReference (and NuGet dependency)
+      |        XtermSharp.Net.Avalonia / XtermSharp.Net.WinForms
+      |        (Avalonia / WinForms controls, input, fonts)
+XtermSharp.Net.Skia, XtermSharp.Net.Fonts.Universal
 ```
 
-The engine never references the control layer, and neither package references
-any host application, SSH client or PTY implementation.
+The engine never references the control layers, and no package references any
+host application, SSH client or PTY implementation. Both frontends consume the
+same `XtermSharp.Net.Bridge.TerminalBridge` and `XtermSharp.Net.Skia` renderer.
 
 ## Repository layout
 
 ```text
 src/XtermSharp.Net/             engine assembly (IsTrimmable, IsAotCompatible)
   Terminal.cs                   public state machine façade: Feed, Resize, reports
+  Bridge/                       shared TerminalBridge + SearchMatchInfo (UI-agnostic)
   TerminalOptions.cs            construction-time options (grid, scrollback, gates)
   ITerminalDelegate.cs          host callbacks (send, title, size, window reports)
   ITerminalTransport.cs         transport seam (DataReceived/Disconnected/Send/Resize)
@@ -32,15 +36,20 @@ src/XtermSharp.Net/             engine assembly (IsTrimmable, IsAotCompatible)
   Utils/CircularList.cs         scrollback ring buffer
 src/XtermSharp.Net.Avalonia/    Avalonia control assembly (net8.0;net10.0)
   Controls/TerminalControl.cs   Skia-drawn control, input, selection, scroll, zoom
-  Bridge/TerminalBridge.cs      locked feed, dirty flag, report routing, search
-  Bridge/SearchMatchInfo.cs     search position DTO
   Input/KeyMapper.cs            keyboard → VT/xterm byte sequences
   Fonts/FontCatalog.cs          bundled font registration and resolution
   Assets/                       four terminal faces + license texts
+src/XtermSharp.Net.WinForms/    WinForms control assembly (net10.0-windows10.0.19041.0)
+  Controls/TerminalControl.cs   software SKControl host, paint, input, selection, IME
+  Input/WinFormsKeyMapper.cs    WinForms keys -> VT/xterm byte sequences
+  Input/WinFormsImeHandler.cs   IMM32 committed-text IME handling
+  Fonts/FontCatalog.cs          WinForms font resolution helper
 tests/XtermSharp.Net.Tests/                engine conformance suite
 tests/XtermSharp.Net.Avalonia.Tests/       headless Skia control tests
+tests/XtermSharp.Net.WinForms.Tests/       WinForms key mapper / IME helper tests
 tools/XtermSharp.Net.Fuzz/                 SharpFuzz/libFuzzer harness (not packed)
 samples/XtermSharp.Net.Avalonia.Demo/      minimal Avalonia host (not packed)
+samples/XtermSharp.Net.WinForms.Demo/      minimal WinForms host (not packed)
 docs/                                      this documentation set
 ```
 
@@ -82,9 +91,10 @@ terminal state — `Feed`, `Resize`, buffer reads, `SearchService`,
   editors that need a consistent read;
 - inbound payloads are fed in 512-byte slices with roughly a 4 ms parse budget
   per slice and a 1 ms yield, so a flood cannot starve the UI thread;
-- a dirty flag (`MarkDirty` / `ConsumeDirty`) coalesces redraws; the control
-  repaints on a 16 ms `DispatcherTimer` only when the flag is set or the cursor
-  blink phase changed;
+- a dirty flag (`MarkDirty` / `ConsumeDirty`) coalesces redraws; the Avalonia
+  control repaints on a 16 ms `DispatcherTimer` and the WinForms control on a
+  16 ms WinForms `Timer`, only when the flag is set or the cursor blink phase
+  changed;
 - `ITerminalTransport.DataReceived` may arrive on any thread; the bridge copies
   the `ReadOnlyMemory<byte>` (via `ArrayPool`) before feeding, because the
   documented payload lifetime is the callback only.
@@ -92,14 +102,15 @@ terminal state — `Feed`, `Resize`, buffer reads, `SearchService`,
 ## API boundary
 
 Public surface is tracked by `Microsoft.CodeAnalysis.PublicApiAnalyzers`
-(`PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt`) in both assemblies.
+(`PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt`) in all shipped libraries.
 
 Public in the engine: `Terminal`, `TerminalOptions`, `CursorStyle`, `Color`,
 `MouseMode`, `MouseProtocolEncoding`, `WindowManipulationCommand`,
 `ITerminalDelegate`/`TerminalDelegate`, the read-only buffer projection
 (`ITerminalBuffer`, `IBufferLine`, `BufferCell`), `SearchService` (construction,
-`Invalidate`, `Invalidated`), `SelectionService`, and the transport contracts
-`ITerminalTransport` / `ITerminalOutputSink`.
+`Invalidate`, `Invalidated`), `SelectionService`, the shared bridge
+(`TerminalBridge` / `SearchMatchInfo` under `XtermSharp.Net.Bridge`), and the
+transport contracts `ITerminalTransport` / `ITerminalOutputSink`.
 
 Internal: `EscapeSequenceParser`, `InputHandler` and its extension classes,
 `BufferSet`, `Buffer`, `Line`, `LineFragment`, `CharData`, `CharacterAttribute`,
@@ -107,9 +118,10 @@ Internal: `EscapeSequenceParser`, `InputHandler` and its extension classes,
 `SearchService`.
 
 `InternalsVisibleTo` grants the test assemblies (`XtermSharp.Net.Tests`,
-`XtermSharp.Net.Avalonia.Tests`) and the Avalonia package access to a small,
-documented set of engine internals (concrete `Buffer`, `FLAGS`, `Renderer`
-palette constants, `RuneHelper`, search snapshots). `InternalAPI.*.txt` files are
+`XtermSharp.Net.Avalonia.Tests`, `XtermSharp.Net.WinForms.Tests`) and the
+Avalonia/WinForms packages access to a small, documented set of engine
+internals (concrete `Buffer`, `FLAGS`, `Renderer` palette constants,
+`RuneHelper`, search snapshots). `InternalAPI.*.txt` files are
 wired as additional files but are not enforced yet: PublicApiAnalyzers 4.14.0
 does not validate internal API files (investigation recorded in the extraction
 plan). Keeping engine internals inside the Avalonia package is a deliberate
@@ -120,11 +132,11 @@ public-only API.
 
 - **Headless hosts** implement `ITerminalDelegate` (or derive from
   `TerminalDelegate`), call `Terminal.Feed`, and read `Terminal.Buffer`.
-- **Avalonia hosts** create a `TerminalBridge` (optionally with
-  `TerminalOptions`), attach an `ITerminalTransport`, and place a
-  `TerminalControl` in the visual tree. The control's parameterless constructor
-  creates its own bridge, reachable through `TerminalControl.Bridge`, for XAML
-  and template use.
+- **Avalonia and WinForms hosts** create a `TerminalBridge` (optionally with
+  `TerminalOptions`) from `XtermSharp.Net.Bridge`, attach an
+  `ITerminalTransport`, and place the respective `TerminalControl` in the
+  visual tree/form. Both controls' parameterless constructors create their own
+  bridge, reachable through `TerminalControl.Bridge`, for XAML/designer use.
 - **Transport adapters** are the only place that knows about SSH, PTYs or
   sockets; the packages ship none (the demo uses an in-process echo pipe), which
   keeps the library free of OS/PTY hosting and full GUI host responsibilities.

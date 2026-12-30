@@ -5,6 +5,7 @@
 [![NuGet XtermSharp.Net](https://img.shields.io/nuget/v/XtermSharp.Net.svg?label=XtermSharp.Net)](https://www.nuget.org/packages/XtermSharp.Net)
 [![NuGet XtermSharp.Net.Skia](https://img.shields.io/nuget/v/XtermSharp.Net.Skia.svg?label=XtermSharp.Net.Skia)](https://www.nuget.org/packages/XtermSharp.Net.Skia)
 [![NuGet XtermSharp.Net.Avalonia](https://img.shields.io/nuget/v/XtermSharp.Net.Avalonia.svg?label=XtermSharp.Net.Avalonia)](https://www.nuget.org/packages/XtermSharp.Net.Avalonia)
+[![NuGet XtermSharp.Net.WinForms](https://img.shields.io/nuget/v/XtermSharp.Net.WinForms.svg?label=XtermSharp.Net.WinForms)](https://www.nuget.org/packages/XtermSharp.Net.WinForms)
 [![NuGet XtermSharp.Net.Fonts.Universal](https://img.shields.io/nuget/v/XtermSharp.Net.Fonts.Universal.svg?label=XtermSharp.Net.Fonts.Universal)](https://www.nuget.org/packages/XtermSharp.Net.Fonts.Universal)
 
 ## Overview
@@ -15,24 +16,27 @@ derived from [`migueldeicaza/XtermSharp`](https://github.com/migueldeicaza/Xterm
 It turns a stream of VT100/VT220/xterm bytes into a screen grid, cursor state,
 colour state and host-facing events — with no UI dependency in the engine.
 
-The repository ships four packages:
+The repository ships five packages:
 
 - **XtermSharp.Net** — the headless terminal engine: escape-sequence parser,
-  screen/scrollback buffers, reflow, search, selection, colour and mode state.
+  screen/scrollback buffers, reflow, search, selection, colour and mode state,
+  plus the shared `TerminalBridge` under `XtermSharp.Net.Bridge`.
   Suitable for SSH clients, PTY hosts, multiplexers, log replayers and tests.
 - **XtermSharp.Net.Skia** — framework-neutral SkiaSharp renderer: font loading
   (bytes/streams, no disk IO), deterministic fallback resolution, cell metrics,
   and glyph/background rendering.
 - **XtermSharp.Net.Avalonia** — the Avalonia 12.1.6 control layer:
-  TerminalControl (Skia-rendered), TerminalBridge (feed/serialize/search
-  plumbing), KeyMapper (keyboard/mouse → VT bytes), and font catalog.
+  TerminalControl (Skia-rendered), KeyMapper (keyboard/mouse → VT bytes), and
+  font catalog, over the shared core `TerminalBridge`.
+- **XtermSharp.Net.WinForms** — the WinForms control layer (`net10.0-windows10.0.19041.0`):
+  Software `SKControl`-hosted TerminalControl, mouse/keyboard input, clipboard,
+  and IMM32 committed-text IME handling.
 - **XtermSharp.Net.Fonts.Universal** — default embedded universal terminal
   font packs (bytes/manifests, no IO) for use with the Skia renderer.
 
-All target 
-et8.0 and 
-et10.0, build with warnings-as-errors and pass
-package validation. The core and font/renderer libraries are marked trimmable and AOT-compatible.
+All target `net8.0`/`net10.0` except the Windows-only `XtermSharp.Net.WinForms`
+package (`net10.0-windows10.0.19041.0`); they build with warnings-as-errors and
+pass package validation. The core and font/renderer libraries are marked trimmable and AOT-compatible.
 
 ## Features
 
@@ -91,6 +95,7 @@ src/XtermSharp.Net/                 headless engine (no Avalonia, no SkiaSharp)
   Terminal.cs                       public terminal state, Feed, resize, reports
   TerminalOptions.cs                configuration (grid, scrollback, gates)
   ITerminalDelegate.cs              host callbacks (send, title, size, window)
+  Bridge/TerminalBridge.cs          shared locked feed, dirty flag, DSR/DA routing, search
   EscapeSequenceParser.cs           VT state machine (internal)
   InputHandlers/                    CSI/OSC/DCS/ESC command dispatch (internal)
   BufferSet.cs / Buffer.cs          primary + alternate screen grids
@@ -105,16 +110,20 @@ src/XtermSharp.Net.Skia/            framework-neutral Skia renderer
   Rendering/                        SkiaTerminalRenderer, render snapshot/context
 src/XtermSharp.Net.Avalonia/        Avalonia control layer
   Controls/TerminalControl.cs       Skia-drawn control, input, selection, scrolling
-  Bridge/TerminalBridge.cs          locked feed, dirty flag, DSR/DA routing, search
   Input/KeyMapper.cs                keyboard -> VT/xterm byte sequences
   Fonts/FontCatalog.cs              font configuration/catalog helpers
+src/XtermSharp.Net.WinForms/        WinForms control layer (net10.0-windows10.0.19041+)
+  Controls/TerminalControl.cs       software SKControl paint, input, selection, IME
+  Input/WinFormsKeyMapper.cs        WinForms keys -> VT/xterm byte sequences
+  Input/WinFormsImeHandler.cs       IMM32 committed-text IME handling
+  Fonts/FontCatalog.cs              WinForms font resolution helper
 src/XtermSharp.Net.Fonts.Universal/ default embedded font packs (no IO)
   Fonts/UniversalTerminalFonts.cs   primary/fallback packs + default config
   Assets/                           embedded font files
   Licenses/                         font license texts
   font-manifest.json                provenance/metadata manifest
-tests/                              engine + Skia + Avalonia (headless) test suites
-samples/                            minimal consumer demos
+tests/                              engine + Skia + Avalonia (headless) + WinForms test suites
+samples/                            minimal consumer demos (Avalonia + WinForms)
 tools/                              fuzz harness and developer tooling
 docs/                               architecture, compatibility matrix, import history
 `
@@ -189,7 +198,7 @@ dotnet add package XtermSharp.Net.Avalonia
 ```csharp
 using Avalonia.Controls;
 using XtermSharp.Net;
-using XtermSharp.Net.Avalonia.Bridge;
+using XtermSharp.Net.Bridge;
 using XtermSharp.Net.Avalonia.Controls;
 
 var bridge = new TerminalBridge(new TerminalOptions { Cols = 120, Rows = 32 });
@@ -231,6 +240,58 @@ A runnable end-to-end host (window + control + an in-process echo transport, no
 SSH/PTY) lives in `samples/XtermSharp.Net.Avalonia.Demo`:
 `dotnet run --project samples/XtermSharp.Net.Avalonia.Demo`.
 
+### WinForms control
+
+```bash
+dotnet add package XtermSharp.Net.WinForms
+```
+
+```csharp
+using System.Windows.Forms;
+using XtermSharp.Net.Bridge;
+using XtermSharp.Net.WinForms.Controls;
+
+var bridge = new TerminalBridge(new TerminalOptions { Cols = 120, Rows = 32 });
+var control = new TerminalControl(bridge)
+{
+    Dock = DockStyle.Fill,
+    FontFamily = "JetBrains Mono",
+    FontSize = 14,
+};
+
+// Feed a transport that implements ITerminalTransport (SSH channel, PTY, ...).
+bridge.Attach(transport);
+
+var form = new Form { Controls = { control } };
+```
+
+The parameterless constructor creates its own bridge, reachable through
+`control.Bridge` for `Attach`. The control renders through the shared Skia
+renderer on a software `SKControl`, handles resize/DPI cell metrics, keyboard
+mapping, mouse selection/scrolling and clipboard (`Ctrl+Shift+C/V`,
+`Shift+Insert`, selection auto-copy), and IMM32 committed-text IME input.
+Inline IME preedit overlay remains a documented follow-up; the OS composition
+window is positioned at the terminal caret.
+
+A runnable end-to-end host lives in `samples/XtermSharp.Net.WinForms.Demo`:
+`dotnet run --project samples/XtermSharp.Net.WinForms.Demo`. It uses an
+in-process echo transport (no SSH/PTY).
+
+Differences from the Avalonia control (WinForms MVP):
+
+- Windows-only TFM (`net10.0-windows10.0.19041.0`) and software `SKControl` host
+  (`SKGLControl` is not included).
+- Public surface covers `Bridge`, `FontFamily`, `FontSize`,
+  `ResolvedFontDescription`, `RefreshDpiMetrics()`, `CopySelection()`,
+  `Paste()` and `SelectAll()`; Avalonia's `SearchRequested`/`ZoomRequested`
+  events and custom keybinding surface are not included.
+- Clipboard shortcuts: `Ctrl+Shift+C`/`Ctrl+Insert` copy, `Ctrl+Shift+V`/
+  `Shift+Insert` paste, `Ctrl+Shift+A` select all; selection auto-copies on
+  mouse up; right-click pastes when a selection exists (otherwise the host
+  context menu can open).
+- IME sends committed `GCS_RESULTSTR` text and positions the OS composition
+  window at the caret; inline preedit rendering is a follow-up.
+
 ### Skia renderer / fonts
 
 ``ash
@@ -267,6 +328,7 @@ et10.0 | XtermSharp.Net, XtermSharp.Net.Skia, XtermSharp.Net.Fonts.Universal, Av
 | XtermSharp.Net.Fonts.Universal | 
 et8.0, 
 et10.0 | XtermSharp.Net.Skia | Any (embedded font assets, no IO, trimmable, AOT-compatible) |
+| XtermSharp.Net.WinForms | net10.0-windows10.0.19041.0 | XtermSharp.Net, XtermSharp.Net.Skia, XtermSharp.Net.Fonts.Universal, SkiaSharp.Views.WindowsForms 3.119.4 | Windows 10 2004+ (WinForms) |
 
 Emulation targets VT100/VT220 and `xterm`/`xterm-256color`, including the
 sequences listed under [Features](#features). The supported/unsupported matrix

@@ -6,7 +6,8 @@ This document shows the basic public API usage for the `XtermSharp.Net` packages
 
 - `XtermSharp.Net` - headless VT/xterm terminal engine (parser, buffers, state).
 - `XtermSharp.Net.Skia` - framework-neutral SkiaSharp renderer/font fallback/cell-metric engine.
-- `XtermSharp.Net.Avalonia` - Avalonia `TerminalControl` + bridge/input helpers.
+- `XtermSharp.Net.Avalonia` - Avalonia `TerminalControl` + input helpers.
+- `XtermSharp.Net.WinForms` - WinForms `TerminalControl` (SkiaSharp `SKControl`, IMM32 IME committed text).
 - `XtermSharp.Net.Fonts.Universal` - default embedded universal font packs (bytes/manifests, no IO).
 
 ## Core engine (`XtermSharp.Net`)
@@ -53,7 +54,7 @@ var snapshot = new TerminalRenderSnapshot
 
 ```csharp
 using XtermSharp.Net;
-using XtermSharp.Net.Avalonia.Bridge;
+using XtermSharp.Net.Bridge;
 using XtermSharp.Net.Avalonia.Controls;
 
 var bridge = new TerminalBridge(new TerminalOptions { Cols = 120, Rows = 32 });
@@ -74,6 +75,30 @@ XAML (after package reference):
   <xterm:TerminalControl x:Name="Terminal" FontFamily="JetBrains Mono" />
 </Window>
 ```
+
+## WinForms control (`XtermSharp.Net.WinForms`)
+
+```csharp
+using System.Windows.Forms;
+using XtermSharp.Net;
+using XtermSharp.Net.Bridge;
+using XtermSharp.Net.WinForms.Controls;
+
+var bridge = new TerminalBridge(new TerminalOptions { Cols = 120, Rows = 32 });
+var control = new TerminalControl(bridge)
+{
+    Dock = DockStyle.Fill,
+    FontFamily = "JetBrains Mono",
+    FontSize = 14,
+};
+
+// bridge.Attach(transport); // ITerminalTransport (SSH/PTY/echo transport)
+```
+
+Notes:
+- The WinForms package targets `net10.0-windows10.0.19041.0` (Windows 10 2004+).
+- `Ctrl+Shift+C/V`, `Shift+Insert`, right-click paste-on-selection and selection auto-copy are supported.
+- IME MVP handles committed `GCS_RESULTSTR` text; inline preedit overlay is a follow-up.
 
 ## Universal fonts (`XtermSharp.Net.Fonts.Universal`)
 
