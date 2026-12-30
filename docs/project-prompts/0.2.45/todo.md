@@ -11,31 +11,31 @@
 
 ## Phase 1 - Harness and internal seam
 
-- [ ] T2: Add WinForms test harness (`WinFormsTestHelper` STA runner/control factory) and duplicate `FakeTransport` into `tests/XtermSharp.Net.WinForms.Tests`.
-- [ ] T3: Add minimal `internal` render/test seam on WinForms `TerminalControl` reusing the real snapshot/palette/render path (no public API change); verify existing tests/build.
+- [x] T2: Add WinForms test harness (`WinFormsTestHelper` STA runner/control factory) and duplicate `FakeTransport` into `tests/XtermSharp.Net.WinForms.Tests`.
+- [x] T3: Add minimal `internal` render/test seam on WinForms `TerminalControl` reusing the real snapshot/palette/render path (no public API change); verify existing tests/build.
 
 ## Phase 2 - Duplicate UI-agnostic coverage and helper parity
 
-- [ ] T4: Duplicate `TerminalBridgeTests` and `TerminalBridgeSearchTests` into WinForms test project (namespace/project-reference adjusted; behavior assertions preserved).
-- [ ] T5: Duplicate `SelectionTests` into WinForms test project (engine-level coverage).
-- [ ] T6: Extend `WinFormsKeyMapperTests` / `ImeResultParserTests` for any missing parity gaps versus Avalonia helper tests.
+- [x] T4: Duplicate `TerminalBridgeTests` and `TerminalBridgeSearchTests` into WinForms test project (namespace/project-reference adjusted; behavior assertions preserved).
+- [x] T5: Duplicate `SelectionTests` into WinForms test project (engine-level coverage).
+- [x] T6: Extend `WinFormsKeyMapperTests` / `ImeResultParserTests` for any missing parity gaps versus Avalonia helper tests.
 
 ## Phase 3 - WinForms control tests
 
-- [ ] T7: Add control resize/font/DPI tests (first real size not default 80x24, grid resize to fit, same-size dedupe, degenerate size no notify, transport resize notification, `ResolvedFontDescription`/fallback, `RefreshDpiMetrics`).
-- [ ] T8: Add key/char/focus/dirty smoke tests (mapped keys, char/control filtering, AltGr safety, clipboard shortcut interception, focus reports, timer/invalidate smoke).
-- [ ] T9: Add clipboard/paste/copy/select-all and mouse tests (bracketed paste, CR/LF normalization, empty clipboard, large payload, copy no selection, select-all; wheel scrollback/reporting, drag selection, selection auto-copy, right-click paste when selection exists) using STA stability helper.
+- [x] T7: Add control resize/font/DPI tests (first real size not default 80x24, grid resize to fit, same-size dedupe, degenerate size no notify, transport resize notification, `ResolvedFontDescription`/fallback, `RefreshDpiMetrics`).
+- [x] T8: Add key/char/focus/dirty smoke tests (mapped keys, char/control filtering, AltGr safety, clipboard shortcut interception, focus reports, timer/invalidate smoke).
+- [x] T9: Add clipboard/paste/copy/select-all and mouse tests (bracketed paste, CR/LF normalization, empty clipboard, large payload, copy no selection, select-all; wheel scrollback/reporting, drag selection, selection auto-copy, right-click paste when selection exists) using STA stability helper.
 
 ## Phase 4 - Glyph and render tests
 
-- [ ] T10: Rename `tests/XtermSharp.Net.Avalonia.Tests/GlyphRenderTests.cs` to `GlyphRenderTests.Avalonia.cs` (file rename only; class/namespace/assertions unchanged).
-- [ ] T11: Add `tests/XtermSharp.Net.WinForms.Tests/GlyphRenderTests.WinForms.cs` with real Skia glyph pixel assertions via internal seam (sample text/ink, repeated glyphs/no tofu, wide glyph cell advance, underline no-leak, space no ink, full block dense ink; capture optional PNG under `artifacts/test-captures` if useful).
-- [ ] T12: Add portable color/resize render parity tests for WinForms where feasible (OSC 11 background override, OSC 4 palette repaint, SGR 256 background/ramp, narrow resize clears stale pixels) or document any omitted Avalonia-specific fixture/harness cases.
+- [x] T10: Rename `tests/XtermSharp.Net.Avalonia.Tests/GlyphRenderTests.cs` to `GlyphRenderTests.Avalonia.cs` (file rename only; class/namespace/assertions unchanged).
+- [x] T11: Add `tests/XtermSharp.Net.WinForms.Tests/GlyphRenderTests.WinForms.cs` with real Skia glyph pixel assertions via internal seam (sample text/ink, repeated glyphs/no tofu, wide glyph cell advance, underline no-leak, space no ink, full block dense ink; capture optional PNG under `artifacts/test-captures` if useful).
+- [x] T12: Add portable color/resize render parity tests for WinForms where feasible (OSC 11 background override, OSC 4 palette repaint, SGR 256 background/ramp, narrow resize clears stale pixels) or document any omitted Avalonia-specific fixture/harness cases.
 
 ## Phase 5 - CI/release and Linux rig
 
-- [ ] T13: Update `.github/workflows/ci.yml` to run WinForms tests explicitly on Windows and `.github/workflows/release.yml` to gate pack/publish on a Windows WinForms test job (preserve existing 5-package verification and Linux pack flow).
-- [ ] T14: Run available Linux rig verification (Release build including WinForms target via `EnableWindowsTargeting`, cross-platform `-f net10.0` tests, format/lint where available) and record results plus explicit Windows-only WinForms test limitation.
+- [x] T13: Update `.github/workflows/ci.yml` to run WinForms tests explicitly on Windows and `.github/workflows/release.yml` to gate pack/publish on a Windows WinForms test job (preserve existing 5-package verification and Linux pack flow).
+- [x] T14: Run available Linux rig verification (Release build including WinForms target via `EnableWindowsTargeting`, cross-platform `-f net10.0` tests, format/lint where available) and record results plus explicit Windows-only WinForms test limitation.
 
 ## Phase 6 - Docs, verification, release
 
@@ -49,3 +49,9 @@
 - Existing QA/CI test filter `-f net10.0` skips the Windows-only WinForms TFM by design; explicit Windows steps are required.
 - Glyph tests must remain tolerant of platform font metrics (cell-relative ink assertions, not byte-exact PNG equality).
 - No public API or product behavior changes except the minimal internal render seam.
+- T14 Linux rig (`pwshdotnet@192.168.0.12`, Debian, .NET SDK 10.0.404) from bundle clone of `582c7c0`:
+  - `dotnet build XtermSharp.Net.slnx -c Release`: success, 0 warnings/0 errors (WinForms project/test compiled via `EnableWindowsTargeting`).
+  - `dotnet test XtermSharp.Net.slnx -c Release --no-build -f net10.0`: core 162 passed, Skia 16 passed, Avalonia 122 passed; WinForms test project skipped by design (Windows-only TFM/runtime).
+  - `dotnet format --verify-no-changes --no-restore`: exit 0.
+  - `pwsh -NoProfile -File tools/dev.ps1 lint`: VERDICT PASS, exit 0.
+  - Explicit limitation: WinForms runtime tests cannot execute on Linux; they were verified separately on Windows.
