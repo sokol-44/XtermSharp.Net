@@ -34,6 +34,7 @@ public sealed class TerminalControl : SKControl
     /// engine ships the service but never instantiates it; host owns it
     /// </summary>
     private readonly SelectionService _selection;
+    private readonly System.Windows.Forms.Timer _frameTimer;
     private SkiaTerminalRenderer _renderer = null!;
 
     private double _fontSize = 14.0;
@@ -112,6 +113,10 @@ public sealed class TerminalControl : SKControl
             ControlStyles.Selectable,
             true);
         TabStop = true;
+
+        // ~60 FPS invalidation timer; ticks are cheap when nothing is dirty.
+        _frameTimer = new System.Windows.Forms.Timer { Interval = 16 };
+        _frameTimer.Tick += OnFrameTick;
 
         RebuildFont();
     }
@@ -226,6 +231,39 @@ public sealed class TerminalControl : SKControl
     private static SKColor? ToSk(XtermSharp.Net.Color? c)
         => c is { } v ? new SKColor(v.Red, v.Green, v.Blue) : null;
 
+    /// <summary>Starts the frame timer when the control handle is created.</summary>
+    /// <param name="e">Event args.</param>
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (!IsInDesignMode())
+        {
+            _frameTimer.Start();
+        }
+    }
+
+    /// <summary>Stops the frame timer when the control handle is destroyed.</summary>
+    /// <param name="e">Event args.</param>
+    protected override void OnHandleDestroyed(EventArgs e)
+    {
+        _frameTimer.Stop();
+        base.OnHandleDestroyed(e);
+    }
+
+    /// <summary>
+    /// 16 ms tick: invalidate only when the bridge has pending changes, so an idle
+    /// terminal performs no paints.
+    /// </summary>
+    /// <param name="sender">Timer.</param>
+    /// <param name="e">Tick args.</param>
+    private void OnFrameTick(object? sender, EventArgs e)
+    {
+        if (_bridge.ConsumeDirty())
+        {
+            Invalidate();
+        }
+    }
+
     /// <summary>Skips the GDI+ background erase: the Skia renderer clears the whole surface.</summary>
     /// <param name="pevent">Paint event args.</param>
     protected override void OnPaintBackground(PaintEventArgs pevent)
@@ -312,6 +350,9 @@ public sealed class TerminalControl : SKControl
     {
         if (disposing)
         {
+            _frameTimer.Stop();
+            _frameTimer.Tick -= OnFrameTick;
+            _frameTimer.Dispose();
             _renderer?.Dispose();
         }
         base.Dispose(disposing);
