@@ -8,9 +8,9 @@ using System.Windows.Forms;
 using SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using XtermSharp.Net.Bridge;
+using XtermSharp.Net.Skia.Rendering;
 using XtermSharp.Net.WinForms.Fonts;
 using XtermSharp.Net.WinForms.Input;
-using XtermSharp.Net.Skia.Rendering;
 
 namespace XtermSharp.Net.WinForms.Controls;
 

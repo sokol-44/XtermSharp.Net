@@ -10,9 +10,9 @@ using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using Avalonia.Threading;
 using SkiaSharp;
-using XtermSharp.Net.Bridge;
 using XtermSharp.Net.Avalonia.Fonts;
 using XtermSharp.Net.Avalonia.Input;
+using XtermSharp.Net.Bridge;
 using XtermSharp.Net.Skia.Fonts;
 using XtermSharp.Net.Skia.Rendering;
 

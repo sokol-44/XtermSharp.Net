@@ -48,11 +48,18 @@
 
 - [x] T17: Add unit tests for WinForms key mapper / IME result extraction helper (Windows-gated as needed).
 - [x] T18: Update docs (`README.md`, sample notes, changelog entries as needed) and record verification outcomes.
-- [ ] T19: Run required verification (`build`, `test`, `format`, `dev.ps1 lint` if applicable). Fix failures and rerun until green.
+- [x] T19: Run required verification (`build`, `test`, `format`, `dev.ps1 lint` if applicable). Fix failures and rerun until green.
 - [ ] T20: Confirm final scope compliance (only this work item) and create lightweight tag `v0.2.44` on the last task commit after final verification is green (unless user explicitly directed otherwise).
 
 ## Notes / follow-ups
 
+- Verification outcomes (2026-12-30, T19):
+  - `dotnet build XtermSharp.Net.slnx -c Debug` - PASS (0 warnings, 0 errors).
+  - `dotnet test XtermSharp.Net.slnx --no-build -c Debug` - PASS (core 162x2, Skia 16x2, Avalonia 122x2, WinForms 55; all 0 failed).
+  - `dotnet format XtermSharp.Net.slnx --verify-no-changes --severity warn` - PASS after import-order fixes (applied to WinForms control and T1-touched Avalonia files); `--severity warn` dotnet format initially reported only IMPORTS ordering errors.
+  - `pwsh -NoProfile -File tools/dev.ps1 lint` - PASS (no PSScriptAnalyzer findings).
+  - `pwsh -NoProfile -File tools/dev.ps1 build` / `test` - PASS.
+  - `dotnet test XtermSharp.Net.slnx --no-build -c Debug -f net10.0` - PASS, WinForms test project (declared `TargetFrameworks`) skipped by `-f net10.0` as intended.
 - IME preedit overlay is a known follow-up/risk, not a silent omission.
 - `SKGLControl` GPU host is follow-up only.
 - Bridge reuse/extraction decision is decided (Q4): clean move to core `XtermSharp.Net.Bridge`.
