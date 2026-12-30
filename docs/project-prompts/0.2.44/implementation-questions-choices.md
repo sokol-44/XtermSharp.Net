@@ -68,7 +68,7 @@ Comment/Reason: **Decided (2026-12-30, user acknowledged):** option A, clean mov
 
 **Recommendation:** A.
 **Impact:** A covers real input correctness risk first; B increases schedule risk; C is unacceptable for parity.
-Comment/Reason: Planning default (confirm before implementation). C is rejected.
+Comment/Reason: Planning default (confirm before implementation). C is rejected. Implementation note (T13): Phase 1 ships committed `GCS_RESULTSTR` text only with duplicate-suppression guards (`GCS_RESULTSTR` masked/consumed before `DefWindowProc`, `WM_IME_CHAR` swallowed). Inline Skia preedit overlay + `GCS_COMPSTR`/`GCS_CURSORPOS` rendering remains a documented follow-up; the OS native composition window is positioned via `ImmSetCompositionWindow`.
 
 ## Q8. IME backend / integration approach
 

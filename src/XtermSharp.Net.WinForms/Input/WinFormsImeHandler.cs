@@ -21,6 +21,7 @@ internal sealed class WinFormsImeHandler
     private const int WmImeStartComposition = 0x010D;
     private const int WmImeEndComposition = 0x010E;
     private const int WmImeComposition = 0x010F;
+    private const int WmImeChar = 0x0286;
 
     private const uint GcsCompStr = 0x0008;
     private const uint GcsResultStr = 0x0800;
@@ -62,11 +63,15 @@ internal sealed class WinFormsImeHandler
                 return false;
 
             case WmImeComposition:
-                ProcessComposition(ref m);
-                return false;
+                return ProcessComposition(ref m);
 
             case WmImeEndComposition:
                 return false;
+
+            case WmImeChar:
+                // Committed text already comes from GCS_RESULTSTR; swallow the
+                // fallback WM_IME_CHAR so Windows cannot re-deliver it as WM_CHAR.
+                return true;
 
             default:
                 return false;
@@ -106,32 +111,44 @@ internal sealed class WinFormsImeHandler
         }
     }
 
-    private void ProcessComposition(ref Message m)
+    private bool ProcessComposition(ref Message m)
     {
         var flags = m.LParam;
-        if ((flags & GcsResultStr) == 0)
+        var hasResult = (flags & GcsResultStr) != 0;
+        var hasComp = (flags & GcsCompStr) != 0;
+        if (!hasResult)
         {
-            return;
+            return false;
         }
 
         var hImc = ImmGetContext(_owner.Handle);
-        if (hImc == 0)
+        if (hImc != 0)
         {
-            return;
-        }
-
-        try
-        {
-            var committed = ReadCompositionString(hImc, GcsResultStr);
-            if (!string.IsNullOrEmpty(committed))
+            try
             {
-                _onCommit(committed);
+                var committed = ReadCompositionString(hImc, GcsResultStr);
+                if (!string.IsNullOrEmpty(committed))
+                {
+                    _onCommit(committed);
+                }
+            }
+            finally
+            {
+                _ = ImmReleaseContext(_owner.Handle, hImc);
             }
         }
-        finally
+
+        // No composition update accompanies the commit: returning without
+        // DefWindowProc prevents Windows from synthesizing duplicate WM_CHARs.
+        if (!hasComp)
         {
-            _ = ImmReleaseContext(_owner.Handle, hImc);
+            return true;
         }
+
+        // Keep the composition window updating, but hide the result flag so
+        // DefWindowProc does not echo the committed string a second time.
+        m.LParam = flags & ~(nint)GcsResultStr;
+        return false;
     }
 
     private static string? ReadCompositionString(nint hImc, uint index)

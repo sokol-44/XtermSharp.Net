@@ -36,7 +36,7 @@
 ## Phase 4 - IME committed text MVP
 
 - [x] T12: Handle `WM_IME_STARTCOMPOSITION`/`WM_IME_COMPOSITION`/`WM_IME_ENDCOMPOSITION` via **IMM32** (`ImmGetContext`/`ImmGetCompositionStringW`/`ImmSetCompositionWindow`); send committed `GCS_RESULTSTR` as UTF-8.
-- [ ] T13: Guard against duplicate IME/result + `WM_CHAR` input per Q1 answer guidance; document preedit overlay as follow-up.
+- [x] T13: Guard against duplicate IME/result + `WM_CHAR` input per Q1 answer guidance; document preedit overlay as follow-up.
 
 ## Phase 5 - Sample demo (required)
 
