@@ -42,7 +42,7 @@
 
 - [x] T14: Add `samples/XtermSharp.Net.WinForms.Demo/XtermSharp.Net.WinForms.Demo.csproj` (WinExe, `net10.0-windows`, project ref to `XtermSharp.Net.WinForms`).
 - [x] T15: Implement simple echo transport + `MainForm` hosting `TerminalControl` (no SSH/PTY), mirroring Avalonia demo behavior.
-- [ ] T16: Add sample to `XtermSharp.Net.slnx` and verify manual smoke.
+- [x] T16: Add sample to `XtermSharp.Net.slnx` and verify manual smoke.
 
 ## Phase 6 - Tests/docs/verification/release
 

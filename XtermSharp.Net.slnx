@@ -13,5 +13,6 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/XtermSharp.Net.Avalonia.Demo/XtermSharp.Net.Avalonia.Demo.csproj" />
+    <Project Path="samples/XtermSharp.Net.WinForms.Demo/XtermSharp.Net.WinForms.Demo.csproj" />
   </Folder>
 </Solution>
