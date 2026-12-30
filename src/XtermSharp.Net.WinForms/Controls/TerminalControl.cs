@@ -1,12 +1,15 @@
 #nullable enable
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Text;
 using System.Windows.Forms;
 using SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using XtermSharp.Net.Bridge;
 using XtermSharp.Net.WinForms.Fonts;
+using XtermSharp.Net.WinForms.Input;
 using XtermSharp.Net.Skia.Rendering;
 
 namespace XtermSharp.Net.WinForms.Controls;
@@ -44,6 +47,24 @@ public sealed class TerminalControl : SKControl
     private int _lastDpi;
     private int _lastReportedCols;
     private int _lastReportedRows;
+    private char? _pendingHighSurrogate;
+    private bool _suppressNextSysChar;
+
+    private const int WmGetDlgCode = 0x0087;
+    private const int DlgcWantArrows = 0x0001;
+    private const int DlgcWantTab = 0x0002;
+    private const int DlgcWantAllKeys = 0x0004;
+    private const int DlgcWantChars = 0x0080;
+
+    private const int WmKeyDown = 0x0100;
+    private const int WmKeyUp = 0x0101;
+    private const int WmChar = 0x0102;
+    private const int WmDeadChar = 0x0103;
+    private const int WmSysKeyDown = 0x0104;
+    private const int WmSysKeyUp = 0x0105;
+    private const int WmSysChar = 0x0106;
+    private const int WmSysDeadChar = 0x0107;
+    private const int VkProcessKey = 0xE5;
 
     /// <summary>
     /// Default terminal palette: black background, #BBBBBB display text.
@@ -358,8 +379,213 @@ public sealed class TerminalControl : SKControl
     {
         base.OnLostFocus(e);
         _blinkOn = true;
+        _pendingHighSurrogate = null;
+        _suppressNextSysChar = false;
         SendFocusReport(focused: false);
         Invalidate();
+    }
+
+    /// <summary>
+    /// Accepts navigation/control keys and Ctrl/Alt combinations as terminal input
+    /// so WinForms does not consume them as dialog or mnemonic navigation.
+    /// </summary>
+    /// <param name="keyData">Key plus modifier flags.</param>
+    /// <returns><c>true</c> when the key should reach the control's key handling.</returns>
+    protected override bool IsInputKey(Keys keyData)
+    {
+        var key = keyData & Keys.KeyCode;
+        if (key is Keys.Up or Keys.Down or Keys.Left or Keys.Right
+            or Keys.Tab or Keys.Enter or Keys.Escape
+            or Keys.Home or Keys.End or Keys.PageUp or Keys.PageDown
+            or Keys.Insert or Keys.Delete or Keys.Back
+            or (>= Keys.F1 and <= Keys.F12))
+        {
+            return true;
+        }
+
+        if ((keyData & (Keys.Control | Keys.Alt)) != 0)
+        {
+            return true;
+        }
+
+        return base.IsInputKey(keyData);
+    }
+
+    /// <summary>Treats all characters as terminal input (never dialog mnemonics).</summary>
+    /// <param name="charCode">The character to test.</param>
+    /// <returns>Always <c>true</c>.</returns>
+    protected override bool IsInputChar(char charCode) => true;
+
+    /// <summary>
+    /// Intercepts keys that would otherwise be consumed before <see cref="WndProc"/>:
+    /// F10 and Alt Meta combinations. Never intercepts while the IME owns the key.
+    /// </summary>
+    /// <param name="msg">The Win32 message.</param>
+    /// <param name="keyData">Key plus modifiers.</param>
+    /// <returns><c>true</c> when the key was sent to the terminal.</returns>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (msg.Msg is WmKeyDown or WmSysKeyDown &&
+            unchecked((int)msg.WParam & 0xFFFF) == VkProcessKey)
+        {
+            return false;
+        }
+
+        if (keyData == Keys.F10 || WinFormsKeyMapper.IsMetaCandidate(keyData))
+        {
+            if (SendMappedKey(keyData))
+            {
+                if (msg.Msg == WmSysKeyDown)
+                {
+                    _suppressNextSysChar = true;
+                }
+                return true;
+            }
+        }
+
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    /// <summary>
+    /// Handles dialog-code negotiation, mapped key-down sequences, dead-key
+    /// swallowing, character input and Alt syschar suppression.
+    /// </summary>
+    /// <param name="m">Win32 message.</param>
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == WmGetDlgCode)
+        {
+            m.Result = (nint)(DlgcWantArrows | DlgcWantTab | DlgcWantAllKeys | DlgcWantChars);
+            return;
+        }
+
+        switch (m.Msg)
+        {
+            case WmKeyDown:
+            case WmSysKeyDown:
+                var vk = unchecked((int)m.WParam & 0xFFFF);
+                if (vk == VkProcessKey)
+                {
+                    return; // The IME owns this keystroke.
+                }
+
+                if (SendMappedKey((Keys)vk | ModifierKeys))
+                {
+                    if (m.Msg == WmSysKeyDown)
+                    {
+                        _suppressNextSysChar = true;
+                    }
+                    return;
+                }
+                break;
+
+            case WmSysKeyUp:
+                _suppressNextSysChar = false;
+                break;
+
+            case WmKeyUp:
+                break;
+
+            case WmDeadChar:
+            case WmSysDeadChar:
+                return; // Wait for TranslateMessage to deliver the composed WM_CHAR.
+
+            case WmChar:
+                HandleWmChar((char)((nuint)m.WParam & 0xFFFF));
+                return;
+
+            case WmSysChar:
+                if (_suppressNextSysChar)
+                {
+                    _suppressNextSysChar = false;
+                    return;
+                }
+                break;
+        }
+
+        base.WndProc(ref m);
+    }
+
+    /// <summary>
+    /// Maps a key-down to VT bytes using DECCKM/DECKPAM/LNM state and sends them.
+    /// </summary>
+    /// <param name="keyData">Key plus modifiers.</param>
+    /// <returns><c>true</c> when a sequence was mapped and sent.</returns>
+    private bool SendMappedKey(Keys keyData)
+    {
+        bool applicationCursorKeys;
+        bool applicationKeypad;
+        bool newLineMode;
+        lock (_bridge.AcquireLock())
+        {
+            var terminal = _bridge.Terminal;
+            applicationCursorKeys = terminal.ApplicationCursor;
+            applicationKeypad = terminal.ApplicationKeypad;
+            newLineMode = terminal.NewLineMode;
+        }
+
+        var bytes = WinFormsKeyMapper.MapKey(keyData, applicationCursorKeys, applicationKeypad, newLineMode);
+        if (bytes is null)
+        {
+            return false;
+        }
+
+        _bridge.SendUserInput(bytes);
+        return true;
+    }
+
+    /// <summary>
+    /// Handles a UTF-16 <c>WM_CHAR</c> code unit: combines surrogate pairs, drops
+    /// control characters already sent by the key mapper, and sends UTF-8.
+    /// </summary>
+    /// <param name="ch">UTF-16 code unit.</param>
+    private void HandleWmChar(char ch)
+    {
+        if (char.IsHighSurrogate(ch))
+        {
+            _pendingHighSurrogate = ch;
+            return;
+        }
+
+        string text;
+        if (char.IsLowSurrogate(ch))
+        {
+            if (_pendingHighSurrogate is not char high)
+            {
+                return; // Drop an unpaired low surrogate.
+            }
+
+            _pendingHighSurrogate = null;
+            text = new string([high, ch]);
+        }
+        else
+        {
+            _pendingHighSurrogate = null;
+            if (ch < 0x20 || ch == 0x7F)
+            {
+                return; // Control chars were already emitted by the key mapper.
+            }
+            text = ch.ToString();
+        }
+
+        SendUtf8(text);
+    }
+
+    /// <summary>Encodes text as UTF-8 and sends it to the transport.</summary>
+    /// <param name="text">Text to send.</param>
+    private void SendUtf8(string text)
+    {
+        var maxBytes = Encoding.UTF8.GetMaxByteCount(text.Length);
+        var rented = ArrayPool<byte>.Shared.Rent(maxBytes);
+        try
+        {
+            var written = Encoding.UTF8.GetBytes(text.AsSpan(), rented);
+            _bridge.SendUserInput(rented.AsSpan(0, written));
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(rented);
+        }
     }
 
     /// <summary>
