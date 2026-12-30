@@ -46,7 +46,7 @@
 
 ## Phase 6 - Tests/docs/verification/release
 
-- [ ] T17: Add unit tests for WinForms key mapper / IME result extraction helper (Windows-gated as needed).
+- [x] T17: Add unit tests for WinForms key mapper / IME result extraction helper (Windows-gated as needed).
 - [ ] T18: Update docs (`README.md`, sample notes, changelog entries as needed) and record verification outcomes.
 - [ ] T19: Run required verification (`build`, `test`, `format`, `dev.ps1 lint` if applicable). Fix failures and rerun until green.
 - [ ] T20: Confirm final scope compliance (only this work item) and create lightweight tag `v0.2.44` on the last task commit after final verification is green (unless user explicitly directed otherwise).

@@ -10,6 +10,7 @@
     <Project Path="tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj" />
     <Project Path="tests/XtermSharp.Net.Skia.Tests/XtermSharp.Net.Skia.Tests.csproj" />
     <Project Path="tests/XtermSharp.Net.Avalonia.Tests/XtermSharp.Net.Avalonia.Tests.csproj" />
+    <Project Path="tests/XtermSharp.Net.WinForms.Tests/XtermSharp.Net.WinForms.Tests.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/XtermSharp.Net.Avalonia.Demo/XtermSharp.Net.Avalonia.Demo.csproj" />
