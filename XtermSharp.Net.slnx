@@ -4,6 +4,7 @@
     <Project Path="src/XtermSharp.Net.Skia/XtermSharp.Net.Skia.csproj" />
     <Project Path="src/XtermSharp.Net.Fonts.Universal/XtermSharp.Net.Fonts.Universal.csproj" />
     <Project Path="src/XtermSharp.Net.Avalonia/XtermSharp.Net.Avalonia.csproj" />
+    <Project Path="src/XtermSharp.Net.WinForms/XtermSharp.Net.WinForms.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/XtermSharp.Net.Tests/XtermSharp.Net.Tests.csproj" />
