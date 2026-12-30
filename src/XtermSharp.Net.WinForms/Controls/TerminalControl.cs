@@ -37,6 +37,7 @@ public sealed class TerminalControl : SKControl
     /// engine ships the service but never instantiates it; host owns it
     /// </summary>
     private readonly SelectionService _selection;
+    private readonly WinFormsImeHandler _ime;
     private readonly System.Windows.Forms.Timer _frameTimer;
     private readonly System.Windows.Forms.Timer _blinkTimer;
     private SkiaTerminalRenderer _renderer = null!;
@@ -133,6 +134,9 @@ public sealed class TerminalControl : SKControl
     {
         _bridge = bridge ?? throw new ArgumentNullException(nameof(bridge));
         _selection = new SelectionService(bridge.Terminal);
+        _ime = new WinFormsImeHandler(this, CommitImeText, GetCursorClientPixelPos);
+
+        // IME must be enabled on the custom control for IMM32 messages to flow.
 
         SetStyle(
             ControlStyles.UserPaint |
@@ -160,6 +164,12 @@ public sealed class TerminalControl : SKControl
     /// state through it.
     /// </summary>
     public TerminalBridge Bridge => _bridge;
+
+    /// <summary>Enables IME input for the custom terminal control.</summary>
+    protected override ImeMode DefaultImeMode => ImeMode.On;
+
+    /// <summary>Allows WinForms to attach the IME context to the control.</summary>
+    protected override bool CanEnableIme => true;
 
     /// <summary>Terminal font size in DIPs; rebuilds metrics and repaints.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -268,6 +278,7 @@ public sealed class TerminalControl : SKControl
             _bridge.NotifyViewportResized(cols, rows, width, height);
         }
 
+        _ime.UpdateCompositionPosition();
         Invalidate();
     }
 
@@ -373,6 +384,7 @@ public sealed class TerminalControl : SKControl
     {
         base.OnGotFocus(e);
         _blinkOn = true;
+        _ime.UpdateCompositionPosition();
         SendFocusReport(focused: true);
         Invalidate();
     }
@@ -479,6 +491,11 @@ public sealed class TerminalControl : SKControl
         if (m.Msg == WmGetDlgCode)
         {
             m.Result = (nint)(DlgcWantArrows | DlgcWantTab | DlgcWantAllKeys | DlgcWantChars);
+            return;
+        }
+
+        if (_ime.TryProcessMessage(ref m))
+        {
             return;
         }
 
@@ -592,6 +609,26 @@ public sealed class TerminalControl : SKControl
         }
 
         SendUtf8(text);
+    }
+
+    /// <summary>IME commits are always text input; reset any pending surrogate latch and send UTF-8.</summary>
+    /// <param name="text">Committed IME text.</param>
+    private void CommitImeText(string text)
+    {
+        _pendingHighSurrogate = null;
+        SendUtf8(text);
+        _ime.UpdateCompositionPosition();
+    }
+
+    /// <summary>Returns the terminal cursor cell origin in client physical pixels.</summary>
+    private (int X, int Y) GetCursorClientPixelPos()
+    {
+        lock (_bridge.AcquireLock())
+        {
+            var buffer = _bridge.Terminal.Buffer;
+            return ((int)(buffer.CursorX * _renderer.CellWidth),
+                (int)(buffer.CursorY * _renderer.CellHeight));
+        }
     }
 
     /// <summary>Encodes text as UTF-8 and sends it to the transport.</summary>
