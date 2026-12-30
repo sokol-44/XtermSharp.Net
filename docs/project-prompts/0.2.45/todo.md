@@ -40,7 +40,7 @@
 ## Phase 6 - Docs, verification, release
 
 - [x] T15: Update `CHANGELOG.md`/docs as needed for 0.2.45 test coverage and workflow changes; record verification outcomes in Notes.
-- [ ] T16: Run full Windows verification (`build`, `test`, explicit WinForms test project, `format`, `dev.ps1 lint/build/test`), fix failures and rerun until green.
+- [x] T16: Run full Windows verification (`build`, `test`, explicit WinForms test project, `format`, `dev.ps1 lint/build/test`), fix failures and rerun until green.
 - [ ] T17: Confirm final scope compliance (only this work item) and create lightweight tag `v0.2.45` on the last task commit after final verification is green (unless user explicitly directed otherwise).
 
 ## Notes / follow-ups
@@ -55,3 +55,11 @@
   - `dotnet format --verify-no-changes --no-restore`: exit 0.
   - `pwsh -NoProfile -File tools/dev.ps1 lint`: VERDICT PASS, exit 0.
   - Explicit limitation: WinForms runtime tests cannot execute on Linux; they were verified separately on Windows.
+- T16 Windows verification (2026-12-30, after hardening clipboard helper retries):
+  - `dotnet build XtermSharp.Net.slnx -c Debug`: success, 0 warnings / 0 errors.
+  - `dotnet test XtermSharp.Net.slnx --no-build -c Debug`: all pass - core 162 (net8.0) + 162 (net10.0), Skia 16 (net8.0) + 16 (net10.0), Avalonia 122 (net8.0) + 122 (net10.0), WinForms 131 (net10.0-windows).
+  - `dotnet test tests/XtermSharp.Net.WinForms.Tests/XtermSharp.Net.WinForms.Tests.csproj --no-build -c Debug`: 131 passed, 0 failed. Repeated WinForms full runs: 12/12 clean after helper retry/readback hardening.
+  - `dotnet format XtermSharp.Net.slnx --verify-no-changes --severity warn`: exit 0.
+  - `pwsh -NoProfile -File tools/dev.ps1 lint`: VERDICT PASS, exit 0.
+  - `pwsh -NoProfile -File tools/dev.ps1 build`: VERDICT PASS, exit 0.
+  - `pwsh -NoProfile -File tools/dev.ps1 test`: VERDICT PASS, exit 0 (all suites including WinForms 131 passed).
