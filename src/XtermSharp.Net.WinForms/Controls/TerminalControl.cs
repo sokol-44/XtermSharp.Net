@@ -35,6 +35,7 @@ public sealed class TerminalControl : SKControl
     /// </summary>
     private readonly SelectionService _selection;
     private readonly System.Windows.Forms.Timer _frameTimer;
+    private readonly System.Windows.Forms.Timer _blinkTimer;
     private SkiaTerminalRenderer _renderer = null!;
 
     private double _fontSize = 14.0;
@@ -120,6 +121,10 @@ public sealed class TerminalControl : SKControl
         // ~60 FPS invalidation timer; ticks are cheap when nothing is dirty.
         _frameTimer = new System.Windows.Forms.Timer { Interval = 16 };
         _frameTimer.Tick += OnFrameTick;
+
+        // Cursor blink: 530 ms phase, standard xterm cadence.
+        _blinkTimer = new System.Windows.Forms.Timer { Interval = 530 };
+        _blinkTimer.Tick += OnBlinkTick;
 
         RebuildFont();
     }
@@ -308,6 +313,7 @@ public sealed class TerminalControl : SKControl
             _lastReportedRows = 0;
             UpdateMetricsAndResize();
             _frameTimer.Start();
+            _blinkTimer.Start();
         }
     }
 
@@ -332,7 +338,65 @@ public sealed class TerminalControl : SKControl
     protected override void OnHandleDestroyed(EventArgs e)
     {
         _frameTimer.Stop();
+        _blinkTimer.Stop();
         base.OnHandleDestroyed(e);
+    }
+
+    /// <summary>Resets the cursor blink phase, updates IME position and reports focus-in.</summary>
+    /// <param name="e">Event args.</param>
+    protected override void OnGotFocus(EventArgs e)
+    {
+        base.OnGotFocus(e);
+        _blinkOn = true;
+        SendFocusReport(focused: true);
+        Invalidate();
+    }
+
+    /// <summary>Stops blinking in the visible phase and reports focus-out.</summary>
+    /// <param name="e">Event args.</param>
+    protected override void OnLostFocus(EventArgs e)
+    {
+        base.OnLostFocus(e);
+        _blinkOn = true;
+        SendFocusReport(focused: false);
+        Invalidate();
+    }
+
+    /// <summary>
+    /// 530 ms blink tick: toggles the cursor/blink phase only while the control has
+    /// keyboard focus.
+    /// </summary>
+    /// <param name="sender">Timer.</param>
+    /// <param name="e">Tick args.</param>
+    private void OnBlinkTick(object? sender, EventArgs e)
+    {
+        if (!Focused)
+        {
+            return;
+        }
+
+        _blinkOn = !_blinkOn;
+        _bridge.MarkDirty();
+        Invalidate();
+    }
+
+    /// <summary>
+    /// Sends DECSET 1004 focus-in/focus-out sequences when the remote program
+    /// enabled focus reporting.
+    /// </summary>
+    /// <param name="focused">True on focus gain, false on focus loss.</param>
+    private void SendFocusReport(bool focused)
+    {
+        bool sendFocus;
+        lock (_bridge.AcquireLock())
+        {
+            sendFocus = _bridge.Terminal.SendFocus;
+        }
+
+        if (sendFocus)
+        {
+            _bridge.SendUserInput(focused ? "\x1b[I"u8 : "\x1b[O"u8);
+        }
     }
 
     /// <summary>
@@ -438,6 +502,9 @@ public sealed class TerminalControl : SKControl
             _frameTimer.Stop();
             _frameTimer.Tick -= OnFrameTick;
             _frameTimer.Dispose();
+            _blinkTimer.Stop();
+            _blinkTimer.Tick -= OnBlinkTick;
+            _blinkTimer.Dispose();
             _renderer?.Dispose();
         }
         base.Dispose(disposing);
