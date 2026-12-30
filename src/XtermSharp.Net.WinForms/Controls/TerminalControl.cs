@@ -1,8 +1,13 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.Windows.Forms;
+using SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using XtermSharp.Net.Bridge;
+using XtermSharp.Net.WinForms.Fonts;
+using XtermSharp.Net.Skia.Rendering;
 
 namespace XtermSharp.Net.WinForms.Controls;
 
@@ -17,13 +22,67 @@ namespace XtermSharp.Net.WinForms.Controls;
 /// identically in both hosts.
 /// </para>
 /// <para>
-/// The control does not dispose the bridge: hosts that attached a transport own the
-/// bridge lifetime (typically one bridge per tab, disposed with the tab).
+/// Threading: every engine read happens under <see cref="TerminalBridge.AcquireLock"/>;
+/// the paint holds that lock for the whole frame, which is the sanctioned
+/// direct-under-lock option because the engine is not thread-safe.
 /// </para>
 /// </remarks>
 public sealed class TerminalControl : SKControl
 {
     private readonly TerminalBridge _bridge;
+    /// <summary>
+    /// engine ships the service but never instantiates it; host owns it
+    /// </summary>
+    private readonly SelectionService _selection;
+    private SkiaTerminalRenderer _renderer = null!;
+
+    private double _fontSize = 14.0;
+    private string _fontFamily = string.Empty;
+    private bool _blinkOn = true;
+
+    /// <summary>
+    /// Default terminal palette: black background, #BBBBBB display text.
+    /// </summary>
+    private static readonly SKColor DefaultBackground = new(0x00, 0x00, 0x00);
+    private static readonly SKColor DefaultForeground = new(0xBB, 0xBB, 0xBB);
+    private static readonly SKColor SelectionColor = new(0x26, 0x4F, 0x78);
+    private static readonly SKColor CursorColor = new(0xAE, 0xAF, 0xAD);
+    /// <summary>
+    /// dim olive: all matches
+    /// </summary>
+    private static readonly SKColor SearchMatchColor = new(0x51, 0x5C, 0x2B);
+    /// <summary>
+    /// amber: current match
+    /// </summary>
+    private static readonly SKColor SearchCurrentColor = new(0xA8, 0x7F, 0x1F);
+
+    /// <summary>
+    /// Per-session palette cache. The engine bumps ColorVersion on any OSC color
+    /// mutation; the renderer rebuilds only when the version moves (per-frame
+    /// 256-entry conversion would waste the paint budget).
+    /// </summary>
+    private SKColor[]? _sessionPalette;
+    private int _sessionPaletteVersion = -1;
+
+    /// <summary>
+    /// Effective color context for one frame - session palette (OSC 4) plus default
+    /// fg/bg/cursor overrides (OSC 10/11/12). Built under the terminal lock; the
+    /// control's theme constants are the fallbacks.
+    /// </summary>
+    private sealed class ColorContext
+    {
+        /// <summary>Session 256-color palette (SKColor form).</summary>
+        public required SKColor[] Palette { get; init; }
+
+        /// <summary>Effective default foreground (override or theme).</summary>
+        public required SKColor Foreground { get; init; }
+
+        /// <summary>Effective default background (override or theme).</summary>
+        public required SKColor Background { get; init; }
+
+        /// <summary>Effective cursor color (override or theme).</summary>
+        public required SKColor Cursor { get; init; }
+    }
 
     /// <summary>
     /// Creates the control with its own unattached bridge (designer/default
@@ -43,6 +102,7 @@ public sealed class TerminalControl : SKControl
     public TerminalControl(TerminalBridge bridge)
     {
         _bridge = bridge ?? throw new ArgumentNullException(nameof(bridge));
+        _selection = new SelectionService(bridge.Terminal);
 
         SetStyle(
             ControlStyles.UserPaint |
@@ -52,6 +112,8 @@ public sealed class TerminalControl : SKControl
             ControlStyles.Selectable,
             true);
         TabStop = true;
+
+        RebuildFont();
     }
 
     /// <summary>
@@ -60,4 +122,198 @@ public sealed class TerminalControl : SKControl
     /// state through it.
     /// </summary>
     public TerminalBridge Bridge => _bridge;
+
+    /// <summary>Terminal font size in DIPs; rebuilds metrics and repaints.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public double FontSize
+    {
+        get => _fontSize;
+        set
+        {
+            if (Math.Abs(_fontSize - value) < 0.01) return;
+            _fontSize = value;
+            RebuildFont();
+            _bridge.MarkDirty();
+            Invalidate();
+        }
+    }
+
+    /// <summary>
+    /// Selected font family. A legacy bundled name (or empty) resolves to the
+    /// universal embedded face; any other name tries a system font and falls back
+    /// to the universal face with OS fallback.
+    /// </summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string FontFamily
+    {
+        get => _fontFamily;
+        set
+        {
+            if (string.Equals(_fontFamily, value, StringComparison.Ordinal)) return;
+            _fontFamily = value ?? string.Empty;
+            RebuildFont();
+            _bridge.MarkDirty();
+            Invalidate();
+        }
+    }
+
+    /// <summary>
+    /// Text form of the font chain link that actually won (<c>bundled:&lt;family&gt;</c>
+    /// or <c>system:&lt;family&gt;</c>) plus the measured cell metrics. Hosts append this
+    /// to their diagnostics log when a font problem is reported: the selected font
+    /// name is not evidence of the rendered face.
+    /// </summary>
+    public string ResolvedFontDescription { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// Loads the selected embedded typeface when available, then falls back to the
+    /// system monospace chain. Cell metrics are recomputed in physical pixels for
+    /// the current <see cref="Control.DeviceDpi"/>.
+    /// </summary>
+    private void RebuildFont()
+    {
+        var old = _renderer;
+        var (configuration, source) = FontCatalog.ResolveConfiguration(_fontFamily, useOsFallback: false);
+        var scale = GetDpiScale();
+        _renderer = new SkiaTerminalRenderer(configuration, (float)(_fontSize * scale));
+        old?.Dispose();
+
+        ResolvedFontDescription =
+            $"family={_renderer.PrimaryTypeface.FamilyName} source={source} size={_fontSize * scale:0.##} " +
+            $"cell={_renderer.CellWidth:0.##}x{_renderer.CellHeight:0.##} baseline={_renderer.BaselineOffset:0.##}";
+    }
+
+    /// <summary>Current monitor DPI scale (1.0 at 96 DPI).</summary>
+    private float GetDpiScale()
+    {
+        var dpi = DeviceDpi > 0 ? DeviceDpi : 96;
+        return dpi / 96f;
+    }
+
+    /// <summary>
+    /// Builds the frame's color context; caller MUST hold the terminal lock.
+    /// Palette conversion is cached by <see cref="Terminal.ColorVersion"/>.
+    /// </summary>
+    /// <param name="terminal">Engine under lock.</param>
+    /// <returns>Per-frame palette plus default/override colors.</returns>
+    private ColorContext GetColorContext(Terminal terminal)
+    {
+        if (_sessionPaletteVersion != terminal.ColorVersion || _sessionPalette is null)
+        {
+            var palette = new SKColor[256];
+            for (var i = 0; i < 256; i++)
+            {
+                var c = terminal.Palette[i];
+                palette[i] = new SKColor(c.Red, c.Green, c.Blue);
+            }
+
+            _sessionPalette = palette;
+            _sessionPaletteVersion = terminal.ColorVersion;
+        }
+
+        return new ColorContext
+        {
+            Palette = _sessionPalette,
+            Foreground = ToSk(terminal.ForegroundOverride) ?? DefaultForeground,
+            Background = ToSk(terminal.BackgroundOverride) ?? DefaultBackground,
+            Cursor = ToSk(terminal.CursorOverride) ?? CursorColor
+        };
+    }
+
+    /// <summary>Engine <see cref="XtermSharp.Net.Color"/> → SKColor (null override passes through).</summary>
+    /// <param name="c">Engine color or null.</param>
+    /// <returns>Skia color or null.</returns>
+    private static SKColor? ToSk(XtermSharp.Net.Color? c)
+        => c is { } v ? new SKColor(v.Red, v.Green, v.Blue) : null;
+
+    /// <summary>Skips the GDI+ background erase: the Skia renderer clears the whole surface.</summary>
+    /// <param name="pevent">Paint event args.</param>
+    protected override void OnPaintBackground(PaintEventArgs pevent)
+    {
+    }
+
+    /// <summary>
+    /// Paints one frame: acquires the terminal lock, builds the render snapshot,
+    /// and renders through the shared Skia renderer.
+    /// </summary>
+    /// <param name="e">Skia paint surface event args.</param>
+    protected override void OnPaintSurface(SKPaintSurfaceEventArgs e)
+    {
+        if (IsInDesignMode() || e.Info.Width <= 0 || e.Info.Height <= 0)
+        {
+            base.OnPaintSurface(e);
+            return;
+        }
+
+        var canvas = e.Surface.Canvas;
+        lock (_bridge.AcquireLock())
+        {
+            var terminal = _bridge.Terminal;
+            var colors = GetColorContext(terminal);
+            var selection = _selection;
+            var selActive = selection.Active;
+            var (selStart, selEnd) = OrderSelection(selection.Start, selection.End);
+            var highlights = _bridge.GetSearchHighlights();
+            var currentMatch = _bridge.CurrentSearchMatch;
+            var currentMatchIndex = currentMatch is { } cm ? cm.Index - 1 : -1;
+
+            var renderHighlights = new List<IReadOnlyList<(int Row, int StartCol, int EndCol)>>(highlights.Count);
+            for (var i = 0; i < highlights.Count; i++)
+            {
+                var list = new List<(int Row, int StartCol, int EndCol)>(highlights[i].Count);
+                foreach (var span in highlights[i])
+                {
+                    list.Add((span.Row, span.StartCol, span.EndCol));
+                }
+                renderHighlights.Add(list);
+            }
+
+            _renderer.Render(canvas, terminal, new TerminalRenderSnapshot
+            {
+                Colors = new TerminalColorContext
+                {
+                    Palette = colors.Palette,
+                    Foreground = colors.Foreground,
+                    Background = colors.Background,
+                    Cursor = colors.Cursor,
+                    Selection = SelectionColor,
+                },
+                SelectionActive = selActive,
+                SelectionStart = (selStart.Y, selStart.X),
+                SelectionEnd = (selEnd.Y, selEnd.X),
+                SearchHighlights = renderHighlights,
+                CurrentSearchMatchIndex = currentMatchIndex,
+                SearchMatchColor = SearchMatchColor,
+                SearchCurrentColor = SearchCurrentColor,
+                BlinkOn = _blinkOn,
+            });
+        }
+
+        canvas.Flush();
+        base.OnPaintSurface(e);
+    }
+
+    /// <summary>Normalizes selection endpoints to start-before-end order.</summary>
+    /// <param name="a">First endpoint.</param>
+    /// <param name="b">Second endpoint.</param>
+    /// <returns>Ordered start/end pair.</returns>
+    private static (System.Drawing.Point Start, System.Drawing.Point End) OrderSelection(System.Drawing.Point a, System.Drawing.Point b)
+    {
+        if (a.Y < b.Y || (a.Y == b.Y && a.X <= b.X)) return (a, b);
+        return (b, a);
+    }
+
+    /// <summary>True in the Visual Studio WinForms designer (own site or ancestor site).</summary>
+    private bool IsInDesignMode() => DesignMode || IsAncestorSiteInDesignMode;
+
+    /// <summary>Releases Skia renderer resources.</summary>
+    /// <param name="disposing">True when called from user code.</param>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _renderer?.Dispose();
+        }
+        base.Dispose(disposing);
+    }
 }

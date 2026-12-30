@@ -45,6 +45,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="XtermSharp.Net.Skia.Tests" />
     <InternalsVisibleTo Include="XtermSharp.Net.Avalonia" />
+    <InternalsVisibleTo Include="XtermSharp.Net.WinForms" />
   </ItemGroup>
 
 </Project>

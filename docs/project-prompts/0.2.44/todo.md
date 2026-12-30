@@ -21,7 +21,7 @@
 
 ## Phase 2 - Rendering + bridge wiring
 
-- [ ] T4: Implement `SKControl` paint path using `SkiaTerminalRenderer.Render` + `TerminalRenderSnapshot`; hold terminal lock during render.
+- [x] T4: Implement `SKControl` paint path using `SkiaTerminalRenderer.Render` + `TerminalRenderSnapshot`; hold terminal lock during render.
 - [ ] T5: Add dirty/invalidate flow (timer or event marshal) with idle-low-CPU behavior.
 - [ ] T6: Implement resize/DPI -> cell metrics -> terminal/transport resize.
 - [ ] T7: Implement focus/cursor blink handling.

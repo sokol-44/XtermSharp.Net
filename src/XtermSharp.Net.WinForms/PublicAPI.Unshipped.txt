@@ -3,3 +3,8 @@ XtermSharp.Net.WinForms.Controls.TerminalControl
 XtermSharp.Net.WinForms.Controls.TerminalControl.Bridge.get -> XtermSharp.Net.Bridge.TerminalBridge!
 XtermSharp.Net.WinForms.Controls.TerminalControl.TerminalControl() -> void
 XtermSharp.Net.WinForms.Controls.TerminalControl.TerminalControl(XtermSharp.Net.Bridge.TerminalBridge! bridge) -> void
+XtermSharp.Net.WinForms.Controls.TerminalControl.FontFamily.get -> string!
+XtermSharp.Net.WinForms.Controls.TerminalControl.FontFamily.set -> void
+XtermSharp.Net.WinForms.Controls.TerminalControl.FontSize.get -> double
+XtermSharp.Net.WinForms.Controls.TerminalControl.FontSize.set -> void
+XtermSharp.Net.WinForms.Controls.TerminalControl.ResolvedFontDescription.get -> string!
