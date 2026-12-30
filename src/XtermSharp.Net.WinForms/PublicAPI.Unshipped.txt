@@ -13,3 +13,6 @@ XtermSharp.Net.WinForms.Input.WinFormsKeyMapper
 static XtermSharp.Net.WinForms.Input.WinFormsKeyMapper.IsAltGrActive() -> bool
 static XtermSharp.Net.WinForms.Input.WinFormsKeyMapper.IsMetaCandidate(System.Windows.Forms.Keys keyData) -> bool
 static XtermSharp.Net.WinForms.Input.WinFormsKeyMapper.MapKey(System.Windows.Forms.Keys keyData, bool applicationCursorKeys, bool applicationKeypad = false, bool newLineMode = false, bool altSendsEscape = true) -> byte[]?
+XtermSharp.Net.WinForms.Controls.TerminalControl.CopySelection() -> void
+XtermSharp.Net.WinForms.Controls.TerminalControl.Paste() -> void
+XtermSharp.Net.WinForms.Controls.TerminalControl.SelectAll() -> void

@@ -435,6 +435,25 @@ public sealed class TerminalControl : SKControl
             return false;
         }
 
+        // Clipboard and selection shortcuts, not terminal input.
+        if (keyData == (Keys.Control | Keys.Shift | Keys.C) || keyData == (Keys.Control | Keys.Insert))
+        {
+            CopySelection();
+            return true;
+        }
+
+        if (keyData == (Keys.Control | Keys.Shift | Keys.V) || keyData == (Keys.Shift | Keys.Insert))
+        {
+            Paste();
+            return true;
+        }
+
+        if (keyData == (Keys.Control | Keys.Shift | Keys.A))
+        {
+            SelectAll();
+            return true;
+        }
+
         if (keyData == Keys.F10 || WinFormsKeyMapper.IsMetaCandidate(keyData))
         {
             if (SendMappedKey(keyData))
@@ -656,6 +675,7 @@ public sealed class TerminalControl : SKControl
         var alt = (ModifierKeys & Keys.Alt) != 0;
         var ctrl = (ModifierKeys & Keys.Control) != 0;
         var changed = false;
+        var pasteSelection = false;
         lock (_bridge.AcquireLock())
         {
             var terminal = _bridge.Terminal;
@@ -695,11 +715,22 @@ public sealed class TerminalControl : SKControl
                 _bridge.MarkDirty();
                 changed = true;
             }
+            else if (e.Button == MouseButtons.Right)
+            {
+                // PuTTY convention: right-click with a selection pastes it; without
+                // one the event passes through so the host's context menu opens.
+                pasteSelection = _selection.Active && _selection.GetSelectedText().Length > 0;
+            }
         }
 
         if (changed)
         {
             Invalidate();
+        }
+
+        if (pasteSelection)
+        {
+            Paste();
         }
     }
 
@@ -749,6 +780,7 @@ public sealed class TerminalControl : SKControl
         var alt = (ModifierKeys & Keys.Alt) != 0;
         var ctrl = (ModifierKeys & Keys.Control) != 0;
         var changed = false;
+        string? autoCopyText = null;
         lock (_bridge.AcquireLock())
         {
             var terminal = _bridge.Terminal;
@@ -759,6 +791,13 @@ public sealed class TerminalControl : SKControl
                 _selection.DragExtend(row, col);
                 _bridge.MarkDirty();
                 changed = true;
+
+                // PuTTY behavior: selecting copies immediately.
+                var selected = _selection.GetSelectedText();
+                if (selected.Length > 0)
+                {
+                    autoCopyText = selected;
+                }
             }
 
             if (_mouseReportActive && MouseButtonIndex(e.Button) == _mouseReportButton)
@@ -783,6 +822,11 @@ public sealed class TerminalControl : SKControl
         {
             Invalidate();
         }
+
+        if (autoCopyText is not null)
+        {
+            SetClipboardText(autoCopyText);
+        }
     }
 
     /// <summary>Clears a pending selection drag if mouse capture is lost.</summary>
@@ -805,6 +849,90 @@ public sealed class TerminalControl : SKControl
         MouseButtons.Right => 2,
         _ => -1
     };
+
+    /// <summary>
+    /// Copies the engine selection to the system clipboard. Public for a host's
+    /// context menu; call on the UI thread.
+    /// </summary>
+    public void CopySelection()
+    {
+        string text;
+        lock (_bridge.AcquireLock())
+        {
+            text = _selection.GetSelectedText();
+        }
+
+        if (text.Length > 0)
+        {
+            SetClipboardText(text);
+        }
+    }
+
+    /// <summary>
+    /// Pastes system clipboard text, honoring bracketed paste mode and normalizing
+    /// line endings to CR. Public for a host's context menu; call on the UI thread.
+    /// </summary>
+    public void Paste()
+    {
+        string? raw;
+        try
+        {
+            raw = Clipboard.ContainsText() ? Clipboard.GetText(TextDataFormat.UnicodeText) : null;
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            return;
+        }
+
+        if (string.IsNullOrEmpty(raw))
+        {
+            return;
+        }
+
+        // Strip an embedded bracketed-paste terminator so pasted data cannot close
+        // the mode early, then normalize CRLF/LF to CR (shells expect Enter).
+        var normalized = raw
+            .Replace("\x1b[201~", string.Empty, StringComparison.Ordinal)
+            .Replace("\r\n", "\r", StringComparison.Ordinal)
+            .Replace('\n', '\r');
+
+        bool bracketed;
+        lock (_bridge.AcquireLock())
+        {
+            bracketed = _bridge.Terminal.BracketedPasteMode;
+        }
+
+        SendUtf8(bracketed ? $"\x1b[200~{normalized}\x1b[201~" : normalized);
+    }
+
+    /// <summary>
+    /// Selects the visible buffer contents through the selection service.
+    /// Public for a host's context menu; call on the UI thread.
+    /// </summary>
+    public void SelectAll()
+    {
+        lock (_bridge.AcquireLock())
+        {
+            _selection.SelectAll();
+            _bridge.MarkDirty();
+        }
+
+        Invalidate();
+    }
+
+    /// <summary>Places text on the system clipboard, ignoring transient clipboard locks.</summary>
+    /// <param name="text">Text to copy.</param>
+    private static void SetClipboardText(string text)
+    {
+        try
+        {
+            Clipboard.SetDataObject(text, copy: true, retryTimes: 5, retryDelay: 20);
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            // Clipboard busy or unavailable: copy is best-effort (same as paste).
+        }
+    }
 
     /// <summary>
     /// 530 ms blink tick: toggles the cursor/blink phase only while the control has
