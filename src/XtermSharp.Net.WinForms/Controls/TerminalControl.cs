@@ -1041,7 +1041,32 @@ public sealed class TerminalControl : SKControl
             return;
         }
 
-        var canvas = e.Surface.Canvas;
+        RenderFrame(e.Surface.Canvas);
+        base.OnPaintSurface(e);
+    }
+
+    /// <summary>
+    /// Renders one frame into a fresh bitmap through the same snapshot/palette/renderer
+    /// path used by <see cref="OnPaintSurface"/>. Internal test seam for glyph tests.
+    /// </summary>
+    /// <param name="width">Bitmap width in pixels.</param>
+    /// <param name="height">Bitmap height in pixels.</param>
+    /// <returns>Rendered frame; caller disposes.</returns>
+    internal SKBitmap RenderFrameToBitmap(int width, int height)
+    {
+        var bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul));
+        using var canvas = new SKCanvas(bitmap);
+        RenderFrame(canvas);
+        return bitmap;
+    }
+
+    /// <summary>Current renderer cell metrics in pixels. Internal test seam.</summary>
+    internal (float Width, float Height) CellMetrics => (_renderer.CellWidth, _renderer.CellHeight);
+
+    /// <summary>Builds the render snapshot under the terminal lock and paints one frame.</summary>
+    /// <param name="canvas">Target canvas.</param>
+    private void RenderFrame(SKCanvas canvas)
+    {
         lock (_bridge.AcquireLock())
         {
             var terminal = _bridge.Terminal;
@@ -1086,7 +1111,6 @@ public sealed class TerminalControl : SKControl
         }
 
         canvas.Flush();
-        base.OnPaintSurface(e);
     }
 
     /// <summary>Normalizes selection endpoints to start-before-end order.</summary>
