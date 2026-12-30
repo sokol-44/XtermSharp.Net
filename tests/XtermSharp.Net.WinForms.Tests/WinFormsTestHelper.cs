@@ -122,23 +122,29 @@ internal static class WinFormsTestHelper
         });
     }
 
-    /// <summary>Places text on the Windows clipboard, retrying transiently locked states.</summary>
+    /// <summary>Places text on the Windows clipboard, retrying transiently locked states and verifying readback.</summary>
     /// <param name="text">Text to place.</param>
     public static void SetClipboardText(string text)
     {
         var last = default(Exception);
-        for (var attempt = 0; attempt < 20; attempt++)
+        for (var attempt = 0; attempt < 40; attempt++)
         {
             try
             {
                 Clipboard.SetDataObject(text, copy: true, retryTimes: 5, retryDelay: 20);
-                return;
+                if (Clipboard.ContainsText(TextDataFormat.UnicodeText) &&
+                    Clipboard.GetText(TextDataFormat.UnicodeText) == text)
+                {
+                    return;
+                }
             }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or InvalidOperationException)
             {
                 last = ex;
-                Thread.Sleep(25);
             }
+
+            Application.DoEvents();
+            Thread.Sleep(25);
         }
 
         Assert.Fail($"Could not set the clipboard after retries: {last}");
@@ -160,6 +166,7 @@ internal static class WinFormsTestHelper
             catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or InvalidOperationException)
             {
                 last = ex;
+                Application.DoEvents();
                 Thread.Sleep(25);
             }
         }
@@ -171,17 +178,23 @@ internal static class WinFormsTestHelper
     /// <summary>Clears the clipboard if possible; used for test isolation.</summary>
     public static void TryClearClipboard()
     {
-        for (var attempt = 0; attempt < 5; attempt++)
+        for (var attempt = 0; attempt < 20; attempt++)
         {
             try
             {
                 Clipboard.Clear();
-                return;
+                if (!Clipboard.ContainsText(TextDataFormat.UnicodeText))
+                {
+                    return;
+                }
             }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or InvalidOperationException)
             {
-                Thread.Sleep(20);
+                // Clipboard transiently locked: retry.
             }
+
+            Application.DoEvents();
+            Thread.Sleep(25);
         }
     }
 }
