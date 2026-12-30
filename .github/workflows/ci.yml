@@ -52,6 +52,12 @@ jobs:
       - name: Test (net10.0)
         run: dotnet test XtermSharp.Net.slnx -c Release --no-build -f net10.0 --blame-hang --blame-hang-timeout 120s --logger "trx;LogFileName=test-results.trx"
 
+      # The WinForms test project targets net10.0-windows and is intentionally
+      # skipped by the -f net10.0 cross-platform filter above, so run it explicitly.
+      - name: Test WinForms (Windows only)
+        if: runner.os == 'Windows'
+        run: dotnet test tests/XtermSharp.Net.WinForms.Tests/XtermSharp.Net.WinForms.Tests.csproj -c Release --no-build --blame-hang --blame-hang-timeout 120s --logger "trx;LogFileName=winforms-test-results.trx"
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
