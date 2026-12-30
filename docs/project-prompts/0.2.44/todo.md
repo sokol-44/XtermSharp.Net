@@ -49,10 +49,11 @@
 - [x] T17: Add unit tests for WinForms key mapper / IME result extraction helper (Windows-gated as needed).
 - [x] T18: Update docs (`README.md`, sample notes, changelog entries as needed) and record verification outcomes.
 - [x] T19: Run required verification (`build`, `test`, `format`, `dev.ps1 lint` if applicable). Fix failures and rerun until green.
-- [ ] T20: Confirm final scope compliance (only this work item) and create lightweight tag `v0.2.44` on the last task commit after final verification is green (unless user explicitly directed otherwise).
+- [x] T20: Confirm final scope compliance (only this work item) and create lightweight tag `v0.2.44` on the last task commit after final verification is green (unless user explicitly directed otherwise).
 
 ## Notes / follow-ups
 
+- Scope compliance (2026-12-30, T20): `git diff --stat v0.2.43..HEAD` touches only WinForms package/sample/tests, the decided bridge move/compat suppressions, solution/central package entries, 0.2.44 version docs, and associated README/docs/changelog updates; no CsSshClient.net or mRemoteNG changes.
 - Verification outcomes (2026-12-30, T19):
   - `dotnet build XtermSharp.Net.slnx -c Debug` - PASS (0 warnings, 0 errors).
   - `dotnet test XtermSharp.Net.slnx --no-build -c Debug` - PASS (core 162x2, Skia 16x2, Avalonia 122x2, WinForms 55; all 0 failed).
