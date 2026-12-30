@@ -49,4 +49,11 @@ public sealed class ImeResultParserTests
         Assert.Equal("a", ImeResultParser.DecodeUtf16(bytes, bytes.Length - 1));
         Assert.Null(ImeResultParser.DecodeUtf16(bytes, 1));
     }
+
+    [Fact]
+    public void DecodeUtf16_EmptyBuffer_ReturnsNull()
+    {
+        Assert.Null(ImeResultParser.DecodeUtf16([], 0));
+        Assert.Null(ImeResultParser.DecodeUtf16([], 2));
+    }
 }

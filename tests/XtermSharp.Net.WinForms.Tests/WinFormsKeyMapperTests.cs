@@ -130,7 +130,13 @@ public sealed class WinFormsKeyMapperTests
 
     [Fact]
     public void AltArrow_UsesModifierParameter()
-        => Assert.Equal("\x1b[1;3A", Map(Keys.Up | Keys.Alt));
+    {
+        Assert.Equal("\x1b[1;3A", Map(Keys.Up | Keys.Alt));
+        Assert.Equal("\x1b[1;2A", Map(Keys.Up | Keys.Shift));
+        Assert.Equal("\x1b[1;4A", Map(Keys.Up | Keys.Shift | Keys.Alt));
+        Assert.Equal("\x1b[1;5A", Map(Keys.Up | Keys.Control));
+        Assert.Equal("\x1b[1;6A", Map(Keys.Up | Keys.Shift | Keys.Control));
+    }
 
     [Fact]
     public void ApplicationKeypad_Digits()
@@ -164,6 +170,13 @@ public sealed class WinFormsKeyMapperTests
     }
 
     [Fact]
+    public void AltPrefixesDigitsButNotShiftedDigits()
+    {
+        Assert.Equal("\u001b3", Map(Keys.D3 | Keys.Alt));
+        Assert.Null(WinFormsKeyMapper.MapKey(Keys.D3 | Keys.Alt | Keys.Shift, false));
+    }
+
+    [Fact]
     public void AltGr_CtrlAlt_NotMapped()
     {
         Assert.Null(WinFormsKeyMapper.MapKey(Keys.A | Keys.Control | Keys.Alt, false));
@@ -174,9 +187,12 @@ public sealed class WinFormsKeyMapperTests
     public void MetaCandidate_ExcludesCtrlAndAltGrCombos()
     {
         Assert.True(WinFormsKeyMapper.IsMetaCandidate(Keys.B | Keys.Alt));
+        Assert.True(WinFormsKeyMapper.IsMetaCandidate(Keys.D3 | Keys.Alt));
         Assert.True(WinFormsKeyMapper.IsMetaCandidate(Keys.Enter | Keys.Alt));
+        Assert.True(WinFormsKeyMapper.IsMetaCandidate(Keys.Back | Keys.Alt));
         Assert.False(WinFormsKeyMapper.IsMetaCandidate(Keys.B | Keys.Control | Keys.Alt));
         Assert.False(WinFormsKeyMapper.IsMetaCandidate(Keys.B));
+        Assert.False(WinFormsKeyMapper.IsMetaCandidate(Keys.F1 | Keys.Alt));
     }
 
     [Fact]
