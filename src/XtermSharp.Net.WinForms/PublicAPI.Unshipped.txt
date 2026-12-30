@@ -8,3 +8,4 @@ XtermSharp.Net.WinForms.Controls.TerminalControl.FontFamily.set -> void
 XtermSharp.Net.WinForms.Controls.TerminalControl.FontSize.get -> double
 XtermSharp.Net.WinForms.Controls.TerminalControl.FontSize.set -> void
 XtermSharp.Net.WinForms.Controls.TerminalControl.ResolvedFontDescription.get -> string!
+XtermSharp.Net.WinForms.Controls.TerminalControl.RefreshDpiMetrics() -> void

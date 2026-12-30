@@ -40,6 +40,9 @@ public sealed class TerminalControl : SKControl
     private double _fontSize = 14.0;
     private string _fontFamily = string.Empty;
     private bool _blinkOn = true;
+    private int _lastDpi;
+    private int _lastReportedCols;
+    private int _lastReportedRows;
 
     /// <summary>
     /// Default terminal palette: black background, #BBBBBB display text.
@@ -138,6 +141,7 @@ public sealed class TerminalControl : SKControl
             if (Math.Abs(_fontSize - value) < 0.01) return;
             _fontSize = value;
             RebuildFont();
+            UpdateMetricsAndResize();
             _bridge.MarkDirty();
             Invalidate();
         }
@@ -157,6 +161,7 @@ public sealed class TerminalControl : SKControl
             if (string.Equals(_fontFamily, value, StringComparison.Ordinal)) return;
             _fontFamily = value ?? string.Empty;
             RebuildFont();
+            UpdateMetricsAndResize();
             _bridge.MarkDirty();
             Invalidate();
         }
@@ -179,7 +184,9 @@ public sealed class TerminalControl : SKControl
     {
         var old = _renderer;
         var (configuration, source) = FontCatalog.ResolveConfiguration(_fontFamily, useOsFallback: false);
-        var scale = GetDpiScale();
+        var dpi = GetDeviceDpi();
+        _lastDpi = dpi;
+        var scale = dpi / 96f;
         _renderer = new SkiaTerminalRenderer(configuration, (float)(_fontSize * scale));
         old?.Dispose();
 
@@ -188,11 +195,70 @@ public sealed class TerminalControl : SKControl
             $"cell={_renderer.CellWidth:0.##}x{_renderer.CellHeight:0.##} baseline={_renderer.BaselineOffset:0.##}";
     }
 
-    /// <summary>Current monitor DPI scale (1.0 at 96 DPI).</summary>
-    private float GetDpiScale()
+    /// <summary>Current monitor DPI, defaulting to 96 when no handle/device value exists.</summary>
+    private int GetDeviceDpi()
     {
-        var dpi = DeviceDpi > 0 ? DeviceDpi : 96;
-        return dpi / 96f;
+        var dpi = DeviceDpi;
+        return dpi > 0 ? dpi : 96;
+    }
+
+    /// <summary>
+    /// Recomputes cell metrics for the current device DPI, derives cols/rows from
+    /// the client size, and notifies the bridge (engine resize + transport SIGWINCH).
+    /// Degenerate sizes smaller than one cell are ignored.
+    /// </summary>
+    private void UpdateMetricsAndResize()
+    {
+        if (IsInDesignMode() || !IsHandleCreated)
+        {
+            return;
+        }
+
+        var dpi = GetDeviceDpi();
+        if (dpi != _lastDpi)
+        {
+            RebuildFont();
+        }
+
+        var cellWidth = _renderer.CellWidth;
+        var cellHeight = _renderer.CellHeight;
+        var width = ClientSize.Width;
+        var height = ClientSize.Height;
+        if (cellWidth <= 0 || cellHeight <= 0 || width < cellWidth || height < cellHeight)
+        {
+            return;
+        }
+
+        var cols = Math.Max(2, (int)Math.Floor(width / cellWidth));
+        var rows = Math.Max(1, (int)Math.Floor(height / cellHeight));
+        if (cols != _lastReportedCols || rows != _lastReportedRows)
+        {
+            _lastReportedCols = cols;
+            _lastReportedRows = rows;
+            _bridge.NotifyViewportResized(cols, rows, width, height);
+        }
+
+        Invalidate();
+    }
+
+    /// <summary>
+    /// Re-reads the device DPI and re-syncs font metrics and the terminal viewport
+    /// when the DPI changed. Hosts can call this after reparenting across monitors
+    /// if the standard DPI notifications did not reach the control.
+    /// </summary>
+    public void RefreshDpiMetrics()
+    {
+        if (IsInDesignMode() || !IsHandleCreated)
+        {
+            return;
+        }
+
+        if (GetDeviceDpi() != _lastDpi)
+        {
+            RebuildFont();
+        }
+
+        UpdateMetricsAndResize();
     }
 
     /// <summary>
@@ -238,8 +304,27 @@ public sealed class TerminalControl : SKControl
         base.OnHandleCreated(e);
         if (!IsInDesignMode())
         {
+            _lastReportedCols = 0;
+            _lastReportedRows = 0;
+            UpdateMetricsAndResize();
             _frameTimer.Start();
         }
+    }
+
+    /// <summary>Recomputes grid size when the control is resized.</summary>
+    /// <param name="e">Event args.</param>
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        UpdateMetricsAndResize();
+    }
+
+    /// <summary>Rebuilds DPI-scaled font metrics and grid size after a monitor DPI change.</summary>
+    /// <param name="e">Event args.</param>
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        RefreshDpiMetrics();
     }
 
     /// <summary>Stops the frame timer when the control handle is destroyed.</summary>
