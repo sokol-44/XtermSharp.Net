@@ -56,17 +56,19 @@ internal static class WinFormsTestHelper
     /// <param name="width">Control width in pixels.</param>
     /// <param name="height">Control height in pixels.</param>
     /// <param name="fontFamily">Optional font family override.</param>
-    /// <param name="show">Whether to show the off-screen form (needed for focus tests).</param>
+    /// <param name="show">Kept for call-site clarity; the form is always shown off-screen
+    /// so the control receives a real visible handle (WinForms only creates handles for visible controls).</param>
     public static void WithControl(
         TerminalBridge bridge,
         Action<TerminalControl> action,
         int width = 640,
         int height = 240,
         string? fontFamily = null,
-        bool show = false)
+        bool show = true)
     {
         ArgumentNullException.ThrowIfNull(bridge);
         ArgumentNullException.ThrowIfNull(action);
+        _ = show;
         RunSta(() =>
         {
             using var form = new Form
@@ -75,6 +77,7 @@ internal static class WinFormsTestHelper
                 FormBorderStyle = FormBorderStyle.None,
                 StartPosition = FormStartPosition.Manual,
                 Location = new Point(-32000, -32000),
+                AutoSize = false,
             };
             var control = new TerminalControl(bridge);
             if (fontFamily is not null)
@@ -84,16 +87,7 @@ internal static class WinFormsTestHelper
 
             control.Size = new Size(width, height);
             form.Controls.Add(control);
-            if (show)
-            {
-                form.Show();
-            }
-            else
-            {
-                form.CreateControl();
-                control.CreateControl();
-            }
-
+            form.Show();
             Application.DoEvents();
             try
             {
