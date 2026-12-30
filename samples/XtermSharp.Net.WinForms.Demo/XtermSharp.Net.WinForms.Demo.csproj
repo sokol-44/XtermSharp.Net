@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Minimal sample: a WinForms form hosting TerminalControl over an in-process
+    echo transport (no SSH, no PTY - the package is transport-agnostic and the host
+    supplies the byte pipe). Never packed: IsPackable=false.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Samples are not API surface: skip the XML-doc gate the packages inherit. -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <RootNamespace>XtermSharp.Net.WinForms.Demo</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\XtermSharp.Net.WinForms\XtermSharp.Net.WinForms.csproj" />
+  </ItemGroup>
+
+</Project>
