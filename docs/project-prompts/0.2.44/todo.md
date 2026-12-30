@@ -30,7 +30,7 @@
 
 - [x] T8: Implement WinForms key mapper (arrows/home/end/F-keys/modifiers/Ctrl/Alt; keypad/DECCKM where applicable).
 - [x] T9: Wire key/char input path without duplicate sends (`KeyDown`/`WM_CHAR`/IME ordering).
-- [ ] T10: Implement mouse wheel scrollback + basic click/drag selection MVP.
+- [x] T10: Implement mouse wheel scrollback + basic click/drag selection MVP.
 - [ ] T11: Implement clipboard copy/paste shortcuts and selection auto-copy behavior (per decision).
 
 ## Phase 4 - IME committed text MVP

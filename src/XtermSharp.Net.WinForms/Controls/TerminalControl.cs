@@ -49,6 +49,10 @@ public sealed class TerminalControl : SKControl
     private int _lastReportedRows;
     private char? _pendingHighSurrogate;
     private bool _suppressNextSysChar;
+    private bool _selecting;
+    private bool _mouseReportActive;
+    private int _mouseReportButton = 3;
+    private int _mouseButton = 3;
 
     private const int WmGetDlgCode = 0x0087;
     private const int DlgcWantArrows = 0x0001;
@@ -587,6 +591,220 @@ public sealed class TerminalControl : SKControl
             ArrayPool<byte>.Shared.Return(rented);
         }
     }
+
+    /// <summary>Converts a client pixel position to a zero-based cell coordinate.</summary>
+    /// <param name="p">Position relative to the control's client area.</param>
+    /// <returns>Column and row.</returns>
+    private (int Col, int Row) PointToCell(System.Drawing.Point p)
+    {
+        var cellWidth = _renderer.CellWidth;
+        var cellHeight = _renderer.CellHeight;
+        if (cellWidth <= 0 || cellHeight <= 0)
+        {
+            return (0, 0);
+        }
+
+        return (Math.Max(0, (int)(p.X / cellWidth)), Math.Max(0, (int)(p.Y / cellHeight)));
+    }
+
+    /// <summary>
+    /// Wheel: forwards button 4/5 when the remote program enabled mouse reporting,
+    /// otherwise scrolls scrollback by three lines per notch.
+    /// </summary>
+    /// <param name="e">Mouse event args.</param>
+    protected override void OnMouseWheel(MouseEventArgs e)
+    {
+        base.OnMouseWheel(e);
+        var (col, row) = PointToCell(e.Location);
+        var shift = (ModifierKeys & Keys.Shift) != 0;
+        var alt = (ModifierKeys & Keys.Alt) != 0;
+        var ctrl = (ModifierKeys & Keys.Control) != 0;
+        lock (_bridge.AcquireLock())
+        {
+            var terminal = _bridge.Terminal;
+            if (terminal.MouseMode != MouseMode.Off)
+            {
+                // Wheel up = button 4, down = 5 (engine EncodeMouseButton contract).
+                var flags = terminal.EncodeMouseButton(e.Delta > 0 ? 4 : 5, false, shift, alt, ctrl);
+                terminal.SendEvent(flags, col, row);
+            }
+            else
+            {
+                terminal.ScrollLines(e.Delta > 0 ? -3 : 3);
+                _bridge.MarkDirty();
+            }
+        }
+
+        if (e is HandledMouseEventArgs handled)
+        {
+            handled.Handled = true;
+        }
+    }
+
+    /// <summary>
+    /// Press: focuses the control and starts a selection or forwards mouse-down to
+    /// the remote program when button reporting is active (Shift bypasses
+    /// reporting for local selection, xterm convention).
+    /// </summary>
+    /// <param name="e">Mouse event args.</param>
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        Focus();
+        var (col, row) = PointToCell(e.Location);
+        var shift = (ModifierKeys & Keys.Shift) != 0;
+        var alt = (ModifierKeys & Keys.Alt) != 0;
+        var ctrl = (ModifierKeys & Keys.Control) != 0;
+        var changed = false;
+        lock (_bridge.AcquireLock())
+        {
+            var terminal = _bridge.Terminal;
+            if (terminal.MouseMode != MouseMode.Off && !shift)
+            {
+                var button = MouseButtonIndex(e.Button);
+                if (button >= 0)
+                {
+                    _mouseButton = button;
+                    if (terminal.MouseMode.SendButtonPress() || terminal.MouseMode == MouseMode.X10)
+                    {
+                        var flags = terminal.EncodeMouseButton(button, false, false, alt, ctrl);
+                        terminal.SendEvent(flags, col, row);
+                        _mouseReportActive = true;
+                        _mouseReportButton = button;
+                    }
+                }
+            }
+            else if (e.Button == MouseButtons.Left)
+            {
+                if (e.Clicks == 2)
+                {
+                    _selection.SelectWordOrExpression(col, row);
+                }
+                else if (e.Clicks == 3)
+                {
+                    _selection.SelectRow(row);
+                }
+                else
+                {
+                    _selection.StartSelection(row, col);
+                    _selecting = true;
+                    Capture = true;
+                }
+
+                _mouseButton = 0;
+                _bridge.MarkDirty();
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            Invalidate();
+        }
+    }
+
+    /// <summary>
+    /// Drag: extends the local selection or forwards button-motion events to the
+    /// remote program.
+    /// </summary>
+    /// <param name="e">Mouse event args.</param>
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        var (col, row) = PointToCell(e.Location);
+        var shift = (ModifierKeys & Keys.Shift) != 0;
+        var alt = (ModifierKeys & Keys.Alt) != 0;
+        var ctrl = (ModifierKeys & Keys.Control) != 0;
+        var changed = false;
+        lock (_bridge.AcquireLock())
+        {
+            var terminal = _bridge.Terminal;
+            if (_selecting)
+            {
+                _selection.DragExtend(row, col);
+                _bridge.MarkDirty();
+                changed = true;
+            }
+            else if (terminal.MouseMode == MouseMode.AnyEvent ||
+                     (terminal.MouseMode == MouseMode.ButtonEventTracking && _mouseButton < 3))
+            {
+                var flags = terminal.EncodeMouseButton(_mouseButton, false, shift, alt, ctrl);
+                terminal.SendMouseMotion(flags, col, row);
+            }
+        }
+
+        if (changed)
+        {
+            Invalidate();
+        }
+    }
+
+    /// <summary>Release: finishes the selection or forwards mouse-up to the remote program.</summary>
+    /// <param name="e">Mouse event args.</param>
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        base.OnMouseUp(e);
+        var (col, row) = PointToCell(e.Location);
+        var shift = (ModifierKeys & Keys.Shift) != 0;
+        var alt = (ModifierKeys & Keys.Alt) != 0;
+        var ctrl = (ModifierKeys & Keys.Control) != 0;
+        var changed = false;
+        lock (_bridge.AcquireLock())
+        {
+            var terminal = _bridge.Terminal;
+            if (_selecting && e.Button == MouseButtons.Left)
+            {
+                _selecting = false;
+                Capture = false;
+                _selection.DragExtend(row, col);
+                _bridge.MarkDirty();
+                changed = true;
+            }
+
+            if (_mouseReportActive && MouseButtonIndex(e.Button) == _mouseReportButton)
+            {
+                _mouseReportActive = false;
+                var button = _mouseReportButton;
+                _mouseReportButton = 3;
+                _mouseButton = 3;
+                if (terminal.MouseMode != MouseMode.Off && terminal.MouseMode.SendButtonRelease())
+                {
+                    var flags = terminal.EncodeMouseButton(button, true, shift, alt, ctrl);
+                    terminal.SendEvent(flags, col, row);
+                }
+            }
+            else if (e.Button == MouseButtons.Left)
+            {
+                _mouseButton = 3;
+            }
+        }
+
+        if (changed)
+        {
+            Invalidate();
+        }
+    }
+
+    /// <summary>Clears a pending selection drag if mouse capture is lost.</summary>
+    /// <param name="e">Event args.</param>
+    protected override void OnMouseCaptureChanged(EventArgs e)
+    {
+        base.OnMouseCaptureChanged(e);
+        if (!Capture && _selecting)
+        {
+            _selecting = false;
+            _mouseButton = 3;
+            _bridge.MarkDirty();
+        }
+    }
+
+    private static int MouseButtonIndex(MouseButtons button) => button switch
+    {
+        MouseButtons.Left => 0,
+        MouseButtons.Middle => 1,
+        MouseButtons.Right => 2,
+        _ => -1
+    };
 
     /// <summary>
     /// 530 ms blink tick: toggles the cursor/blink phase only while the control has
