@@ -39,7 +39,7 @@
 
 ## Phase 6 - Docs, verification, release
 
-- [ ] T15: Update `CHANGELOG.md`/docs as needed for 0.2.45 test coverage and workflow changes; record verification outcomes in Notes.
+- [x] T15: Update `CHANGELOG.md`/docs as needed for 0.2.45 test coverage and workflow changes; record verification outcomes in Notes.
 - [ ] T16: Run full Windows verification (`build`, `test`, explicit WinForms test project, `format`, `dev.ps1 lint/build/test`), fix failures and rerun until green.
 - [ ] T17: Confirm final scope compliance (only this work item) and create lightweight tag `v0.2.45` on the last task commit after final verification is green (unless user explicitly directed otherwise).
 

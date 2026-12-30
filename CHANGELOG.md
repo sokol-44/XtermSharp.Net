@@ -11,6 +11,8 @@ changelog is curated per release.
 
 ### Changed
 
+- 0.2.45 WinForms test parity: CI and release workflows now run `tests/XtermSharp.Net.WinForms.Tests` explicitly on Windows (the shared `-f net10.0` filter skips the Windows-only TFM); the release `pack`/`publish` flow is gated on a Windows WinForms test job while Linux pack/publish stays unchanged.
+- 0.2.45 test file naming: Avalonia glyph render tests renamed to `GlyphRenderTests.Avalonia.cs`; WinForms equivalents live in `GlyphRenderTests.WinForms.cs`.
 - Breaking namespace move: `TerminalBridge` and `SearchMatchInfo` moved from `XtermSharp.Net.Avalonia.Bridge` to the core library (`XtermSharp.Net.Bridge`, `XtermSharp.Net` package). Update `using XtermSharp.Net.Avalonia.Bridge;` to `using XtermSharp.Net.Bridge;`; Avalonia package compatibility suppressions cover the old namespace.
 - 0.2.44 WinForms frontend (`XtermSharp.Net.WinForms`, `net10.0-windows10.0.19041.0`): direct `TerminalControl` over the shared core `TerminalBridge` and `XtermSharp.Net.Skia` renderer on a software `SKControl`; dirty-flag 16 ms repaint timer, resize/DPI cell metrics, cursor blink/focus reporting, WinForms key mapper, mouse wheel/selection reporting, clipboard copy/paste/select-all with selection auto-copy, and IMM32 committed-text IME handling (`GCS_RESULTSTR`; inline preedit overlay documented as follow-up).
 - 0.2.43 doc-comments completeness (no product behavior change): audited/fixed XML documentation comments across `src/`, `tests/`, and `tools/` C# files per the C# documentation comments spec; enabled CS1591 and selected Roslynator doc-comment rules (RCS1138/RCS1139 as warnings; RCS1140/RCS1141/RCS1142/RCS1181 as suggestions) and fixed malformed existing XML comments uncovered by enforcement.
@@ -40,6 +42,7 @@ changelog is curated per release.
 
 ### Added
 
+- 0.2.45 WinForms test suite parity: duplicated bridge/search/selection tests; added STA harness (`WinFormsTestHelper`), control resize/font/DPI/input/focus/dirty, clipboard/paste/copy/select-all and mouse wheel/selection/auto-copy/right-click/reporting tests; added WinForms glyph pixel render tests (`GlyphRenderTests.WinForms.cs`) and color/resize render parity tests (`ColorRenderTests`, `ResizeRenderTests`). Added a minimal internal WinForms `TerminalControl` render-frame seam for deterministic pixel tests (no public API change).
 - `XtermSharp.Net.WinForms` package plus README/architecture/library-usage documentation and compatibility notes for the WinForms control and IMM32 IME MVP.
 - `samples/XtermSharp.Net.WinForms.Demo`: minimal WinForms host attaching an in-process echo transport (no SSH, no PTY).
 - `tests/XtermSharp.Net.WinForms.Tests`: unit tests for the WinForms key mapper and IMM32 composition-string parser helper.

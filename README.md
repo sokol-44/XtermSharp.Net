@@ -355,6 +355,11 @@ dotnet pack XtermSharp.Net.slnx -c Release -o artifacts/packages
   `PackageVersion` there and a versionless `PackageReference` in the project.
 - Test projects use xUnit v3 3.2.2 with `Avalonia.Headless.XUnit` 12.1.6;
   pixel assertions run headless Skia.
+- WinForms tests target `net10.0-windows10.0.19041.0` and run on Windows only.
+  Because the shared cross-platform CI filter (`-f net10.0`) skips that TFM,
+  run them explicitly on Windows:
+  `dotnet test tests/XtermSharp.Net.WinForms.Tests/XtermSharp.Net.WinForms.Tests.csproj -c Release`.
+  CI runs this step on Windows and the release workflow gates `pack` on it.
 - The engine tree keeps upstream formatting and is fuzzed; see
   [CONTRIBUTING.md](CONTRIBUTING.md) before changing parser or buffer code.
 
