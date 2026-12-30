@@ -41,7 +41,7 @@
 
 - [x] T15: Update `CHANGELOG.md`/docs as needed for 0.2.45 test coverage and workflow changes; record verification outcomes in Notes.
 - [x] T16: Run full Windows verification (`build`, `test`, explicit WinForms test project, `format`, `dev.ps1 lint/build/test`), fix failures and rerun until green.
-- [ ] T17: Confirm final scope compliance (only this work item) and create lightweight tag `v0.2.45` on the last task commit after final verification is green (unless user explicitly directed otherwise).
+- [x] T17: Confirm final scope compliance (only this work item) and create lightweight tag `v0.2.45` on the last task commit after final verification is green (unless user explicitly directed otherwise).
 
 ## Notes / follow-ups
 
@@ -63,3 +63,4 @@
   - `pwsh -NoProfile -File tools/dev.ps1 lint`: VERDICT PASS, exit 0.
   - `pwsh -NoProfile -File tools/dev.ps1 build`: VERDICT PASS, exit 0.
   - `pwsh -NoProfile -File tools/dev.ps1 test`: VERDICT PASS, exit 0 (all suites including WinForms 131 passed).
+- T17 scope confirmation: diff from `v0.2.44` (`f20181c`) to final task commit contains only 0.2.45 docs, WinForms test additions/duplication, Avalonia glyph test rename, minimal internal WinForms `TerminalControl` render/test seam, core `InternalsVisibleTo`, CI/release WinForms gates, CHANGELOG/README updates. No unrelated product/behavior changes.
