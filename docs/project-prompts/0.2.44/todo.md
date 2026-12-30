@@ -16,7 +16,7 @@
 ## Phase 1 - Project scaffold
 
 - [x] T1: Move `TerminalBridge`/`SearchMatchInfo` to core `src/XtermSharp.Net/Bridge/` (`namespace XtermSharp.Net.Bridge`) and update Avalonia references/usings (clean move, no new DLL).
-- [ ] T2: Add `src/XtermSharp.Net.WinForms/XtermSharp.Net.WinForms.csproj` (`net10.0-windows`, refs to core/Skia/fonts, `SkiaSharp.Views.WindowsForms` 3.119.4, XML docs/package metadata).
+- [x] T2: Add `src/XtermSharp.Net.WinForms/XtermSharp.Net.WinForms.csproj` (`net10.0-windows`, refs to core/Skia/fonts, `SkiaSharp.Views.WindowsForms` 3.119.4, XML docs/package metadata).
 - [ ] T3: Add `XtermSharp.Net.WinForms` to `XtermSharp.Net.slnx`; add minimal `TerminalControl` skeleton and namespace/layout.
 
 ## Phase 2 - Rendering + bridge wiring

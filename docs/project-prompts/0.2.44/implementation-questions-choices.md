@@ -42,7 +42,7 @@ Comment/Reason: **Decided (2026-12-30, per Q1 answer review):** use software `SK
 
 **Recommendation:** A for first MVP, consider C if package consumers need it.
 **Impact:** A minimizes initial friction; C increases build/test matrix.
-Comment/Reason: **Decided (2026-12-30, user confirmed):** use `net10.0-windows`.
+Comment/Reason: **Decided (2026-12-30, user confirmed):** use `net10.0-windows`. Implementation note (T2): `SkiaSharp.Views.WindowsForms` 3.119.4 ships modern assets only for `net10.0-windows10.0.19041`, so the project TFM is `net10.0-windows10.0.19041.0` (same Windows target with the Windows 10 2004 platform floor required to avoid net462 fallback assets).
 
 ## Q4. Bridge reuse strategy
 

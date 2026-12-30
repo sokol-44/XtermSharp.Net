@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    XtermSharp.Net.WinForms - WinForms control host for the XtermSharp.Net engine.
+
+    Renders through the framework-neutral Skia renderer on a software SKControl
+    (SkiaSharp.Views.WindowsForms) and uses the core TerminalBridge shared with
+    the Avalonia frontend. Windows-only because WinForms (and the IMM32 IME
+    integration) is a Windows desktop API.
+  -->
+  <PropertyGroup>
+    <!-- SkiaSharp.Views.WindowsForms 3.119.4 ships modern assets only for
+         net9.0-windows10.0.19041+ / net10.0-windows10.0.19041+, so the Windows 10
+         2004 platform floor is required to avoid falling back to net462 assets. -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>XtermSharp.Net.WinForms</RootNamespace>
+    <AssemblyName>XtermSharp.Net.WinForms</AssemblyName>
+    <Nullable>enable</Nullable>
+    <!-- Allow building the Windows desktop target on non-Windows CI agents. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+
+    <PackageId>XtermSharp.Net.WinForms</PackageId>
+    <Title>XtermSharp.Net.WinForms</Title>
+    <Description>Windows Forms terminal emulator control (SkiaSharp renderer, keyboard/mouse input, IMM32 IME committed text) powered by XtermSharp.Net.</Description>
+    <PackageTags>winforms;windowsforms;terminal;xterm;vt100;console;control;ui;emulator;skia</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!-- New package: no published baseline yet. Enable validation after first release. -->
+    <EnablePackageValidation>false</EnablePackageValidation>
+    <PackageValidationBaselineVersion></PackageValidationBaselineVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp.Views.WindowsForms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\XtermSharp.Net\XtermSharp.Net.csproj" />
+    <ProjectReference Include="..\XtermSharp.Net.Skia\XtermSharp.Net.Skia.csproj" />
+    <ProjectReference Include="..\XtermSharp.Net.Fonts.Universal\XtermSharp.Net.Fonts.Universal.csproj" />
+  </ItemGroup>
+
+  <!-- Public API baseline: every public symbol must be declared in
+       PublicAPI.*.txt (RS0016/RS0017). Shipped file is populated at release. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
+  <!-- Tests reach the control's internal geometry and input helpers. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="XtermSharp.Net.WinForms.Tests" />
+  </ItemGroup>
+
+</Project>
