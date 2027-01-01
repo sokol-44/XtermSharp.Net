@@ -50,3 +50,6 @@ id_ecdsa
 id_ecdsa.*
 *.pfx
 *.p12
+
+# Local SonarQube CLI binding (machine-specific, never commit)
+.sonar-config.json
