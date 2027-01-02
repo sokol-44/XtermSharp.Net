@@ -66,3 +66,106 @@ jobs:
           path: "**/TestResults/*.trx"
           if-no-files-found: ignore
           retention-days: 7
+
+  sonar:
+    name: sonar-analysis
+    # Never expose OIDC/tokens to untrusted fork PRs.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup .NET 10.0.404 SDK and .NET 8.0 runtime
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            10.0.404
+            8.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Cache SonarQube Cloud packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.sonar/cache
+            .sonar/scanner
+          key: ${{ runner.os }}-sonar-12.2.0
+          restore-keys: |
+            ${{ runner.os }}-sonar-
+
+      - name: Install pinned SonarScanner for .NET
+        shell: pwsh
+        run: |
+          $scanner = ".\.sonar\scanner\dotnet-sonarscanner.exe"
+          if (!(Test-Path $scanner)) {
+            New-Item -ItemType Directory -Force -Path .\.sonar\scanner | Out-Null
+            dotnet tool install dotnet-sonarscanner --tool-path .\.sonar\scanner --version 12.2.0
+          }
+
+      - name: Authenticate to SonarQube Cloud (secretless OIDC)
+        id: sonar-auth
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+        with:
+          project-key: sokol-44_XtermSharp.Net
+
+      - name: Build, test with coverage, and run SonarQube Cloud analysis
+        shell: pwsh
+        env:
+          SONAR_SCANNER_HOME: ${{ github.workspace }}\.sonar\scanner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $scanner = Join-Path $env:SONAR_SCANNER_HOME "dotnet-sonarscanner.exe"
+          & $scanner begin `
+            /o:"sokol-44" `
+            /k:"sokol-44_XtermSharp.Net" `
+            /d:sonar.token="$env:SONAR_TOKEN" `
+            /d:sonar.scanner.scanAll=false `
+            /d:sonar.cs.cobertura.reportsPaths="**/TestResults/**/coverage.cobertura.xml" `
+            /d:sonar.cs.vstest.reportsPaths="**/TestResults/**/*.trx" `
+            /d:sonar.coverage.exclusions="**/tests/**,**/samples/**,**/benchmarks/**,**/tools/**,**/*.g.cs" `
+            /d:sonar.cpd.exclusions="**/tests/**,**/samples/**,**/benchmarks/**,**/tools/**" `
+            /d:sonar.exclusions="**/obj/**,**/bin/**,**/*.g.cs,**/*.Designer.cs" `
+            /d:sonar.qualitygate.wait=true `
+            /d:sonar.qualitygate.timeout=300
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          dotnet restore XtermSharp.Net.slnx
+          dotnet build XtermSharp.Net.slnx -c Release --no-restore
+
+          dotnet test XtermSharp.Net.slnx -c Release --no-build -f net10.0 `
+            --collect:"XPlat Code Coverage" `
+            --logger "trx;LogFileName=test-results.trx"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          dotnet test tests/XtermSharp.Net.WinForms.Tests/XtermSharp.Net.WinForms.Tests.csproj -c Release --no-build `
+            --collect:"XPlat Code Coverage" `
+            --logger "trx;LogFileName=winforms-test-results.trx"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          & $scanner end /d:sonar.token="$env:SONAR_TOKEN"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload Sonar debug artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sonar-debug-logs
+          if-no-files-found: ignore
+          path: |
+            .sonarqube/out/**
+            **/TestResults/**

@@ -31,7 +31,7 @@ XtermSharp.Net has CI (`build-test` matrix on Ubuntu/Ubuntu ARM/Windows, Release
 
 - **T1 - Version prompt setup**: create spec/plan/todo for 0.2.46; record scope/decisions/verification. (done)
 - **T2 - Disable Automatic Analysis (prereq)**: disable Automatic Analysis for `sokol-44_XtermSharp.Net` before CI scanner run; record evidence. (done)
-- **T3 - Add Sonar CI job**: update `.github/workflows/ci.yml` with additive `sonar-analysis` job (windows-latest, OIDC, pinned scanner/actions, Release build, net10.0 + WinForms tests, coverage/TRX import, QG wait). Keep existing matrix unchanged.
+- **T3 - Add Sonar CI job**: update `.github/workflows/ci.yml` with additive `sonar-analysis` job (windows-latest, OIDC, pinned scanner/actions, Release build, net10.0 + WinForms tests, coverage/TRX import, QG wait). Keep existing matrix unchanged. (done)
 - **T4 - Live CI/Sonar verification**: push/trigger workflow; verify GitHub Actions green including sonar job; verify SonarCloud project `sokol-44_XtermSharp.Net` has analysis on `main`, quality gate status, and imported coverage/tests. Fix only issues caused by this change (e.g. path/import shell quirks) and re-verify.
 - **T5 - Docs/version/changelog/tag**: update `CHANGELOG.md` [Unreleased]/0.2.46 notes as appropriate, record evidence in plan/todo, run required local verification, create lightweight tag `v0.2.46` on the last task commit after final verification is green.
 

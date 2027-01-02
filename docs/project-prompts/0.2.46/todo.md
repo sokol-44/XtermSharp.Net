@@ -14,7 +14,7 @@
 
 - [x] T1 - Version prompt setup: create `docs/project-prompts/0.2.46-sonarqube-cloud-ci-integration.md`, `docs/project-prompts/0.2.46/plan.md`, `docs/project-prompts/0.2.46/todo.md`; record scope/decisions.
 - [x] T2 - Disable Automatic Analysis prerequisite: disable Automatic Analysis for SonarCloud project `sokol-44_XtermSharp.Net` before first CI scanner run; record evidence (API/UI) in plan/todo.
-- [ ] T3 - Add Sonar CI job: update `.github/workflows/ci.yml` with additive `sonar-analysis` job (windows-latest, secretless OIDC, pinned SonarScanner for .NET 12.2.0 + pinned actions, `fetch-depth: 0`, Release build, `-f net10.0` tests + explicit WinForms tests, Coverlet Cobertura + TRX import, `sonar.qualitygate.wait=true`, fork PRs skipped, minimal permissions). Keep existing `build-test` matrix unchanged.
+- [x] T3 - Add Sonar CI job: update `.github/workflows/ci.yml` with additive `sonar-analysis` job (windows-latest, secretless OIDC, pinned SonarScanner for .NET 12.2.0 + pinned actions, `fetch-depth: 0`, Release build, `-f net10.0` tests + explicit WinForms tests, Coverlet Cobertura + TRX import, `sonar.qualitygate.wait=true`, fork PRs skipped, minimal permissions). Keep existing `build-test` matrix unchanged.
 - [ ] T4 - Live CI/Sonar verification: push/trigger CI; confirm GitHub Actions run green including `sonar-analysis`; confirm SonarCloud `sokol-44_XtermSharp.Net` shows CI analysis on `main` with quality gate status and imported coverage/tests. Fix only issues caused by this change and re-verify.
 - [ ] T5 - Docs/version/changelog/tag: update `CHANGELOG.md` for 0.2.46; record verification evidence; run required local verification; create lightweight tag `v0.2.46` on the last task commit after final verification is green.
 
