@@ -11,6 +11,7 @@ changelog is curated per release.
 
 ### Changed
 
+- 0.2.46 SonarQube Cloud CI (no product behavior change): added additive `sonar-analysis` job to `.github/workflows/ci.yml` (windows-latest, secretless OIDC via `SonarSource/sonarqube-auth-action`, pinned `dotnet-sonarscanner` 12.2.0, Release build, `-f net10.0` + explicit WinForms tests, Coverlet Cobertura + TRX import, `sonar.qualitygate.wait=true`); existing `build-test` matrix unchanged. Automatic Analysis disabled for `sokol-44_XtermSharp.Net` before first CI scanner run.
 - 0.2.45 WinForms test parity: CI and release workflows now run `tests/XtermSharp.Net.WinForms.Tests` explicitly on Windows (the shared `-f net10.0` filter skips the Windows-only TFM); the release `pack`/`publish` flow is gated on a Windows WinForms test job while Linux pack/publish stays unchanged.
 - 0.2.45 test file naming: Avalonia glyph render tests renamed to `GlyphRenderTests.Avalonia.cs`; WinForms equivalents live in `GlyphRenderTests.WinForms.cs`.
 - Breaking namespace move: `TerminalBridge` and `SearchMatchInfo` moved from `XtermSharp.Net.Avalonia.Bridge` to the core library (`XtermSharp.Net.Bridge`, `XtermSharp.Net` package). Update `using XtermSharp.Net.Avalonia.Bridge;` to `using XtermSharp.Net.Bridge;`; Avalonia package compatibility suppressions cover the old namespace.

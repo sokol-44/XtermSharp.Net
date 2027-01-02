@@ -33,7 +33,7 @@ XtermSharp.Net has CI (`build-test` matrix on Ubuntu/Ubuntu ARM/Windows, Release
 - **T2 - Disable Automatic Analysis (prereq)**: disable Automatic Analysis for `sokol-44_XtermSharp.Net` before CI scanner run; record evidence. (done)
 - **T3 - Add Sonar CI job**: update `.github/workflows/ci.yml` with additive `sonar-analysis` job (windows-latest, OIDC, pinned scanner/actions, Release build, net10.0 + WinForms tests, coverage/TRX import, QG wait). Keep existing matrix unchanged. (done)
 - **T4 - Live CI/Sonar verification**: push/trigger workflow; verify GitHub Actions green including sonar job; verify SonarCloud project `sokol-44_XtermSharp.Net` has analysis on `main`, quality gate status, and imported coverage/tests. Fix only issues caused by this change (e.g. path/import shell quirks) and re-verify. (done)
-- **T5 - Docs/version/changelog/tag**: update `CHANGELOG.md` [Unreleased]/0.2.46 notes as appropriate, record evidence in plan/todo, run required local verification, create lightweight tag `v0.2.46` on the last task commit after final verification is green.
+- **T5 - Docs/version/changelog/tag**: update `CHANGELOG.md` [Unreleased]/0.2.46 notes as appropriate, record evidence in plan/todo, run required local verification, create lightweight tag `v0.2.46` on the last task commit after final verification is green. (done)
 
 ## Verification commands
 
@@ -63,7 +63,7 @@ Live CI/Sonar verification:
 
 ## Outcome / source references
 
-- Status: in progress (T1-T4 done; T5 pending).
+- Status: complete (T1-T5 done; tag `v0.2.46` on final task commit).
 - T2 evidence (2027-01-02): Automatic Analysis disabled for `sokol-44_XtermSharp.Net` (`sonar api post /api/autoscan/activation?projectKey=sokol-44_XtermSharp.Net&enable=false`; verified `autoscanEnabled:false` via `/api/navigation/component?component=sokol-44_XtermSharp.Net`).
 - T4 evidence (2027-01-02): GitHub Actions CI run https://github.com/sokol-44/XtermSharp.Net/actions/runs/53287356180 (head `349dea1`) success (`sonar-analysis` windows-latest + 3-OS build-test). SonarCloud `sokol-44_XtermSharp.Net` (`main`) QG `OK`; coverage 60.5, line 66.8, branch 50.2, tests 431, skipped 0, failures 0, errors 0, ncloc 11735. Local verification PASS: `dotnet build XtermSharp.Net.slnx -c Release`; `dotnet test ... -f net10.0` (Core 162, Skia 16, Avalonia 122); WinForms tests 131; `dotnet format --verify-no-changes --no-restore`; `dotnet format whitespace tools/XtermSharp.Net.Fuzz/XtermSharp.Net.Fuzz.csproj --verify-no-changes`; `pwsh -NoProfile -File tools/dev.ps1 check` (lint/build/format/analyze/quality-gate/quality-report/test=0).
 - Source project: `docs/projects/20270101-1833-sonar-local-and-github-ci-integration/README.md` (workspace).
