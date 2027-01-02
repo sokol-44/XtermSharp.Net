@@ -13,7 +13,7 @@
 ## Tasks
 
 - [x] T1 - Version prompt setup: create `docs/project-prompts/0.2.46-sonarqube-cloud-ci-integration.md`, `docs/project-prompts/0.2.46/plan.md`, `docs/project-prompts/0.2.46/todo.md`; record scope/decisions.
-- [ ] T2 - Disable Automatic Analysis prerequisite: disable Automatic Analysis for SonarCloud project `sokol-44_XtermSharp.Net` before first CI scanner run; record evidence (API/UI) in plan/todo.
+- [x] T2 - Disable Automatic Analysis prerequisite: disable Automatic Analysis for SonarCloud project `sokol-44_XtermSharp.Net` before first CI scanner run; record evidence (API/UI) in plan/todo.
 - [ ] T3 - Add Sonar CI job: update `.github/workflows/ci.yml` with additive `sonar-analysis` job (windows-latest, secretless OIDC, pinned SonarScanner for .NET 12.2.0 + pinned actions, `fetch-depth: 0`, Release build, `-f net10.0` tests + explicit WinForms tests, Coverlet Cobertura + TRX import, `sonar.qualitygate.wait=true`, fork PRs skipped, minimal permissions). Keep existing `build-test` matrix unchanged.
 - [ ] T4 - Live CI/Sonar verification: push/trigger CI; confirm GitHub Actions run green including `sonar-analysis`; confirm SonarCloud `sokol-44_XtermSharp.Net` shows CI analysis on `main` with quality gate status and imported coverage/tests. Fix only issues caused by this change and re-verify.
 - [ ] T5 - Docs/version/changelog/tag: update `CHANGELOG.md` for 0.2.46; record verification evidence; run required local verification; create lightweight tag `v0.2.46` on the last task commit after final verification is green.
@@ -30,5 +30,6 @@
 
 ## Outcome
 
-- Status: planned (docs created 2027-01-02; implementation not started).
-- Notes: `.sonar-config.json` is already gitignored/linked locally (`891382b`). XtermSharp.Net hook/CRLF normalization remains deferred to a separate version (per source-project decision). Automatic Analysis for `sokol-44_XtermSharp.Net` is currently enabled and must be disabled before T3/T4 CI scanner runs.
+- Status: in progress (T1-T2 done).
+- T2 evidence (2027-01-02): `sonar api post "/api/autoscan/activation?projectKey=sokol-44_XtermSharp.Net&enable=false"` returned no error; verification via `sonar api get "/api/navigation/component?component=sokol-44_XtermSharp.Net"` shows `"autoscanEnabled":false` for `sokol-44_XtermSharp.Net` (public, `sokol-44`).
+- Notes: `.sonar-config.json` is already gitignored/linked locally (`891382b`). XtermSharp.Net hook/CRLF normalization remains deferred to a separate version (per source-project decision).
